@@ -1,0 +1,38 @@
+{
+  "environment": "development",
+  "appVersion": "1.5.0",
+  "productionVersion": "1.5.0",
+  "branch": "dev",
+  "commit": "a709eb2",
+  "builtAt": "2026-12-06 22:26 UTC",
+  "devUrl": "https://cookshiredev.github.io/",
+  "productionUrl": "https://ash-hata.github.io/weekly-grocery-planner/",
+  "productionHost": "ash-hata.github.io",
+  "changesNotInProduction": [
+    {
+      "commit": "a709eb2",
+      "date": "2026-12-06",
+      "subject": "Add dev-site deploy and release-check workflows"
+    },
+    {
+      "commit": "06d00a3",
+      "date": "2026-12-06",
+      "subject": "Add release checklist pull request template"
+    },
+    {
+      "commit": "688498e",
+      "date": "2026-12-06",
+      "subject": "Add release guide (RELEASING.md) and README pointer"
+    },
+    {
+      "commit": "9cd4fb1",
+      "date": "2026-12-06",
+      "subject": "Add made-up test data for the dev site"
+    },
+    {
+      "commit": "0825cfd",
+      "date": "2026-12-06",
+      "subject": "Add dev build and release check scripts"
+    }
+  ]
+}

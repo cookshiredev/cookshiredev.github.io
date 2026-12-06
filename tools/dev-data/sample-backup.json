@@ -1,0 +1,127 @@
+{
+ "app": "weekly-grocery-planner",
+ "backupVersion": 1,
+ "appBuild": "1.5.0",
+ "exportedAt": "2026-12-06T00:00:00.000Z",
+ "note": "DEVELOPMENT TEST DATA ONLY. Made-up values, not from any real user. Import it only into the development copy.",
+ "theme": "auto",
+ "data": {
+  "adults": 1,
+  "kids": 1,
+  "port": 1,
+  "target": 95,
+  "left": true,
+  "box": true,
+  "have": {},
+  "prices": {},
+  "cui": [],
+  "diet": [],
+  "av": {},
+  "custom": {
+   "recipes": {},
+   "items": {}
+  },
+  "stores": [
+   {
+    "id": "st_test1",
+    "name": "TEST Fresh Mart (fictional)",
+    "area": "Testville",
+    "mode": "pickup",
+    "fee": 2.95
+   },
+   {
+    "id": "st_test2",
+    "name": "TEST Corner Grocer (fictional)",
+    "area": "Testville",
+    "mode": "instore",
+    "fee": 0
+   }
+  ],
+  "sp": {},
+  "spn": {},
+  "pm": {},
+  "meta": {
+   "lastExport": null
+  },
+  "zip": "00000",
+  "ps": "",
+  "tier": "budget",
+  "days": [
+   {
+    "c": 1,
+    "h": 1,
+    "g": 0,
+    "b": "pancakes",
+    "l": "grilled",
+    "d": "tenders"
+   },
+   {
+    "c": 1,
+    "h": 0,
+    "g": 0,
+    "b": "oatmeal",
+    "l": "leftl",
+    "d": "friedrice"
+   },
+   {
+    "c": 1,
+    "h": 0,
+    "g": 0,
+    "b": "oatmeal",
+    "l": "leftl",
+    "d": "joes"
+   },
+   {
+    "c": 1,
+    "h": 0,
+    "g": 0,
+    "b": "bbread",
+    "l": "leftl",
+    "d": "bowls"
+   },
+   {
+    "c": 1,
+    "h": 0,
+    "g": 0,
+    "b": "oatmeal",
+    "l": "leftl",
+    "d": "bfd"
+   },
+   {
+    "c": 1,
+    "h": 0,
+    "g": 0,
+    "b": "bbread",
+    "l": "leftl",
+    "d": "pizzad"
+   },
+   {
+    "c": 1,
+    "h": 1,
+    "g": 0,
+    "b": "toast",
+    "l": "cquesa",
+    "d": "potbar"
+   }
+  ],
+  "done": {},
+  "kitchen": [
+   {
+    "id": "kt_test1",
+    "name": "TEST rice (made-up pantry item)",
+    "amt": "2 lb bag",
+    "k": null,
+    "q": 0,
+    "est": true,
+    "swap": []
+   }
+  ],
+  "pantry": {},
+  "week": {
+   "set": false,
+   "setOn": null,
+   "shopped": null
+  }
+ },
+ "photos": {}
+}

@@ -1,0 +1,56 @@
+{
+  "_about": "Example of an ACTIVE notice. Copy the \"notice\" part into notices.json to use it. This example file is never read by the app.",
+  "notice": {
+    "enabled": true,
+    "id": "update-2026-12-12",
+    "title": "An update is on the way",
+    "updateDate": "2026-12-12",
+    "updateTime": "8:00 PM Central",
+    "message": "Cookshire will be updated on {date}. We're making improvements and fixing a few things! Your saved information is expected to remain intact, but we recommend exporting a backup before the update as a precaution.",
+    "showFrom": "2026-12-08",
+    "expires": "2026-12-13",
+    "endsWithVersion": "1.4.0",
+    "exportReminder": true,
+    "exportHelp": "Tap Export a backup to save a copy of your information to this device. You can also do it any time from Settings → Your data → Export backup."
+  },
+  "previewNotice": {
+    "enabled": false,
+    "id": "draft",
+    "title": "Draft notice (only shown with ?notice-preview)",
+    "updateDate": "2026-12-20",
+    "message": "Optional: a draft you can check before copying it into \"notice\".",
+    "expires": "2026-12-21"
+  },
+  "releases": [
+    {
+      "version": "1.3.0",
+      "title": "Optional: corrected wording for a release that's already out",
+      "fixed": [
+        "Example of fixing a patch-note line without changing the app."
+      ]
+    }
+  ],
+  "guides": [
+    {
+      "title": "Example: plan a holiday week",
+      "minutes": 2,
+      "steps": [
+        "Open Recipes.",
+        "Turn on Home all day for the holiday.",
+        "Set the plan."
+      ],
+      "link": "https://example.com/optional-longer-guide",
+      "linkLabel": "Optional link to a longer guide"
+    }
+  ],
+  "devNotes": [
+    {
+      "date": "2026-12-20",
+      "text": "Example dev note: working on a printable shopping list."
+    }
+  ],
+  "support": {
+    "formUrl": "https://forms.gle/your-form-id",
+    "email": "you@example.com"
+  }
+}
