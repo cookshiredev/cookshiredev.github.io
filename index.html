@@ -396,7 +396,7 @@ html.phone #pappear p,html.phone #phelp p,html.phone #pdev p{margin:6px 12px 10p
 <!-- /phone layout -->
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23D9480F'/%3E%3Ctext x='32' y='41' font-family='Arial,sans-serif' font-size='22' font-weight='700' text-anchor='middle' fill='white'%3EDEV%3C/text%3E%3C/svg%3E" type="image/svg+xml">
-<script>window.COOKSHIRE_ENV={"environment": "development", "appVersion": "1.5.0", "productionVersion": "1.5.0", "branch": "dev", "commit": "a709eb2", "builtAt": "2026-12-06 22:26 UTC", "devUrl": "https://cookshiredev.github.io/", "productionUrl": "https://ash-hata.github.io/weekly-grocery-planner/", "productionHost": "ash-hata.github.io", "changesNotInProduction": [{"commit": "a709eb2", "date": "2026-12-06", "subject": "Add dev-site deploy and release-check workflows"}, {"commit": "06d00a3", "date": "2026-12-06", "subject": "Add release checklist pull request template"}, {"commit": "688498e", "date": "2026-12-06", "subject": "Add release guide (RELEASING.md) and README pointer"}, {"commit": "9cd4fb1", "date": "2026-12-06", "subject": "Add made-up test data for the dev site"}, {"commit": "0825cfd", "date": "2026-12-06", "subject": "Add dev build and release check scripts"}]};</script>
+<script>window.COOKSHIRE_ENV={"environment": "development", "appVersion": "1.5.0", "productionVersion": "1.5.0", "branch": "dev", "commit": "c6d16d0", "builtAt": "2026-12-07 16:14 UTC", "devUrl": "https://cookshiredev.github.io/", "productionUrl": "https://ash-hata.github.io/weekly-grocery-planner/", "productionHost": "ash-hata.github.io", "changesNotInProduction": [{"commit": "c6d16d0", "date": "2026-12-07", "subject": "Import: close-enough amounts instead of exact conversions; Library: My recipes filter"}, {"commit": "a709eb2", "date": "2026-12-06", "subject": "Add dev-site deploy and release-check workflows"}, {"commit": "06d00a3", "date": "2026-12-06", "subject": "Add release checklist pull request template"}, {"commit": "688498e", "date": "2026-12-06", "subject": "Add release guide (RELEASING.md) and README pointer"}, {"commit": "9cd4fb1", "date": "2026-12-06", "subject": "Add made-up test data for the dev site"}, {"commit": "0825cfd", "date": "2026-12-06", "subject": "Add dev build and release check scripts"}]};</script>
 </head>
 <body>
 
@@ -923,6 +923,7 @@ dialog::backdrop{background:rgba(22,32,22,.55)}
 .issues ul{margin:6px 0 0;padding-left:18px}
 .flagw{border:2px solid var(--miss-border)!important;background:var(--miss-bg)!important}
 .orig{grid-column:1/-1;margin:-2px 0 0;font-size:13px;color:var(--text-muted)}
+.orig.est{color:var(--herb-ink)}
 .edtop .wide2{grid-column:span 2}
 @media(max-width:600px){.edtop .wide2{grid-column:1/-1}}
 .savestate{margin:0;display:flex;gap:10px;align-items:flex-start;font-size:15px;font-weight:600;color:var(--herb-ink)}
@@ -999,7 +1000,7 @@ dialog::backdrop{background:rgba(22,32,22,.55)}
       <label class="fld"><span class="lbl">Recipes</span><select class="sel" id="dfKind"></select></label>
       <label class="fld"><span class="lbl">Ingredient or keyword</span><input class="txt" id="dfIng" placeholder="chicken, rice…"></label>
     </div>
-    <div class="colh" style="margin:0"><span class="acts"><label class="ck"><input type="checkbox" id="dfBest" checked>Best match for this week's list first</label><label class="ck"><input type="checkbox" id="dfHave">Only recipes that use what I already have</label><label class="ck"><input type="checkbox" id="dfFav">Favorites only</label><label class="ck"><input type="checkbox" id="dfSite">Only dishes with a site recipe</label></span><span class="meta" id="dfCount"></span></div>
+    <div class="colh" style="margin:0"><span class="acts"><label class="ck"><input type="checkbox" id="dfBest" checked>Best match for this week's list first</label><label class="ck"><input type="checkbox" id="dfHave">Only recipes that use what I already have</label><label class="ck"><input type="checkbox" id="dfFav">Favorites only</label><label class="ck"><input type="checkbox" id="dfMine">My recipes only</label><label class="ck"><input type="checkbox" id="dfSite">Only dishes with a site recipe</label></span><span class="meta" id="dfCount"></span></div>
     <p class="hint" id="dfMsg" role="status" style="margin:0;color:var(--herb-ink);font-weight:600"></p>
     <div class="dlist" id="dfList"></div>
     <div><p class="hint" style="margin:0 0 6px">Look for more on these sites (opens a web search):</p><div class="acts" id="dfMore"></div></div>
@@ -1687,6 +1688,77 @@ function convertAmt(q,from,to){
   }
   return null;
 }
+/* ---------- close-enough kitchen math ----------
+   Recipes say "6 cups cubed bread" or "1 cup sliced green onions"; stores sell slices and bunches.
+   These are rough, everyday equivalents, good enough for the grocery list and the pantry count.
+   per = how many of the item's own unit make 1 cup (crumb = the same for crumbs). */
+const EQV={bread:{per:4/3,crumb:2},onion:{per:1},pepper:{per:1},tomato:{per:2},garlic:{per:48},lemon:{per:16/3},limes:{per:8},zucchini:{per:.5},cucumber:{per:2/3},apples:{per:.8},bananas:{per:1.5},lettuce:{per:1/3},
+  cheddar:{per:4},mozz:{per:4},feta:{per:4.5},carrots:{per:.28},potatoes:{per:.33},sweetp:{per:.33},mush:{per:2.5},spinach:{per:5},corn:{per:5.5},peas:{per:5},gbeans:{per:4},broc:{per:3.5},stirfry:{per:4},
+  chicken:{per:.33},thighs:{per:.33},beef:{per:.5},gturkey:{per:.5},gpork:{per:.5},gchicken:{per:.5},pasta:{per:3.5},eggnood:{per:2},shrimp:{per:5},chips:{per:1},slaw:{per:2.5},hashb:{per:5},berries:{per:5},turkey:{per:5},ham:{per:5},tofu:{per:9},ksausage:{per:5},
+  psauce:{per:8},pizza:{per:8},ench:{per:8},verde:{per:8},tikka:{per:8},alfredo:{per:8},hummus:{per:8.5},
+  bbeans:{per:2/3},chickpeas:{per:2/3},pinto:{per:2/3},kidney:{per:2/3},wbeans:{per:2/3},ctom:{per:4/7},coco:{per:.6},refried:{per:4/7},tuna:{per:2},joe:{per:4/7}};
+/* new ingredients: the usual package and roughly how much it holds, in cups or in pieces */
+const EQN=[
+  [/green onion|scallion|spring onion/,'1 bunch',{cup:1,each:7,stalk:7}],
+  [/celery/,'1 bunch',{cup:4,each:8,stalk:8,rib:8}],
+  [/cilantro|parsley|\bdill\b|\bmint\b|\bbasil\b/,'1 bunch',{cup:1}],
+  [/\bkale\b|collard|\bchard\b/,'1 bunch',{cup:6}],
+  [/cabbage/,'1 head',{cup:8,each:1}],
+  [/jalape|serrano/,'1 pepper',{cup:1/8,each:1}],
+  [/shallot/,'1 shallot',{cup:3/16,each:1}],
+  [/(red|white|sweet|vidalia) onion/,'1 onion',{cup:1,each:1}],
+  [/ginger/,'1 piece, about 3 inches',{cup:3/16,inch:3}],
+  [/avocado/,'1 avocado',{cup:.75,each:1}],
+  [/baguette|french bread|italian bread|day.old bread|stale bread|crusty bread|sourdough|bread cube|cubed bread/,'1 loaf',{cup:12,slice:16}],
+  [/baby spinach|fresh spinach|spring mix|arugula|salad greens|mixed greens/,'10 oz bag',{cup:10}],
+  [/brown sugar/,'2 lb bag',{cup:4.5}],
+  [/powdered sugar|confectioner/,'2 lb bag',{cup:7.5}],
+  [/sugar/,'4 lb bag',{cup:9}],
+  [/flour/,'5 lb bag',{cup:18}],
+  [/heavy cream|whipping cream|half.and.half/,'1 pint',{cup:2}],
+  [/sour cream|cream cheese/,'8 oz tub',{cup:1}],
+  [/shredded|grated/,'8 oz bag',{cup:2}]
+];
+const vCups=(q,u)=>{const x=UNITS[normU(u)]||UNITS[normU(u).replace(/s$/,'')];return x&&x[0]==='v'?q*x[1]/8:null};
+const roundEst=(v,countish)=>countish?Math.max(.5,Math.ceil(v*2-1e-9)/2):+(v<1?v.toFixed(2):v.toFixed(1));
+/* a known item, in a unit that can't be converted exactly: estimate instead of stopping. Always returns an amount. */
+function approxAmt(q,u,k,txt){
+  const it=I(k);if(!it||!(q>0))return null;
+  const nu=normU(u),uu=UNITS[nu]||UNITS[nu.replace(/s$/,'')],countish=!UNITS[normU(it.u)]||normU(it.u)==='ct';
+  const said=`${fmtN(q)} ${u||''}`.replace(/\s+/g,' ').trim(),e=EQV[k],cups=vCups(q,u);
+  if(e&&cups!=null){const per=/crumb/i.test(txt||'')&&e.crumb?e.crumb:e.per,v=roundEst(cups*per,countish);
+    return {q:v,est:`${said} is about ${fmtN(v)} ${it.u}. Estimated; change it if you know better.`}}
+  const app=appStd(k);
+  if(uu&&app&&uu[0]===app.dim&&app.std>0){const v=roundEst(it.z*q*uu[1]/app.std,countish);
+    return {q:v,est:`${said} is about ${fmtN(v)} ${it.u}, going by the usual ${it.l}. Estimated; change it if you know better.`}}
+  if(/^(bunch|head|loaf|package|bag|box|can|jar|carton|bottle|tub|packet|container)$/.test(nu.replace(/e?s$/,''))){const v=+(q*it.z).toFixed(2);
+    return {q:v,est:`${said}, counted as the usual ${it.l} (${fmtN(it.z)} ${it.u} each).`}}
+  return {q:+it.z.toFixed(2),est:`Couldn't work out ${said} in ${it.u}, so it's counted as one usual package (${it.l}). Change it if you'll need more or less.`};
+}
+/* a new ingredient: guess the usual package and how much of the recipe's unit it holds */
+function guessPkg(name,u){
+  const n=String(name||'').toLowerCase(),row=EQN.find(r=>r[0].test(n));if(!row)return null;
+  const [,l,per]=row,nu=normU(u).replace(/e?s$/,'')||'each',cups=vCups(1,u);let z=null;
+  if(per[nu]!=null)z=per[nu];
+  else if(cups!=null&&per.cup!=null)z=per.cup/cups;
+  else if(COUNTISH.includes(nu)&&per.each!=null)z=per.each;
+  else if(l.toLowerCase().includes(nu))z=1;
+  if(!(z>0))return {l,z:'',est:''};
+  z=+(z<1?z.toFixed(3):z.toFixed(2));
+  return {l,z,est:`${l} holds about ${fmtN(z)} ${u||'each'}. Estimated; change it if yours is different.`};
+}
+/* "1 bunch = about 1 cup" from an AI: the package, and how much of the recipe's unit it holds */
+function readPkg(pkg,u,name){
+  const s=String(pkg||'').trim(),[pl,pa]=s.split(/\s*(?:=|≈|\(about|\(approx)\s*/);
+  const l=(pl||'').replace(/\)$/,'').trim();
+  if(pa){const m=pa.replace(/^(about|approx\.?|roughly)\s*/i,'').match(/(\d+(?:\.\d+)?(?:\s*\/\s*\d+)?)\s*([a-z][a-z .]*)?/i);
+    if(m){const q=m[1].includes('/')?m[1].split('/').reduce((a,b)=>+a/+b):+m[1],c=convertAmt(q,(m[2]||'').trim(),u||'');
+      if(c>0)return {l,z:+c.toFixed(3),est:`${l} holds about ${fmtN(c)} ${u||'each'} (the AI's estimate). Change it if yours is different.`}}}
+  const psz=parseSize(l),z=psz?convertAmt(psz.q,psz.u,u||''):null;
+  if(z>0)return {l,z:+z.toFixed(3),est:''};
+  const g=guessPkg(name,u);
+  return g&&g.z?Object.assign(g,{l:l||g.l}):{l:l||(g?g.l:''),z:'',est:''};
+}
 function unitLabel(sz,k){
   if(!sz)return '';
   if(sz.dim==='w')return (I(k)&&I(k).u==='lb')?'lb':'oz';
@@ -2157,7 +2229,7 @@ $('planBtn').addEventListener('click',()=>{
 /* ---------- recipe import and editor ---------- */
 let ED=null,TAB='paste',SAMPLE=null,SAMPLE_IMG=false;
 const dlg=$('dlg');
-const newIng=()=>({key:'',amt:'',role:'side',orig:'',nw:{n:'',u:'',l:'',z:'',p:'',s:'Pantry',cat:''}});
+const newIng=()=>({key:'',amt:'',role:'side',orig:'',est:'',zest:'',nw:{n:'',u:'',l:'',z:'',p:'',s:'Pantry',cat:''}});
 const blankED=()=>({id:null,n:'',t:'d',c:'other',serves:4,prep:'',cook:'',src:'',steps:'',skip:[],ings:[newIng(),newIng(),newIng()],ack:false,issues:null});
 const aiMsg=(t,busy)=>{const m=$('aiMsg');m.className='aimsg'+(busy?' busy':'');m.innerHTML=busy?`<span class="spin" aria-hidden="true"></span><span>${esc(t)}</span><span class="skel" aria-hidden="true"><i></i><i></i><i style="width:60%"></i></span>`:esc(t)};
 function openDlg(ed){
@@ -2194,10 +2266,12 @@ function validateED(){
     const nm=g.key==='__new'?(g.nw.n||'New ingredient'):I(g.key).n;
     if(!(num(g.amt,0)>0))add('ia'+j,'warn',`${nm}: no quantity${g.orig?` (recipe says "${g.orig}")`:''}. It won't be added to the grocery list until you enter one.`);
     if(g.unitIssue)add('ia'+j,'warn',`${nm}: ${g.unitIssue}`);
+    if(g.est&&num(g.amt,0)>0)add('ia'+j,'info',`${nm}: ${g.est}`);
     if(g.key==='__new'){
       if(!String(g.nw.n).trim())add('nn'+j,'warn','A new ingredient needs a name, or it will be skipped.');
-      if(!String(g.nw.u).trim())add('nu'+j,'warn',`${nm}: add the unit you measure it in.`);
-      if(!(num(g.nw.z,0)>0))add('nz'+j,'warn',`${nm}: add how many units come in one package, or it can't go on the grocery list.`);
+      if(!String(g.nw.u).trim())add('nu'+j,'info',`${nm}: no unit given, so it's counted in "each".`);
+      if(!(num(g.nw.z,0)>0)&&num(g.amt,0)>0)add('nz'+j,'info',`${nm}: package size not given, so one package is assumed to cover this recipe.`);
+      else if(g.zest&&num(g.nw.z,0)>0)add('nz'+j,'info',`${nm}: ${g.zest}`);
       if(!(num(g.nw.p,0)>0))add('np'+j,'warn',`${nm}: no package price, so it counts as $0 until you add one.`);
     }
   });
@@ -2245,11 +2319,12 @@ function renderEditor(){
         <select class="txt irole" id="ir${j}" data-ed="role" data-j="${j}" aria-label="How ingredient ${j+1} is used">${sel(ROLES,g.role)}</select>
         <button class="x" id="ix${j}" data-ed="rm" data-j="${j}" aria-label="Remove ingredient ${j+1}">×</button>
         ${g.orig?`<p class="orig">Recipe says: ${esc(g.orig)}</p>`:''}
+        ${g.est&&num(g.amt,0)>0?`<p class="orig est">≈ ${esc(g.est)}</p>`:''}
         ${g.key==='__new'?`<div class="newf">
           <label class="fld"><span class="lab">Name</span><input class="txt" id="nn${j}" data-ed="nw" data-f="n" data-j="${j}" value="${esc(g.nw.n)}"></label>
           <label class="fld"><span class="lab">Unit you measure in</span><input class="txt" id="nu${j}" data-ed="nw" data-f="u" data-j="${j}" value="${esc(g.nw.u)}" placeholder="cup, oz, each"></label>
           <label class="fld"><span class="lab">Sold as</span><input class="txt" id="nl${j}" data-ed="nw" data-f="l" data-j="${j}" value="${esc(g.nw.l)}" placeholder="16 oz bag"></label>
-          <label class="fld"><span class="lab">Units in one package</span><input class="txt" id="nz${j}" data-ed="nw" data-f="z" data-j="${j}" type="number" min="0" step="any" inputmode="decimal" value="${esc(g.nw.z)}"></label>
+          <label class="fld"><span class="lab">Units in one package${g.zest?' (estimated)':''}</span><input class="txt" id="nz${j}" data-ed="nw" data-f="z" data-j="${j}" type="number" min="0" step="any" inputmode="decimal" value="${esc(g.nw.z)}"></label>
           <label class="fld"><span class="lab">Price per package</span><input class="txt" id="np${j}" data-ed="nw" data-f="p" data-j="${j}" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(g.nw.p)}"></label>
           <label class="fld"><span class="lab">Store section</span><select id="ns${j}" data-ed="nw" data-f="s" data-j="${j}">${SECS.map(s=>`<option${s===g.nw.s?' selected':''}>${s}</option>`).join('')}</select></label>
           <label class="fld"><span class="lab">Food group, for diet filters</span><select id="nc${j}" data-ed="nw" data-f="cat" data-j="${j}"><option value="">None of these</option>${CATS.map(([c,n])=>`<option value="${c}"${c===g.nw.cat?' selected':''}>${n}</option>`).join('')}</select></label>
@@ -2268,15 +2343,15 @@ dlg.addEventListener('input',e=>{
   ED.ack=false;const sv=$('saveRec');if(sv)sv.textContent='Save recipe';
   t.classList.remove('flagw');t.removeAttribute('aria-invalid');
   if(a==='top')ED[t.dataset.f]=t.value;
-  else if(a==='amt'){const g=ED.ings[+t.dataset.j];g.amt=t.value;g.unitIssue=''}
-  else if(a==='nw'){ED.ings[+t.dataset.j].nw[t.dataset.f]=t.value;if(t.dataset.f==='u'){const l=t.closest('.ing').querySelector('.lab');if(l)l.textContent=t.value||'units'}}
+  else if(a==='amt'){const g=ED.ings[+t.dataset.j];g.amt=t.value;g.unitIssue='';g.est=''}
+  else if(a==='nw'){if(t.dataset.f==='z')ED.ings[+t.dataset.j].zest='';ED.ings[+t.dataset.j].nw[t.dataset.f]=t.value;if(t.dataset.f==='u'){const l=t.closest('.ing').querySelector('.lab');if(l)l.textContent=t.value||'units'}}
 });
 dlg.addEventListener('change',e=>{
   const t=e.target,a=t.dataset.ed;if(!ED||!a)return;
   if(a==='top')ED[t.dataset.f]=t.value;
   else if(a==='role')ED.ings[+t.dataset.j].role=t.value;
   else if(a==='nw')ED.ings[+t.dataset.j].nw[t.dataset.f]=t.value;
-  else if(a==='key'){const g=ED.ings[+t.dataset.j];g.key=t.value;g.unitIssue='';if(t.value==='__new'&&!g.nw.n&&g.origName)g.nw.n=g.origName;ED.issues=null;renderEditor();const n=$('ia'+t.dataset.j);if(n)n.focus()}
+  else if(a==='key'){const g=ED.ings[+t.dataset.j];g.key=t.value;g.unitIssue='';g.est='';if(t.value==='__new'&&!g.nw.n&&g.origName)g.nw.n=g.origName;ED.issues=null;renderEditor();const n=$('ia'+t.dataset.j);if(n)n.focus()}
 });
 dlg.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
@@ -2307,10 +2382,11 @@ function saveRecipe(){
     if(!g.key)return;
     if(g.key==='__new'&&!String(g.nw.n).trim())return;
     const amt=num(g.amt,0);
-    if(!(amt>0)||(g.key==='__new'&&!(num(g.nw.z,0)>0))){pending.push({key:g.key==='__new'?null:g.key,name:g.key==='__new'?g.nw.n.trim():I(g.key).n,orig:g.orig||'',role:g.role,nw:g.key==='__new'?g.nw:null,amt:g.amt});return}
+    if(g.key==='__new'&&amt>0&&!(num(g.nw.z,0)>0)){g.nw.z=amt;if(!String(g.nw.l).trim())g.nw.l='package'}
+    if(!(amt>0)){pending.push({key:g.key==='__new'?null:g.key,name:g.key==='__new'?g.nw.n.trim():I(g.key).n,orig:g.orig||'',role:g.role,nw:g.key==='__new'?g.nw:null,amt:g.amt});return}
     let k=g.key;
     if(k==='__new'){k='ui_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-      S.custom.items[k]={n:g.nw.n.trim(),u:g.nw.u.trim()||'unit',l:g.nw.l.trim()||'package',z:num(g.nw.z,1),p:Math.max(0,num(g.nw.p,0)),s:SECS.includes(g.nw.s)?g.nw.s:'Pantry',cat:CATS.some(c=>c[0]===g.nw.cat)?g.nw.cat:''}}
+      S.custom.items[k]={n:g.nw.n.trim(),u:g.nw.u.trim()||'each',l:g.nw.l.trim()||'package',z:num(g.nw.z,1),p:Math.max(0,num(g.nw.p,0)),s:SECS.includes(g.nw.s)?g.nw.s:'Pantry',cat:CATS.some(c=>c[0]===g.nw.cat)?g.nw.cat:''}}
     i[k]=(i[k]||0)+amt/serves;
     if(g.role==='main'&&!m.includes(k))m.push(k);if(g.role==='mix'&&!x.includes(k))x.push(k);
   });
@@ -2329,7 +2405,7 @@ function gcItems(){
 }
 function edFrom(id){
   const r=S.custom.recipes[id],sv=num(r.serves,0)||4;
-  const ings=Object.keys(r.i).map(k=>({key:k,amt:+(r.i[k]*sv).toFixed(3),role:(r.m||[]).includes(k)?'main':(r.x||[]).includes(k)?'mix':'side',orig:'',nw:newIng().nw}));
+  const ings=Object.keys(r.i).map(k=>({key:k,amt:+(r.i[k]*sv).toFixed(3),role:(r.m||[]).includes(k)?'main':(r.x||[]).includes(k)?'mix':'side',orig:'',est:'',zest:'',nw:newIng().nw}));
   (r.pending||[]).forEach(p=>ings.push({key:p.key||'__new',amt:p.amt||'',role:p.role||'side',orig:p.orig||'',nw:p.nw?Object.assign(newIng().nw,p.nw):newIng().nw}));
   if(!ings.length)ings.push(newIng(),newIng(),newIng());
   return {id,estIng:!!r.estIng,pairOf:r.pairOf||null,kind:r.kind||'imported',srcName:r.srcName||'',catalogId:r.catalogId||null,n:r.n,t:r.t,c:r.c||'other',serves:r.serves||'',prep:r.prep||'',cook:r.cook||'',src:r.src||'',steps:r.steps||'',skip:[],ings,ack:false,issues:null};
@@ -2349,14 +2425,14 @@ prep: <prep time, or ? if not given>
 cook: <cook time, or ? if not given>
 source: <link to the recipe, if I gave one>
 INGREDIENTS
-<key or new> | <amount, or ? if not given> | <unit> | <ingredient as written> | <main, mixed or side> | <usual package, new items only, like 12 oz bottle> | <package price, new items only>
+<key or new> | <amount, or ? if not given> | <unit> | <ingredient as written> | <main, mixed or side> | <usual package, new items only, like 12 oz bottle or 1 bunch = about 1 cup> | <package price, new items only>
 STEPS
 1. <step in your own words>
 
 Rules:
-- Never guess. If the recipe doesn't give an amount, serving count, time or step, write ? or leave it out.
-- If an ingredient is the same grocery item as one in KNOWN ITEMS, use its key and give the amount in that item's unit when you can convert exactly (1 lb = 16 oz). If you can't convert, keep the recipe's own amount and unit.
-- Otherwise use "new" as the key.
+- Don't make up servings, times or steps. If the recipe doesn't give one, write ? or leave it out.
+- If an ingredient is the same grocery item as one in KNOWN ITEMS, use its key and give the amount in that item's unit. Convert exactly when you can (1 lb = 16 oz). When it can only be estimated, give your best everyday kitchen estimate with ~ in front (6 cups cubed bread -> ~8 slice; 1 cup chopped onion -> ~1 onion). Close enough is fine.
+- Otherwise use "new" as the key, keep the recipe's amount and unit, and give the usual package with about how much of that unit it holds (1 bunch = about 1 cup).
 - main = the star of the dish; mixed = blended into a batter, breading, dough, sauce or marinade; side = everything else.
 - Leave out salt, pepper, water, cooking oil and small amounts of spices.
 
@@ -2398,12 +2474,12 @@ function parseRecipeBlock(text){
       const k=matchKey(kt)||matchKey(nt);
       if(k){g.key=k;
         if(amt>0){const c=convertAmt(amt,ut,I(k).u);
-          if(c==null){g.amt='';g.unitIssue=`the recipe's unit (${ut||'none'}) can't be converted to ${I(k).u}. Enter the amount in ${I(k).u}.`}
-          else g.amt=+c.toFixed(3)}
+          if(c==null){const r=approxAmt(amt,ut,k,nt);g.amt=r.q;g.est=r.est}
+          else{g.amt=+c.toFixed(3);if(/~|≈|about|approx/i.test(at))g.est=`${fmtN(c)} ${I(k).u} is the AI's estimate for "${nt||orig}". Change it if you know better.`}}
       }else{
         g.key='__new';g.amt=amt>0?amt:'';
-        const psz=parseSize(pkg),z=psz?convertAmt(psz.q,psz.u,ut||''):null;
-        g.nw={n:(nt||kt||'').slice(0,80),u:(ut||'').slice(0,20),l:(pkg||'').slice(0,40),z:z>0?+z.toFixed(3):'',p:parseFloat(String(price||'').replace(/[^0-9.]/g,''))||'',s:'Pantry',cat:''};
+        const pk=readPkg(pkg,ut,nt||kt);
+        g.nw={n:(nt||kt||'').slice(0,80),u:(ut||'').slice(0,20),l:(pk.l||'').slice(0,40),z:pk.z,p:parseFloat(String(price||'').replace(/[^0-9.]/g,''))||'',s:'Pantry',cat:''};g.zest=pk.est;
       }
       ed.ings.push(g);continue}
     if(sec==='steps'){const s=l.replace(/^(\d+[.)]|[-•])\s*/,'');if(s)steps.push(s)}
@@ -2428,14 +2504,14 @@ function prompt(){
 
 Shape:
 {"name":string,"type":"d"|"b"|"l","cuisine":"american"|"mexican"|"italian"|"asian"|"indian"|"med"|"other","servings":number|null,"prep":string|null,"cook":string|null,
- "ingredients":[{"key":string|null,"amount":number|null,"asWritten":string,"role":"main"|"mix"|"side","new":null|{"name":string,"unit":string,"pkgLabel":string,"pkgSize":number|null,"price":number|null,"section":"Produce"|"Meat"|"Dairy & eggs"|"Bread"|"Frozen"|"Pantry"|"Snacks","group":"eggs"|"dairy"|"beef"|"pork"|"poultry"|"fish"|"shellfish"|"gluten"|"nuts"|"soy"|"onions"|"legumes"|"tomato"|""}}],
+ "ingredients":[{"key":string|null,"amount":number|null,"estimated":boolean,"asWritten":string,"role":"main"|"mix"|"side","new":null|{"name":string,"unit":string,"pkgLabel":string,"pkgSize":number|null,"price":number|null,"section":"Produce"|"Meat"|"Dairy & eggs"|"Bread"|"Frozen"|"Pantry"|"Snacks","group":"eggs"|"dairy"|"beef"|"pork"|"poultry"|"fish"|"shellfish"|"gluten"|"nuts"|"soy"|"onions"|"legumes"|"tomato"|""}}],
  "skipped":[string],"steps":[string]}
 
 Rules:
-- Never guess. Use null for any amount, serving count or time the recipe doesn't state, and leave steps empty if none are given.
+- Don't make up serving counts, times or steps: use null when the recipe doesn't state them, and leave steps empty if none are given.
 - asWritten: the ingredient line as the recipe wrote it.
-- If an ingredient is the same grocery item as one of the KNOWN ITEMS below, set key to it and give amount for the WHOLE recipe in that item's unit, converting only when the conversion is exact or standard (1 lb = 16 oz, 1 cup = 16 tbsp). Otherwise use null.
-- Otherwise set key to null, give the amount in the recipe's own unit, and fill new with that unit, the usual US package (pkgLabel, pkgSize in that unit), a typical budget-store price, the store section and food group.
+- If an ingredient is the same grocery item as one of the KNOWN ITEMS below, set key to it and give amount for the WHOLE recipe in that item's unit. Convert exactly when you can (1 lb = 16 oz, 1 cup = 16 tbsp). When it can only be estimated (6 cups cubed bread = about 8 slices), give your best everyday kitchen estimate and set estimated to true. Close enough is fine.
+- Otherwise set key to null, give the amount in the recipe's own unit, and fill new with that unit, the usual US package (pkgLabel, and pkgSize = about how much of that unit one package holds, like 1 for a bunch of green onions measured in cups), a typical budget-store price, the store section and food group.
 - role: main for the star of the dish; mix for things blended into a batter, breading, dough, sauce or marinade; side for everything else.
 - Leave out salt, pepper, water, cooking oil and small amounts of spices; list them in skipped.
 - steps: up to 10 short cooking steps in your own words.
@@ -2462,9 +2538,9 @@ async function readWithClaude(text,images){
     ed.steps=Array.isArray(j.steps)?j.steps.map((s,i)=>(i+1)+'. '+String(s)).join('\n'):'';
     ed.ings=(Array.isArray(j.ingredients)?j.ingredients:[]).slice(0,40).map(g=>{
       const role=['main','mix','side'].includes(g.role)?g.role:'side',a=num(g.amount,0),amt=a>0?+a.toFixed(3):'',orig=String(g.asWritten||'').slice(0,80);
-      if(g.key&&I(g.key))return {key:g.key,amt,role,orig,nw:newIng().nw};
-      const n=g.new||{};
-      return {key:'__new',amt,role,orig,nw:{n:String(n.name||'').slice(0,80),u:String(n.unit||'').slice(0,20),l:String(n.pkgLabel||'').slice(0,40),z:num(n.pkgSize,0)>0?n.pkgSize:'',p:num(n.price,0)>0?n.price:'',s:SECS.includes(n.section)?n.section:'Pantry',cat:CATS.some(c=>c[0]===n.group)?n.group:''}};
+      if(g.key&&I(g.key))return {key:g.key,amt,role,orig,est:g.estimated&&amt?`${fmtN(amt)} ${I(g.key).u} is Claude's estimate for "${orig}". Change it if you know better.`:'',zest:'',nw:newIng().nw};
+      const n=g.new||{},gp=num(n.pkgSize,0)>0?null:guessPkg(n.name||orig,n.unit);
+      return {key:'__new',amt,role,orig,est:'',zest:num(n.pkgSize,0)>0?`${String(n.pkgLabel||'One package')} holds about ${fmtN(n.pkgSize)} ${n.unit||'each'} (Claude's estimate). Change it if yours is different.`:(gp&&gp.z?gp.est:''),nw:{n:String(n.name||'').slice(0,80),u:String(n.unit||'').slice(0,20),l:String(n.pkgLabel||(gp?gp.l:'')).slice(0,40),z:num(n.pkgSize,0)>0?n.pkgSize:(gp&&gp.z?gp.z:''),p:num(n.price,0)>0?n.price:'',s:SECS.includes(n.section)?n.section:'Pantry',cat:CATS.some(c=>c[0]===n.group)?n.group:''}};
     });
     if(!ed.ings.length)ed.ings=[newIng()];
     loadED(ed,'Claude read the recipe.');
@@ -2639,7 +2715,7 @@ function parseRecipeText(text){
     if(!p.name)return;
     if(STAPLE.test(p.name)){ed.skip.push(p.name);return}
     const SOFT=new Set(['cheese','low','sodium','reduced','fat','free','unsalted','salted','plain','extra','virgin','lean','boneless','skinless','dried','canned','uncooked','dry','white','yellow','red','green','russet','long','grain','large','jumbo','mini','baby','light','dark','mild','sharp','fresh','frozen','raw','cooked','unsweetened','sweetened','pure','whole','reduced-fat','nonfat','skim','percent','organic','ripe','chopped','minced','sliced','shredded','grated','crushed','peeled','cubed','finely','thinly','roughly','freshly','halved','packed','rinsed','drained','softened','melted','beaten','trimmed','seeded','julienned','smashed','quartered','fat','in','bone']);
-    const m=matchItems(p.name),hit=m.find(x=>x.s>=10&&x.lefts.some(l=>l.every(w=>SOFT.has(w))));
+    const m=matchItems(p.name),eqn=EQN.find(r=>r[0].test(p.name.toLowerCase())),hit=m.find(x=>x.s>=10&&x.lefts.some(l=>l.every(w=>SOFT.has(w)))&&!(eqn&&!eqn[0].test(I(x.k).n.toLowerCase())));
     if(!hit&&['tsp','pinch','dash'].includes(p.unit)){ed.skip.push(p.name);return}
     const g=newIng();g.orig=p.line.slice(0,80);g.origName=p.name.slice(0,80);
     if(hit){
@@ -2650,15 +2726,17 @@ function parseRecipeText(text){
       let r;
       if(p.size&&pkgU)r=readAmount(amtTxt,hit.k,p.name);
       else if(p.unit&&!pkgU){const c=convertAmt(p.q,p.unit,it.u);
-        r=c!=null?{q:c,why:''}:(['breast','thigh','drumstick','fillet','link','slice','clove','piece','stick'].includes(p.unit)?readAmount(`${p.q} ${p.unit}`,hit.k,p.name+' '+p.unit):{q:null,why:`The recipe says ${fmtN(p.q)} ${p.unit}, which can't be converted to ${it.u} exactly. Enter the amount in ${it.u}.`})}
+        r=c!=null?{q:c,why:''}:(['breast','thigh','drumstick','fillet','link','slice','clove','piece','stick'].includes(p.unit)?readAmount(`${p.q} ${p.unit}`,hit.k,p.name+' '+p.unit):null);
+        if(!r||!(r.q>0)){const a=approxAmt(p.q,p.unit,hit.k,p.line);r={q:a.q,est:true,soft:a.est}}}
       else r=readAmount(pkgU?`${p.q} ${p.q===1?'package':'packages'}`:String(p.q),hit.k,p.name);
-      if(r.q!=null&&r.q>0){g.amt=+r.q.toFixed(3);if(r.est)g.unitIssue=r.why}
-      else{g.amt='';g.unitIssue=r.why||`Enter the amount in ${it.u}.`}
+      if(r.q!=null&&r.q>0){g.amt=+r.q.toFixed(3);if(r.soft)g.est=r.soft;else if(r.est)g.est=r.why}
+      else{const a=p.q>0?approxAmt(p.q,p.unit,hit.k,p.line):null;if(a){g.amt=a.q;g.est=a.est}else{g.amt='';g.unitIssue=r.why||`Enter the amount in ${it.u}.`}}
       const pr=PROT_OF(hit.k);
       if(!mainSet&&pr&&!['cheese'].includes(pr)){g.role='main';mainSet=true}else g.role='side';
     }else{
       g.key='__new';g.amt=p.q>0?p.q:'';
-      g.nw={n:p.name.replace(/^./,c=>c.toUpperCase()).slice(0,80),u:p.unit||'each',l:p.size?`${p.size.q} ${p.size.u} ${p.unit||'package'}`:'',z:'',p:'',s:'Pantry',cat:''};
+      const gp=p.size?null:guessPkg(p.name,p.unit);
+      g.nw={n:p.name.replace(/^./,c=>c.toUpperCase()).slice(0,80),u:p.unit||'each',l:p.size?`${p.size.q} ${p.size.u} ${p.unit||'package'}`:(gp?gp.l:''),z:p.size&&p.unit?1:(gp&&gp.z?gp.z:''),p:'',s:'Pantry',cat:''};g.zest=gp&&gp.z?gp.est:'';
       g.role='side';
     }
     ed.ings.push(g);
@@ -3088,13 +3166,14 @@ function discoverItems(){
 }
 const DLIM=150;
 function renderDiscover(){
-  const f={meal:$('dfMeal').value,c:$('dfCui').value,p:$('dfProt').value,t:+$('dfTime').value||0,m:$('dfMethod').value,d:$('dfDiet').value,k:$('dfKind').value,ing:$('dfIng').value.trim().toLowerCase(),best:$('dfBest').checked,have:$('dfHave').checked,fav:$('dfFav').checked,site:$('dfSite').checked};
+  const f={meal:$('dfMeal').value,c:$('dfCui').value,p:$('dfProt').value,t:+$('dfTime').value||0,m:$('dfMethod').value,d:$('dfDiet').value,k:$('dfKind').value,ing:$('dfIng').value.trim().toLowerCase(),best:$('dfBest').checked,have:$('dfHave').checked,fav:$('dfFav').checked,mine:$('dfMine').checked,site:$('dfSite').checked};
   const L=levels();
   let items=discoverItems().filter(o=>{
     if(f.meal&&o.meal!==f.meal)return false;
     if(f.c&&o.c!==f.c)return false;
     if(f.have&&!o.pantry.length)return false;
     if(f.fav&&(o.catalog||!isFav(o.id)))return false;
+    if(f.mine&&o.kind!=='imported')return false;
     if(f.site&&o.kind==='original'&&!pairOf(o.id))return false;
     if(f.p&&o.protein!==f.p)return false;
     if(f.t&&!(o.total&&o.total<=f.t))return false;
@@ -3147,7 +3226,7 @@ function openDiscover(){
   renderDiscover();
   try{dd.showModal()}catch(e){dd.setAttribute('open','')}
 }
-['dfMeal','dfCui','dfProt','dfTime','dfMethod','dfDiet','dfKind','dfBest','dfHave','dfFav','dfSite'].forEach(id=>$(id).addEventListener('change',renderDiscover));
+['dfMeal','dfCui','dfProt','dfTime','dfMethod','dfDiet','dfKind','dfBest','dfHave','dfFav','dfMine','dfSite'].forEach(id=>$(id).addEventListener('change',renderDiscover));
 $('dfIng').addEventListener('input',renderDiscover);
 $('closeDisc').addEventListener('click',()=>{try{dd.close()}catch(e){dd.removeAttribute('open')}});
 $('dfList').addEventListener('click',e=>{
@@ -4987,13 +5066,13 @@ Please follow these rules:
   const libV=q('#view-library'),dd=q('#discDlg');
   const ing=q('#dfIng');if(ing){ing.closest('label').classList.add('psearch');ing.dataset.pph=ing.placeholder}
   const lchips=el('div',{class:'pchips pm-only',role:'group','aria-label':'Show'});
-  lchips.innerHTML=[['','All'],['breakfast','Breakfast'],['lunch','Lunch'],['dinner','Dinner'],['snack','Snacks'],['*mine','★ Mine'],['*more','More filters']].map(([v,l])=>`<button type="button" data-lc="${v}" aria-pressed="false">${l}</button>`).join('');
+  lchips.innerHTML=[['','All'],['breakfast','Breakfast'],['lunch','Lunch'],['dinner','Dinner'],['snack','Snacks'],['*mine','★ Favorites'],['*my','My recipes'],['*more','More filters']].map(([v,l])=>`<button type="button" data-lc="${v}" aria-pressed="false">${l}</button>`).join('');
   const dfil=q('.dfil',dd);dfil.after(lchips);
   const lline=el('div',{class:'plibline pm-only'});lline.innerHTML='<span class="c" id="plibc"></span><label style="display:flex;align-items:center;gap:6px"><span class="sr" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Sort</span><select class="sel" id="plibsort" aria-label="Sort"><option value="best">Best match first</option><option value="plain">Library order</option></select></label>';
   lchips.after(lline);
   function syncLibChips(){
-    const meal=q('#dfMeal').value,fav=q('#dfFav').checked,kind=q('#dfKind').value;
-    qa('[data-lc]',lchips).forEach(b=>{const v=b.dataset.lc;let on;if(v==='*mine')on=fav||kind==='imported';else if(v==='*more')on=libV.classList.contains('pmorefil');else on=!fav&&kind!=='imported'&&meal===v;b.setAttribute('aria-pressed',on)});
+    const meal=q('#dfMeal').value,fav=q('#dfFav').checked,kind=q('#dfKind').value,my=q('#dfMine').checked;
+    qa('[data-lc]',lchips).forEach(b=>{const v=b.dataset.lc;let on;if(v==='*mine')on=fav;else if(v==='*my')on=my||kind==='imported';else if(v==='*more')on=libV.classList.contains('pmorefil');else on=!fav&&!my&&kind!=='imported'&&meal===v;b.setAttribute('aria-pressed',on)});
     q('#plibsort').value=q('#dfBest').checked?'best':'plain';
     q('#plibc').textContent=(q('#dfCount')||{}).textContent||'';
   }
@@ -5001,7 +5080,8 @@ Please follow these rules:
   lchips.addEventListener('click',e=>{const b=e.target.closest('[data-lc]');if(!b)return;const v=b.dataset.lc;
     if(v==='*more'){libV.classList.toggle('pmorefil');syncLibChips();return}
     if(v==='*mine'){const on=b.getAttribute('aria-pressed')!=='true';fire('dfMeal','value','');fire('dfFav','checked',on)}
-    else{if(q('#dfFav').checked)fire('dfFav','checked',false);if(q('#dfKind').value==='imported')fire('dfKind','value','');fire('dfMeal','value',v)}
+    else if(v==='*my'){const on=b.getAttribute('aria-pressed')!=='true';fire('dfMeal','value','');if(q('#dfKind').value==='imported')fire('dfKind','value','');fire('dfMine','checked',on)}
+    else{if(q('#dfFav').checked)fire('dfFav','checked',false);if(q('#dfMine').checked)fire('dfMine','checked',false);if(q('#dfKind').value==='imported')fire('dfKind','value','');fire('dfMeal','value',v)}
     syncLibChips()});
   q('#plibsort').addEventListener('change',e=>fire('dfBest','checked',e.target.value==='best'));
   function plannedIds(){const s=new Set();qa('#days .mrn[data-id]').forEach(b=>s.add(b.dataset.id));return s}
@@ -5094,7 +5174,7 @@ Please follow these rules:
   const soon=()=>{if(!pending)pending=requestAnimationFrame(deco)};
   const mo=new MutationObserver(soon);
   ['#days','#planRecipes','#list','#dfList','#tots','#bigTotal','#planHint','#planSetup','#prefSum','#saveState','#storeRows'].forEach(s=>{const n=q(s);if(n)mo.observe(n,{childList:true,subtree:s==='#bigTotal'||s==='#tots',characterData:true})});
-  ['#dfMeal','#dfFav','#dfKind','#dfBest'].forEach(s=>{const n=q(s);if(n)n.addEventListener('change',()=>setTimeout(syncLibChips,0))});
+  ['#dfMeal','#dfFav','#dfMine','#dfKind','#dfBest'].forEach(s=>{const n=q(s);if(n)n.addEventListener('change',()=>setTimeout(syncLibChips,0))});
   window.addEventListener('hashchange',()=>setTimeout(()=>{if(CUR!=='shopping')mclose();soon()},0));
   document.addEventListener('change',e=>{if(e.target.matches('#list input[data-act=have]'))soon()});
 
