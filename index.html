@@ -127,6 +127,8 @@ html.phone .nbadge[hidden]{display:none}
 /* ---- content area ---- */
 html.phone main.wrap{padding:14px 16px 16px;gap:12px;max-width:none}
 html.phone .view.on{display:flex;flex-direction:column;gap:12px}
+html.phone .viewbox.pxfer{position:relative;overflow-x:clip}
+html.phone .view.pgone{display:flex!important;flex-direction:column;gap:12px;position:absolute;left:0;right:0;pointer-events:none;z-index:1}
 html.phone .vhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0;flex-wrap:nowrap}
 html.phone .vhead h2{margin:0;font-family:Fredoka,system-ui,sans-serif;font-weight:600;font-size:24px;line-height:1.2}
 html.phone .card{border-radius:16px}
@@ -396,7 +398,7 @@ html.phone #pappear p,html.phone #phelp p,html.phone #pdev p{margin:6px 12px 10p
 <!-- /phone layout -->
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23D9480F'/%3E%3Ctext x='32' y='41' font-family='Arial,sans-serif' font-size='22' font-weight='700' text-anchor='middle' fill='white'%3EDEV%3C/text%3E%3C/svg%3E" type="image/svg+xml">
-<script>window.COOKSHIRE_ENV={"environment": "development", "appVersion": "1.5.0", "productionVersion": "1.5.0", "branch": "dev", "commit": "edad866", "builtAt": "2026-12-07 17:14 UTC", "devUrl": "https://cookshiredev.github.io/", "productionUrl": "https://ash-hata.github.io/weekly-grocery-planner/", "productionHost": "ash-hata.github.io", "changesNotInProduction": [{"commit": "edad866", "date": "2026-12-07", "subject": "Recipes with no site match: bring in a recipe you found online, or write your own"}, {"commit": "c6d16d0", "date": "2026-12-07", "subject": "Import: close-enough amounts instead of exact conversions; Library: My recipes filter"}, {"commit": "a709eb2", "date": "2026-12-06", "subject": "Add dev-site deploy and release-check workflows"}, {"commit": "06d00a3", "date": "2026-12-06", "subject": "Add release checklist pull request template"}, {"commit": "688498e", "date": "2026-12-06", "subject": "Add release guide (RELEASING.md) and README pointer"}, {"commit": "9cd4fb1", "date": "2026-12-06", "subject": "Add made-up test data for the dev site"}, {"commit": "0825cfd", "date": "2026-12-06", "subject": "Add dev build and release check scripts"}]};</script>
+<script>window.COOKSHIRE_ENV={"environment": "development", "appVersion": "1.5.0", "productionVersion": "1.5.0", "branch": "dev", "commit": "567939d", "builtAt": "2026-12-07 17:26 UTC", "devUrl": "https://cookshiredev.github.io/", "productionUrl": "https://ash-hata.github.io/weekly-grocery-planner/", "productionHost": "ash-hata.github.io", "changesNotInProduction": [{"commit": "567939d", "date": "2026-12-07", "subject": "Phone: slide transitions between screens, settings pages and the budget sheet"}, {"commit": "edad866", "date": "2026-12-07", "subject": "Recipes with no site match: bring in a recipe you found online, or write your own"}, {"commit": "c6d16d0", "date": "2026-12-07", "subject": "Import: close-enough amounts instead of exact conversions; Library: My recipes filter"}, {"commit": "a709eb2", "date": "2026-12-06", "subject": "Add dev-site deploy and release-check workflows"}, {"commit": "06d00a3", "date": "2026-12-06", "subject": "Add release checklist pull request template"}, {"commit": "688498e", "date": "2026-12-06", "subject": "Add release guide (RELEASING.md) and README pointer"}, {"commit": "9cd4fb1", "date": "2026-12-06", "subject": "Add made-up test data for the dev site"}, {"commit": "0825cfd", "date": "2026-12-06", "subject": "Add dev build and release check scripts"}]};</script>
 </head>
 <body>
 
@@ -4189,17 +4191,40 @@ var CUR=null,RET='library';
   dg.showModal=()=>{const rd=$('recDlg');if(rd&&rd.open)rd.close();if(CUR!=='import'){RET=CUR&&CUR!=='import'?CUR:'library';go('import')}};
   dg.close=()=>{if(CUR==='import')go(RET||'library')};Object.defineProperty(dg,'open',{get:()=>CUR==='import'});
 })();
+/* ---------- phone screen transitions ----------
+   Screens slide sideways in the direction of the tab bar; settings pages slide in and back out.
+   Phone only, and off when the device asks for reduced motion. */
+function pMotion(){return document.documentElement.classList.contains('phone')&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)&&!!Element.prototype.animate}
+let PSLIDE=null;window.PSLIDE_AT=0;
+function pSlide(oldEl,newEl,dir,oldTop){ /* oldTop: where the old screen's top was on screen */
+  if(PSLIDE)PSLIDE();
+  const box=newEl.parentNode,o={duration:300,easing:'cubic-bezier(.2,.75,.25,1)'};
+  box.classList.add('pxfer');oldEl.classList.add('pgone');oldEl.style.top=(newEl.offsetTop+oldTop-newEl.getBoundingClientRect().top)+'px';
+  const a=newEl.animate([{transform:`translateX(${dir*100}%)`},{transform:'none'}],o);
+  const b=oldEl.animate([{transform:'none'},{transform:`translateX(${-dir*100}%)`}],o);
+  let done=false;const fin=()=>{if(done)return;done=true;a.cancel();b.cancel();oldEl.classList.remove('pgone');oldEl.style.top='';if(oldEl.dataset.psnap)oldEl.remove();box.classList.remove('pxfer');if(PSLIDE===fin)PSLIDE=null};
+  PSLIDE=fin;window.PSLIDE_AT=Date.now();b.onfinish=fin;setTimeout(fin,600);
+}
+window.pMotion=pMotion;window.pSlide=pSlide;
+/* a still copy of a screen as it looks now, to slide away while the real one changes underneath */
+window.pSnap=function(el){
+  const s=el.cloneNode(true);s.dataset.psnap='1';s.setAttribute('aria-hidden','true');s.inert=true;
+  const src=el.querySelectorAll('input,select,textarea'),dst=s.querySelectorAll('input,select,textarea');
+  src.forEach((n,i)=>{const d=dst[i];if(!d)return;if(n.type==='checkbox'||n.type==='radio')d.checked=n.checked;else d.value=n.value});
+  el.after(s);return s;
+};
 function go(v){if(!VIEWS.some(x=>x[0]===v))v='plan';if(location.hash!=='#/'+v)location.hash='#/'+v;else show(v)}
 function show(v){
   if(!VIEWS.some(x=>x[0]===v))v='plan';
   const prev=CUR;CUR=v;
-  document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='view-'+v));
+  const slideFrom=prev&&prev!==v&&pMotion()?$('view-'+prev):null,oldTop=slideFrom?slideFrom.getBoundingClientRect().top:0;
+  document.querySelectorAll('.view:not([data-psnap])').forEach(s=>s.classList.toggle('on',s.id==='view-'+v));
   document.querySelectorAll('.navlink').forEach(a=>{const on=a.dataset.view===v;a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   document.title=`${VTITLE[v]} · Cookshire`;
   if(v==='library'&&!$('dfCui').options.length)openDiscover();
   else if(v==='library')renderDiscover();
   if(v==='import'&&!ED&&prev!=='import'){RET=prev&&prev!=='import'?prev:'library';openDlg(null)}
-  if(prev&&prev!==v){window.scrollTo(0,0);const h=$('vh-'+v);if(h&&document.activeElement&&document.activeElement.closest&&document.activeElement.closest('.appnav'))h.parentNode.parentNode.focus({preventScroll:true})}
+  if(prev&&prev!==v){window.scrollTo(0,0);if(slideFrom){const i0=VIEWS.findIndex(x=>x[0]===prev),i1=VIEWS.findIndex(x=>x[0]===v);pSlide(slideFrom,$('view-'+v),i1>i0?1:-1,oldTop)}const h=$('vh-'+v);if(h&&document.activeElement&&document.activeElement.closest&&document.activeElement.closest('.appnav'))h.parentNode.parentNode.focus({preventScroll:true})}
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&CUR==='import'&&!e.defaultPrevented&&!document.querySelector('dialog[open]')){e.preventDefault();closeDlg()}});
 window.addEventListener('hashchange',()=>show((location.hash.match(/^#\/(\w+)/)||[])[1]));
@@ -4903,8 +4928,16 @@ Please follow these rules:
   document.body.append(shade,sheet);
   let sheetRet=null;
   function sheetOpen(on){
-    if(on){fillSheet();sheetRet=document.activeElement;shade.hidden=false;sheet.hidden=false;q('[data-close]',sheet).focus()}
-    else{if(sheet.hidden)return;shade.hidden=true;sheet.hidden=true;if(sheetRet&&sheetRet.focus)sheetRet.focus()}
+    const mo=window.pMotion&&pMotion();
+    if(on){if(sheet.getAnimations)sheet.getAnimations().forEach(a=>a.cancel());delete sheet.dataset.closing;
+      fillSheet();sheetRet=document.activeElement;shade.hidden=false;sheet.hidden=false;q('[data-close]',sheet).focus({preventScroll:true});
+      if(mo){sheet.animate([{transform:'translateY(100%)'},{transform:'none'}],{duration:320,easing:'cubic-bezier(.2,.8,.25,1)'});shade.animate([{opacity:0},{opacity:1}],{duration:260,easing:'ease-out'})}}
+    else{if(sheet.hidden||sheet.dataset.closing)return;
+      const fin=()=>{if(!sheet.dataset.closing&&mo)return;delete sheet.dataset.closing;shade.hidden=true;sheet.hidden=true};
+      if(mo){sheet.dataset.closing='1';const a=sheet.animate([{transform:'none'},{transform:'translateY(100%)'}],{duration:240,easing:'cubic-bezier(.4,0,.9,.6)',fill:'forwards'});shade.animate([{opacity:1},{opacity:0}],{duration:240,fill:'forwards'});
+        a.onfinish=()=>{fin();sheet.getAnimations().forEach(x=>x.cancel());shade.getAnimations().forEach(x=>x.cancel())}}
+      else fin();
+      if(sheetRet&&sheetRet.focus)sheetRet.focus({preventScroll:true})}
   }
   q('.ppill',bar).addEventListener('click',()=>sheetOpen(true));
   shade.addEventListener('click',()=>sheetOpen(false));
@@ -5180,7 +5213,12 @@ Please follow these rules:
   pset.addEventListener('click',e=>{const b=e.target.closest('[data-pset]');if(b)location.hash='#/settings/'+b.dataset.pset});
   let SSUB=null;
   function setSettingsSub(k){
-    if(!ON)k=null;SSUB=k&&TITLES[k]?k:null;
+    if(!ON)k=null;const was=SSUB,nk=k&&TITLES[k]?k:null;
+    if(nk!==was&&CUR==='settings'&&setV.classList.contains('on')&&window.pMotion&&pMotion()&&Date.now()-window.PSLIDE_AT>400){
+      const top=setV.getBoundingClientRect().top,snap=pSnap(setV);SSUB=nk;applySettingsSub();window.scrollTo(0,0);pSlide(snap,setV,nk?1:-1,top);return}
+    SSUB=nk;applySettingsSub();
+  }
+  function applySettingsSub(){
     if(SSUB){setV.dataset.psub=SSUB;setH2.dataset.pt=setH2.dataset.pt||setH2.textContent;setH2.textContent=TITLES[SSUB];
       if(SSUB==='food'){const pb=q('#prefBtn');if(pb&&pb.getAttribute('aria-expanded')==='false')pb.click()}
       if(SSUB==='stores'){const sp=q('#storesPanel');if(sp)sp.hidden=false}}

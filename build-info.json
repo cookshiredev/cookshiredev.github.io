@@ -3,12 +3,17 @@
   "appVersion": "1.5.0",
   "productionVersion": "1.5.0",
   "branch": "dev",
-  "commit": "edad866",
-  "builtAt": "2026-12-07 17:14 UTC",
+  "commit": "567939d",
+  "builtAt": "2026-12-07 17:26 UTC",
   "devUrl": "https://cookshiredev.github.io/",
   "productionUrl": "https://ash-hata.github.io/weekly-grocery-planner/",
   "productionHost": "ash-hata.github.io",
   "changesNotInProduction": [
+    {
+      "commit": "567939d",
+      "date": "2026-12-07",
+      "subject": "Phone: slide transitions between screens, settings pages and the budget sheet"
+    },
     {
       "commit": "edad866",
       "date": "2026-12-07",
