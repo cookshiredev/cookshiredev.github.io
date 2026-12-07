@@ -3,12 +3,17 @@
   "appVersion": "1.5.0",
   "productionVersion": "1.5.0",
   "branch": "dev",
-  "commit": "c6d16d0",
-  "builtAt": "2026-12-07 16:14 UTC",
+  "commit": "edad866",
+  "builtAt": "2026-12-07 17:14 UTC",
   "devUrl": "https://cookshiredev.github.io/",
   "productionUrl": "https://ash-hata.github.io/weekly-grocery-planner/",
   "productionHost": "ash-hata.github.io",
   "changesNotInProduction": [
+    {
+      "commit": "edad866",
+      "date": "2026-12-07",
+      "subject": "Recipes with no site match: bring in a recipe you found online, or write your own"
+    },
     {
       "commit": "c6d16d0",
       "date": "2026-12-07",

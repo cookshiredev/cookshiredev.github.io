@@ -396,7 +396,7 @@ html.phone #pappear p,html.phone #phelp p,html.phone #pdev p{margin:6px 12px 10p
 <!-- /phone layout -->
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23D9480F'/%3E%3Ctext x='32' y='41' font-family='Arial,sans-serif' font-size='22' font-weight='700' text-anchor='middle' fill='white'%3EDEV%3C/text%3E%3C/svg%3E" type="image/svg+xml">
-<script>window.COOKSHIRE_ENV={"environment": "development", "appVersion": "1.5.0", "productionVersion": "1.5.0", "branch": "dev", "commit": "c6d16d0", "builtAt": "2026-12-07 16:14 UTC", "devUrl": "https://cookshiredev.github.io/", "productionUrl": "https://ash-hata.github.io/weekly-grocery-planner/", "productionHost": "ash-hata.github.io", "changesNotInProduction": [{"commit": "c6d16d0", "date": "2026-12-07", "subject": "Import: close-enough amounts instead of exact conversions; Library: My recipes filter"}, {"commit": "a709eb2", "date": "2026-12-06", "subject": "Add dev-site deploy and release-check workflows"}, {"commit": "06d00a3", "date": "2026-12-06", "subject": "Add release checklist pull request template"}, {"commit": "688498e", "date": "2026-12-06", "subject": "Add release guide (RELEASING.md) and README pointer"}, {"commit": "9cd4fb1", "date": "2026-12-06", "subject": "Add made-up test data for the dev site"}, {"commit": "0825cfd", "date": "2026-12-06", "subject": "Add dev build and release check scripts"}]};</script>
+<script>window.COOKSHIRE_ENV={"environment": "development", "appVersion": "1.5.0", "productionVersion": "1.5.0", "branch": "dev", "commit": "edad866", "builtAt": "2026-12-07 17:14 UTC", "devUrl": "https://cookshiredev.github.io/", "productionUrl": "https://ash-hata.github.io/weekly-grocery-planner/", "productionHost": "ash-hata.github.io", "changesNotInProduction": [{"commit": "edad866", "date": "2026-12-07", "subject": "Recipes with no site match: bring in a recipe you found online, or write your own"}, {"commit": "c6d16d0", "date": "2026-12-07", "subject": "Import: close-enough amounts instead of exact conversions; Library: My recipes filter"}, {"commit": "a709eb2", "date": "2026-12-06", "subject": "Add dev-site deploy and release-check workflows"}, {"commit": "06d00a3", "date": "2026-12-06", "subject": "Add release checklist pull request template"}, {"commit": "688498e", "date": "2026-12-06", "subject": "Add release guide (RELEASING.md) and README pointer"}, {"commit": "9cd4fb1", "date": "2026-12-06", "subject": "Add made-up test data for the dev site"}, {"commit": "0825cfd", "date": "2026-12-06", "subject": "Add dev build and release check scripts"}]};</script>
 </head>
 <body>
 
@@ -2397,6 +2397,7 @@ function saveRecipe(){
   S.custom.recipes[id]={estIng:!!estNow,pairOf:prev.pairOf||ED.pairOf||null,kind:LK?'linked':'imported',catalogId:prev.catalogId||ED.catalogId||null,srcName:LK?(prev.srcName||ED.srcName||''):'',protein:prev.protein||'',has:prev.has||[],key:prev.key||[],method:prev.method||'',diet:prev.diet||[],total:prev.total||null,
     n:String(ED.n).trim(),t:ED.t,c:ED.c,serves,prep:String(ED.prep).trim().slice(0,30),cook:String(ED.cook).trim().slice(0,30),i,m,x,steps:LK?'':String(ED.steps).trim(),src:/^https:\/\//.test(src)?src:'',pending,incomplete:warns.map(w=>w.msg)};
   if(ED.photo!==undefined){const old=PHOTOS[id];if(ED.photo)PHOTOS[id]=ED.photo;else delete PHOTOS[id];if(!savePhotos()){if(old)PHOTOS[id]=old;else delete PHOTOS[id];setTimeout(()=>setStatus('warn','The recipe was saved, but browser storage is full, so its photo wasn\'t.'),0)}}
+  if(ED.replaces){const o=ED.replaces;S.days.forEach(d=>['b','l','d'].forEach(t=>{if(d[t]===o)d[t]=id}));if(S.fav&&S.fav[o])S.fav[id]=true}
   gcItems();closeDlg();renderAll();
 }
 function gcItems(){
@@ -3148,7 +3149,7 @@ function saveCatalog(cid){
 /* ---------- Discover dialog ---------- */
 const dd=$('discDlg');
 function discoverItems(){
-  const saved=new Set(Object.values(S.custom.recipes).map(r=>r.catalogId).filter(Boolean));
+  const saved=new Set(Object.values(S.custom.recipes).map(r=>r.catalogId).filter(Boolean)),owned=new Set(Object.values(S.custom.recipes).map(r=>r.pairOf).filter(Boolean));
   const L=calc(),onList=new Set(L.filter(x=>!x.have).map(x=>x.k)),have=haveSet();
   const out=[];
   const push=(o)=>{
@@ -3156,7 +3157,7 @@ function discoverItems(){
     if(keys.length){o.shared=keys.filter(k=>onList.has(k)&&!have.has(k));o.pantry=keys.filter(k=>have.has(k));o.score=o.shared.length+2*o.pantry.length}
     else{const tk=(o.tkey||[]).concat(PROT_KEYS[o.protein]||[]);o.shared=[];o.pantry=[];const hit=[...new Set(tk.filter(k=>onList.has(k)||have.has(k)))];o.protHit=hit.length?hit:null;o.pantry=[...new Set(tk.filter(k=>have.has(k)))];o.score=hit.length?hit.length*0.5+o.pantry.length:0}
     out.push(o)};
-  Object.entries(BR).forEach(([id,r])=>{if(r.t==='*'||id==='leftl')return;
+  Object.entries(BR).forEach(([id,r])=>{if(r.t==='*'||id==='leftl'||owned.has(id))return;
     push({id,kind:'original',n:r.n,meal:mealOfT(r.t),c:r.c||'other',protein:proteinOf(r),method:r.mt||'',total:r.tt||null,approx:true,diet:dietOf(r),keys:Object.keys(r.i),src:null})});
   Object.entries(S.custom.recipes).forEach(([id,r])=>{
     push({id,kind:r.kind==='linked'?'linked':'imported',n:r.n,meal:mealOfT(r.t),c:r.c||'other',protein:proteinOf(r),method:r.method||'',total:r.total||(minsOf(r.prep)+minsOf(r.cook))||null,diet:dietOf(r),keys:Object.keys(r.i||{}),tkey:isLinkOnly(r)?(r.key||[]):[],serves:r.serves,r,srcName:r.srcName||'',src:r.src||'',linkOnly:isLinkOnly(r),saved:true})});
@@ -3691,8 +3692,12 @@ function renderRecipe(){
     ${kind==='original'?(pr?`<p style="margin:0">Follow the recipe on ${esc(pr.name)} (link above, needs internet).</p>
         <p class="hint" style="margin:0">To shop with that recipe's own ingredients, tap <b>Use the recipe's ingredients</b>. It saves a copy linked to ${esc(pr.name)} in My recipes, puts it in this meal's place, and helps you bring in its ingredient list for your own use.</p>
         <div class="acts"><button class="btn" data-rv="real">Use the recipe's ingredients</button></div>`
+      :ownOf(id)?`<p style="margin:0">You have your own version of this dish, ${esc(Rx(ownOf(id)).n)}.</p>
+        <div class="acts"><button class="btn pri" data-rv="own" data-v="${esc(ownOf(id))}">Open my version</button></div>`
       :`<p style="margin:0">No close match was found on the recipe sites this app links to, so there are no instructions here. The app only has its shopping list for this dish.</p>
-        <div class="acts"><a class="btn" href="https://duckduckgo.com/?q=${encodeURIComponent(r.n+' recipe')}" target="_blank" rel="noopener">Search for a recipe online ↗</a></div>`)
+        <div class="acts"><a class="btn" href="https://duckduckgo.com/?q=${encodeURIComponent(r.n+' recipe')}" target="_blank" rel="noopener">Search for a recipe online ↗</a><button class="btn" data-rv="write">Write my own recipe</button></div>
+        <label class="fld"><span class="lab">Found a recipe? Paste its link here</span><span style="display:flex;gap:8px;flex-wrap:wrap"><input class="txt" id="rvLink" type="url" inputmode="url" autocomplete="off" placeholder="https://" style="flex:1 1 220px;min-width:0"><button class="btn pri" data-rv="link">Use this recipe</button></span></label>
+        <p class="hint" id="rvLinkMsg" style="margin:0">It takes this meal's place in your plan and keeps the link. Then bring in its ingredients with the AI prompt, or type them in.</p>`)
     :lo||(kind==='linked'&&!steps.length)?`<p style="margin:0">The instructions are on ${esc(src||'the original site')}. Tap <b>View Original Recipe</b> above (needs internet).</p>`
       :steps.length?`<ol class="rvsteps">${steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`
       :'<p class="hint" style="margin:0">No instructions saved for this recipe. Tap Edit to add them.</p>'}
@@ -3706,10 +3711,32 @@ rd.addEventListener('click',e=>{
   if(b.dataset.act==='editRec'){try{rd.close()}catch(err){}return}
   if(b.dataset.rv==='less'){RV.serv=Math.max(.5,RV.serv-.5);renderRecipe();return}
   if(b.dataset.rv==='more'){RV.serv=Math.min(40,RV.serv+.5);renderRecipe();return}
+  if(b.dataset.rv==='own'){const {i,t}=RV;try{rd.close()}catch(err){}openRecipe(b.dataset.v,i,t);return}
+  if(b.dataset.rv==='write'||b.dataset.rv==='link'){
+    let url='';
+    if(b.dataset.rv==='link'){const raw=($('rvLink').value||'').trim();let u=null;
+      try{u=new URL(/^https?:\/\//i.test(raw)?raw:'https://'+raw)}catch(err){}
+      if(!raw||!u||!/\.[a-z]{2,}$/i.test(u.hostname)){$('rvLinkMsg').textContent='Paste the full link to the recipe page, like https://www.example.com/chicken-soup.';$('rvLink').focus();return}
+      url=u.href.replace(/^http:/i,'https:')}
+    const ed=ownED(RV.id,url);try{rd.close()}catch(err){}openDlg(ed);
+    if(url)aiMsg('Linked to '+ed.srcName+'. These are the app\'s estimated ingredients for now: tap "Copy ingredient prompt for any AI" to bring in the real list, or type the amounts while reading the recipe.');
+    else aiMsg('Starting from the app\'s shopping list for this dish. Change the ingredients and add your steps, then save.');
+    return}
   if(b.dataset.rv==='real'){const nid=useRealRecipe(RV.id);if(nid){try{rd.close()}catch(err){}openDlg(edFrom(nid))}return}
   if(b.dataset.rv==='cook'&&RV.i!=null){if(isDone(RV.i,RV.t))uncookSlot(RV.i,RV.t);else cookSlot(RV.i,RV.t);renderAll();renderRecipe();return}
   if(b.dataset.rx==='fav'||b.dataset.rx==='photo')setTimeout(()=>{if(rd.open)renderRecipe()},50);
 });
+/* your own version of an app-list dish (a recipe you found online, or one you write): which one, and a starting editor */
+const ownOf=id=>Object.keys(S.custom.recipes).find(k=>S.custom.recipes[k].pairOf===id)||null;
+function ownED(id,url){
+  const r=BR[id],sv=4,ed=blankED();
+  Object.assign(ed,{n:r.n,t:['b','l','d'].includes(r.t)?r.t:'d',c:r.c||'other',serves:sv,pairOf:id,replaces:id});
+  ed.ings=Object.keys(r.i).map(k=>Object.assign(newIng(),{key:k,amt:+(r.i[k]*sv).toFixed(3),role:(r.m||[]).includes(k)?'main':(r.x||[]).includes(k)?'mix':'side'}));
+  if(!ed.ings.length)ed.ings=[newIng()];
+  if(url){ed.kind='linked';ed.src=url;ed.srcName=new URL(url).hostname.replace(/^www\./,'');ed.estIng=true}
+  else ed.kind='imported';
+  return ed;
+}
 /* a copy linked to the matched site recipe, starting from the app's estimate until you bring in the real list */
 function useRealRecipe(id){
   const r=BR[id],p=pairOf(id);if(!r||!p)return null;
