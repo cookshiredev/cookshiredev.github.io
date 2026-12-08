@@ -3,12 +3,17 @@
   "appVersion": "1.6.0",
   "productionVersion": "1.6.0",
   "branch": "dev",
-  "commit": "70b5484",
-  "builtAt": "2026-12-08 03:23 UTC",
+  "commit": "7f1e538",
+  "builtAt": "2026-12-08 04:03 UTC",
   "devUrl": "https://cookshiredev.github.io/",
   "productionUrl": "https://ash-hata.github.io/weekly-grocery-planner/",
   "productionHost": "ash-hata.github.io",
   "changesNotInProduction": [
+    {
+      "commit": "7f1e538",
+      "date": "2026-12-07",
+      "subject": "Move tip replay into Help \u2192 Tips; Settings keeps only the on/off switch"
+    },
     {
       "commit": "70b5484",
       "date": "2026-12-07",
