@@ -3,16 +3,16 @@
   "appVersion": "1.6.0",
   "productionVersion": "1.6.0",
   "branch": "dev",
-  "commit": "0d13195",
-  "builtAt": "2026-12-07 18:22 UTC",
+  "commit": "8c68ab6",
+  "builtAt": "2026-12-08 02:18 UTC",
   "devUrl": "https://cookshiredev.github.io/",
   "productionUrl": "https://ash-hata.github.io/weekly-grocery-planner/",
   "productionHost": "ash-hata.github.io",
   "changesNotInProduction": [
     {
-      "commit": "0d13195",
+      "commit": "8c68ab6",
       "date": "2026-12-07",
-      "subject": "Phone tutorial for 1.6.0: single yellow taps, tab-bar taps, store dropdown timed to narration, pasted price check"
+      "subject": "Merge pull request #3 from ash-hata/main"
     }
   ]
 }
