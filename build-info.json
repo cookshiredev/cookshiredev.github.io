@@ -3,12 +3,17 @@
   "appVersion": "1.6.0",
   "productionVersion": "1.6.0",
   "branch": "dev",
-  "commit": "8c68ab6",
-  "builtAt": "2026-12-08 02:18 UTC",
+  "commit": "70b5484",
+  "builtAt": "2026-12-08 03:23 UTC",
   "devUrl": "https://cookshiredev.github.io/",
   "productionUrl": "https://ash-hata.github.io/weekly-grocery-planner/",
   "productionHost": "ash-hata.github.io",
   "changesNotInProduction": [
+    {
+      "commit": "70b5484",
+      "date": "2026-12-07",
+      "subject": "Add Cookshire Guide: in-app tips (phase 1)"
+    },
     {
       "commit": "8c68ab6",
       "date": "2026-12-07",

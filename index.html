@@ -382,7 +382,7 @@ html.phone #view-settings[data-psub=household] section.card.house>[data-ps=house
 html.phone #view-settings[data-psub=lunch] section.card.house>[data-ps=lunch],
 html.phone #view-settings[data-psub=stores] section.card.house>[data-ps=stores]{display:flex!important}
 html.phone #view-settings[data-psub=lunch] section.card.house>#boxWrap[data-ps=lunch][hidden]{display:none!important}
-html.phone #view-settings[data-psub=food] #prefCard,html.phone #view-settings[data-psub=stores] #storesCard,html.phone #view-settings[data-psub=data] #dataCard,html.phone #view-settings[data-psub=appearance] #pappear,html.phone #view-settings[data-psub=help] #phelp,html.phone #view-settings[data-psub=dev] #pdev{display:flex!important;flex-direction:column}
+html.phone #view-settings[data-psub=food] #prefCard,html.phone #view-settings[data-psub=stores] #storesCard,html.phone #view-settings[data-psub=data] #dataCard,html.phone #view-settings[data-psub=appearance] #pappear,html.phone #view-settings[data-psub=help] #phelp,html.phone #view-settings[data-psub=dev] #pdev,html.phone #view-settings[data-psub=tips] #tipsCard{display:flex!important;flex-direction:column}
 html.phone #view-settings section.card.house{flex-direction:column;align-items:stretch;gap:16px;padding:16px}
 html.phone #view-settings section.card.house>[data-ps]{align-items:flex-start;justify-content:flex-start;width:100%;margin:0;text-align:left}
 html.phone #view-settings section.card.house>[data-ps]>.lbl{text-align:left}
@@ -398,7 +398,7 @@ html.phone #pappear p,html.phone #phelp p,html.phone #pdev p{margin:6px 12px 10p
 <!-- /phone layout -->
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23D9480F'/%3E%3Ctext x='32' y='41' font-family='Arial,sans-serif' font-size='22' font-weight='700' text-anchor='middle' fill='white'%3EDEV%3C/text%3E%3C/svg%3E" type="image/svg+xml">
-<script>window.COOKSHIRE_ENV={"environment": "development", "appVersion": "1.6.0", "productionVersion": "1.6.0", "branch": "dev", "commit": "8c68ab6", "builtAt": "2026-12-08 02:18 UTC", "devUrl": "https://cookshiredev.github.io/", "productionUrl": "https://ash-hata.github.io/weekly-grocery-planner/", "productionHost": "ash-hata.github.io", "changesNotInProduction": [{"commit": "8c68ab6", "date": "2026-12-07", "subject": "Merge pull request #3 from ash-hata/main"}]};</script>
+<script>window.COOKSHIRE_ENV={"environment": "development", "appVersion": "1.6.0", "productionVersion": "1.6.0", "branch": "dev", "commit": "70b5484", "builtAt": "2026-12-08 03:23 UTC", "devUrl": "https://cookshiredev.github.io/", "productionUrl": "https://ash-hata.github.io/weekly-grocery-planner/", "productionHost": "ash-hata.github.io", "changesNotInProduction": [{"commit": "70b5484", "date": "2026-12-07", "subject": "Add Cookshire Guide: in-app tips (phase 1)"}, {"commit": "8c68ab6", "date": "2026-12-07", "subject": "Merge pull request #3 from ash-hata/main"}]};</script>
 </head>
 <body>
 
@@ -3778,7 +3778,7 @@ function summarize(d){
 const sumText=s=>`${s.recipes} of your own recipe${s.recipes===1?'':'s'}, ${s.favs||0} favorite${s.favs===1?'':'s'}, ${s.stores} store${s.stores===1?'':'s'}, ${s.prices} store price${s.prices===1?'':'s'}, ${s.cooking} cooking day${s.cooking===1?'':'s'}, ${money(+s.budget||0)} weekly budget`;
 var UNDO_PH=null;
 function buildBackup(){
-  return {app:BACKUP_APP,backupVersion:BACKUP_VERSION,appBuild:APP_BUILD,exportedAt:new Date().toISOString(),note:'Cookshire backup. Import it from "Your data" to restore everything.',theme:THEME,data:JSON.parse(JSON.stringify(S)),photos:Object.assign({},PHOTOS)};
+  return {app:BACKUP_APP,backupVersion:BACKUP_VERSION,appBuild:APP_BUILD,exportedAt:new Date().toISOString(),note:'Cookshire backup. Import it from "Your data" to restore everything.',theme:THEME,data:JSON.parse(JSON.stringify(S)),photos:Object.assign({},PHOTOS),guide:window.CSGuide?CSGuide.exportState():undefined};
 }
 let DL=null;
 (async()=>{try{const cl=window.claude;if(cl&&cl.use)DL=await cl.use('downloads')}catch(e){DL=null}})();
@@ -3855,6 +3855,7 @@ $('bkConfirm').addEventListener('click',e=>{
   const d=PENDING.obj.data;S=fix(d);migrate();
   {const p=PENDING.obj.photos;if(p&&typeof p==='object'){PHOTOS={};Object.keys(p).forEach(k=>{if(typeof p[k]==='string'&&p[k].startsWith('data:image/'))PHOTOS[k]=p[k]});savePhotos()}}
   if(PENDING.obj.theme&&THEMES.some(t=>t[0]===PENDING.obj.theme)){THEME=PENDING.obj.theme;try{localStorage.setItem(THEME_KEY,THEME)}catch(err){}applyTheme()}
+  if(PENDING.obj.guide&&window.CSGuide)try{CSGuide.importState(PENDING.obj.guide)}catch(err){}
   PENDING=null;renderPending();$('bkText').value='';
   renderAll();
   dataMsg(`Backup restored: ${sumText(summarize(S))}.`,'good');
@@ -4291,6 +4292,8 @@ function renderNavBadges(){
   set('shopping',buy);set('recipes',ps);
 }
 
+/* read-only view of the app for the Cookshire Guide tips (they never change the app's data) */
+window.CS_APP={get S(){return S},I,Rx,KIT,fmtN,plannedSlots,setStatus,go:v=>go(v)};
 renderAll(true);
 }
 
@@ -5185,8 +5188,9 @@ Please follow these rules:
     appearance:'<circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17z" fill="currentColor"/>',
     help:'<circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.6 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.4 M12 16.8v.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
     dev:'<path d="M8 8l-4 4 4 4 M16 8l4 4-4 4 M13.5 6l-3 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+    tips:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.9V16h5v-.2c0-.8.4-1.5 1-1.9A6 6 0 0 0 12 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
     data:'<path d="M12 4v10 M8 10l4 4 4-4 M5 19h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'};
-  const TITLES={household:'Household & budget',lunch:'Lunches & snacks',food:'Food preferences',stores:'Grocery stores',appearance:'Appearance',help:'Help & tutorials',dev:'Updates & developer area',data:'Your data & backups'};
+  const TITLES={household:'Household & budget',lunch:'Lunches & snacks',food:'Food preferences',stores:'Grocery stores',appearance:'Appearance',tips:'Tips in the app',help:'Help & tutorials',dev:'Updates & developer area',data:'Your data & backups'};
   // label the household card's fields so each sub-page shows just its own
   const house=q('section.card.house');
   const tagF=(sel,k)=>{const n=q(sel,house);const f=n&&(n.closest('.fld')||n);if(f&&f.parentNode===house)f.dataset.ps=k};
@@ -5205,13 +5209,14 @@ Please follow these rules:
     if(k==='stores'){const n=qa('#storeRows [data-act],#storeRows .strow,#storeRows > *').length,c=txt('#storeCount'),t=q('#tierSeg [aria-pressed=true],#tierSeg .on');return `${c||(n?n+' store'+(n===1?'':'s'):'No stores yet')}${t?' · '+t.textContent.trim():''}`}
     if(k==='appearance')return themeLabel();
     if(k==='help')return 'Welcome video and how-to guides';
+    if(k==='tips')return window.CSGuide?CSGuide.summary():'Helpful notes while you use the app';
     if(k==='dev')return (q('#helpVer')||{}).textContent||'Release notes, source code, bug reports';
     if(k==='data')return ((q('#saveState')||{}).textContent||'Backups').trim();
     return '';
   }
   function refreshSettings(){
     const grp=(t,keys)=>`<div class="grp"><h3>${t}</h3><div class="rows">${keys.map(k=>`<button type="button" data-pset="${k}"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">${IC[k==='household'?'house':k]}</svg></span><span class="tx"><b>${TITLES[k]}</b><span>${String(sumText(k)).replace(/</g,'&lt;')}</span></span>${CHEVR}</button>`).join('')}</div></div>`;
-    pset.innerHTML=grp('Your household',['household','lunch'])+grp('Food & stores',['food','stores'])+grp('App',['appearance','help','dev','data']);
+    pset.innerHTML=grp('Your household',['household','lunch'])+grp('Food & stores',['food','stores'])+grp('App',['appearance','tips','help','dev','data']);
     const t=curTheme();
     appear.innerHTML=[['auto','Match device'],['light','Light'],['dark','Dark']].map(([v,l])=>`<button type="button" role="radio" aria-checked="${t===v}" data-pt="${v}">${l}</button>`).join('')+'<p>Match device follows your phone\'s light or dark setting.</p>';
     appear.setAttribute('role','radiogroup');appear.setAttribute('aria-label','Appearance');
@@ -5271,6 +5276,538 @@ Please follow these rules:
 
 </script>
 <!-- /phone layout -->
+<!-- Cookshire Guide: in-app tips (plan: claude/cookshire-guide-plan.md) -->
+<script>
+/* ===== Cookshire Guide: in-app tips that show up when they're useful =====
+   Everything stays in this browser: progress is saved under its own key, nothing is sent anywhere.
+   The app tells the guide what happened (clicks it watches, and the state it reads through window.CS_APP);
+   the guide never changes the app's data. If anything in here fails, the app carries on without tips.
+   Plan: claude/cookshire-guide-plan.md in the project. Guides are data (GUIDES below); the engine picks at most one at a time. */
+(function(){
+'use strict';
+const A=window.CS_APP;if(!A)return;
+try{
+const KEYG='cookshire-guide-v1',DAY=864e5,VISIT_GAP=30*60e3;
+const ENV=window.COOKSHIRE_ENV||{};
+const DEV=ENV.environment==='development'||/[?&]guidedebug\b/.test(location.search);
+const now=()=>Date.now();
+const $=(s,r)=>(r||document).querySelector(s),$$=(s,r)=>[...(r||document).querySelectorAll(s)];
+const isPhone=()=>document.documentElement.classList.contains('phone');
+const reduced=()=>!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const vis=el=>!!el&&el.isConnected&&el.getClientRects().length>0&&getComputedStyle(el).visibility!=='hidden';
+const S=()=>A.S;
+
+/* ---------- styles ---------- */
+const st=document.createElement('style');st.id='csgStyle';st.textContent="/* Cookshire Guide: in-app tips. Colors and type come from the app's own tokens. */\n.csg-card{position:fixed;z-index:60;box-sizing:border-box;width:min(360px,calc(100vw - 24px));background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:18px;box-shadow:0 12px 32px rgba(30,42,32,.2);padding:16px;display:flex;flex-direction:column;gap:8px;font:400 15px/1.5 Inter,system-ui,sans-serif}\n:root[data-mode=dark] .csg-card,html.phone[data-mode=dark] .csg-card{box-shadow:0 12px 32px rgba(0,0,0,.5)}\n.csg-card:focus,.csg-tour:focus,html.phone .csg-card:focus-visible,html.phone .csg-tour:focus-visible,.csg-card:focus-visible,.csg-tour:focus-visible{outline:none}\n.csg-card .csg-ey{margin:0;font:700 12px/1.2 Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--herb-ink)}\n.csg-card .csg-ti{margin:0;font:600 18px/1.25 Fredoka,Inter,system-ui,sans-serif;color:var(--text)}\n.csg-card .csg-bd{margin:0;font-size:14px;color:var(--text-soft)}\n.csg-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:4px}\n.csg-row .csg-sp{flex:1}\n.csg-lnk{background:none;border:0;padding:0 4px;min-height:44px;color:var(--text-muted);font:500 14px Inter,system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}\n.csg-lnk.sm{font-size:13px}\n.csg-arrow{position:absolute;width:14px;height:14px;background:var(--surface);border-left:1px solid var(--border);border-top:1px solid var(--border);transform:rotate(45deg)}\n.csg-arrow.down{transform:rotate(225deg)}\n.csg-arrow.left{transform:rotate(-45deg)}\n.csg-prog{display:flex;gap:6px}.csg-prog i{flex:1;height:4px;border-radius:4px;background:var(--herb-tint)}.csg-prog i.on{background:var(--herb)}\n.csg-head{display:flex;justify-content:space-between;align-items:center;gap:8px}\n.csg-ring{position:fixed;z-index:59;border:3px solid var(--focus);border-radius:14px;pointer-events:none;box-sizing:border-box}\n.csg-scrim{position:fixed;z-index:58;background:transparent}\n.csg-ring.shade{box-shadow:0 0 0 9999px rgba(18,23,19,.55)}\n:root[data-mode=dark] .csg-ring.shade{box-shadow:0 0 0 9999px rgba(0,0,0,.66)}\n.csg-dot{position:fixed;z-index:57;width:30px;height:30px;margin:0;padding:0;border:0;background:none;cursor:pointer;display:flex;align-items:center;justify-content:center}\n.csg-dot::before{content:\"\";position:absolute;inset:0;border-radius:999px;background:var(--focus);opacity:.28;animation:csgPulse 1.8s ease-out infinite}\n.csg-dot::after{content:\"\";width:16px;height:16px;border-radius:999px;background:var(--focus);border:2.5px solid var(--surface);box-sizing:border-box;position:relative}\n@keyframes csgPulse{0%{transform:scale(.55);opacity:.45}70%{transform:scale(1.25);opacity:0}100%{transform:scale(1.25);opacity:0}}\n.csg-dyk{background:var(--herb-panel);border:1px solid var(--herb-panel-border);border-radius:16px;padding:14px 14px 10px 16px;display:flex;flex-direction:column;gap:8px;color:var(--text);margin:4px 0}\n.csg-dyk .csg-dh{display:flex;gap:12px;align-items:flex-start}\n.csg-dyk .csg-ic{flex:none;width:36px;height:36px;border-radius:999px;background:var(--herb-tint);color:var(--herb-ink);display:flex;align-items:center;justify-content:center}\n.csg-dyk .csg-tx{flex:1;display:flex;flex-direction:column;gap:2px}\n.csg-dyk .csg-ti{margin:0;font:600 17px/1.25 Fredoka,Inter,system-ui,sans-serif}\n.csg-dyk .csg-bd{margin:0;font-size:14px;line-height:1.5;color:var(--text-soft)}\n.csg-x{flex:none;min-width:40px;min-height:40px;border:0;background:none;color:var(--text-muted);border-radius:999px;cursor:pointer;display:flex;align-items:center;justify-content:center}\n.csg-tour{position:fixed;z-index:61;left:50%;top:50%;transform:translate(-50%,-50%);width:min(420px,calc(100vw - 40px));box-sizing:border-box;background:var(--surface);color:var(--text);border-radius:24px;box-shadow:0 16px 40px rgba(0,0,0,.25);padding:28px 22px 16px;display:flex;flex-direction:column;gap:12px;align-items:center;text-align:center;font:400 15px/1.5 Inter,system-ui,sans-serif}\n.csg-tour .csg-pic{width:88px;height:88px;border-radius:999px;background:var(--herb-tint);color:var(--herb-ink);display:flex;align-items:center;justify-content:center}\n.csg-tour .csg-ti{margin:0;font:600 24px/1.2 Fredoka,Inter,system-ui,sans-serif}\n.csg-tour .csg-bd{margin:0;color:var(--text-soft)}\n.csg-tour .csg-dots{display:flex;gap:6px;padding:4px 0}.csg-tour .csg-dots i{width:6px;height:6px;border-radius:6px;background:var(--input-border)}.csg-tour .csg-dots i.on{width:22px;background:var(--herb)}\n.csg-tour .csg-two{display:flex;gap:10px;width:100%}.csg-tour .csg-two .btn{flex:1}\n.csg-tour .csg-ey{margin:0;font:700 12px/1.2 Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--herb-ink)}\n.csg-full{position:fixed;inset:0;z-index:58;background:rgba(18,23,19,.58)}\n.csg-note{position:fixed;z-index:62;left:50%;transform:translateX(-50%);bottom:24px;width:min(460px,calc(100vw - 24px));box-sizing:border-box;background:#1D2A1D;color:#fff;border-radius:16px;padding:14px 16px 6px;box-shadow:0 12px 30px rgba(0,0,0,.3);display:flex;flex-direction:column;gap:4px;font:400 14px/1.45 Inter,system-ui,sans-serif}\n.csg-note .csg-nt{margin:0;font-weight:600;font-size:15px}\n.csg-note .csg-nb{margin:0;color:#D6DED3}\n.csg-note .csg-row{margin:0}\n.csg-note .csg-lnk{color:#CFE8C2;font-weight:600;padding:0}\nhtml.phone .csg-card{left:12px;right:12px;width:auto}\nhtml.phone .csg-note{bottom:calc(var(--ptabs,68px) + var(--psafe,0px) + 12px)}\n.csg-live{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}\n#tipsCard{display:flex;flex-direction:column;gap:10px}\n#tipsCard .csg-set{display:flex;align-items:center;gap:12px;min-height:52px}\n#tipsCard .csg-set>span{flex:1;display:flex;flex-direction:column}\n#tipsCard .csg-set b{font-weight:600}\n#tipsCard .csg-set small{color:var(--text-muted);font-size:13px}\n#tipsCard .csg-sw{appearance:none;-webkit-appearance:none;width:48px;height:30px;border-radius:999px;background:var(--input-border);position:relative;cursor:pointer;flex:none;margin:0}\n#tipsCard .csg-sw::after{content:\"\";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:999px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .15s}\n#tipsCard .csg-sw:checked{background:var(--herb)}#tipsCard .csg-sw:checked::after{left:21px}\n#tipsCard .csg-list{display:flex;flex-direction:column;border-top:1px solid var(--border)}\n#tipsCard .csg-li{display:flex;align-items:center;gap:10px;min-height:48px;border-bottom:1px solid var(--border)}\n#tipsCard .csg-li span:first-child{flex:1}\n#tipsCard .csg-tag{font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--tag-bg);color:var(--tag-text);white-space:nowrap}\n.csg-dbgbtn{position:fixed;left:0;top:50%;transform:translateY(-50%);border-radius:0 10px 10px 0 !important;z-index:2147481000;min-height:40px;padding:0 14px;border-radius:999px;border:0;background:#D9480F;color:#fff;font:700 13px Inter,system-ui,sans-serif;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.25)}\n.csg-dbg{position:fixed;left:48px;top:50%;transform:translateY(-50%);z-index:2147481001;width:min(440px,calc(100vw - 24px));max-height:70vh;overflow:auto;background:#fff;color:#1E2A20;border:2px solid #D9480F;border-radius:14px;padding:12px;font:13px/1.4 Inter,system-ui,sans-serif;box-shadow:0 12px 30px rgba(0,0,0,.3)}\nhtml.phone .csg-dbg{left:8px;right:8px;width:auto;top:70px;transform:none;max-height:60vh}\n.csg-dbg h4{margin:4px 0 6px;font-size:14px}\n.csg-dbg table{width:100%;border-collapse:collapse}.csg-dbg td{border-top:1px solid #eee;padding:4px 2px;vertical-align:top}\n.csg-dbg button{font:600 12px Inter,system-ui,sans-serif;padding:4px 8px;border-radius:8px;border:1px solid #ccc;background:#f6f6f6;cursor:pointer;color:#1E2A20}\n.csg-dbg select{font-size:12px}\n.csg-dbg .ok{color:#2E6B3A;font-weight:600}.csg-dbg .no{color:#A3321F}\n@media (prefers-reduced-motion:reduce){.csg-dot::before{animation:none;opacity:.25;transform:none}#tipsCard .csg-sw::after{transition:none}}\n\n/* room to scroll a walkthrough's last control above the docked card */\nhtml.phone.csg-pad body{padding-bottom:300px}\nhtml.phone #tipsTitle{display:none}\n";document.head.appendChild(st);
+const live=document.createElement('div');live.className='csg-live';live.setAttribute('aria-live','polite');document.body.appendChild(live);
+const say=t=>{live.textContent='';setTimeout(()=>{live.textContent=t},50)};
+
+/* ---------- progress, kept in this browser only ---------- */
+function blank(){return {v:1,on:true,created:now(),last:0,visits:0,screens:{},aiPath:'unknown',aiReply:false,byHand:{stores:0,prices:0,import:0},g:{},existing:false}}
+let G=null;try{G=JSON.parse(localStorage.getItem(KEYG)||'null')}catch(e){}
+if(!G||G.v!==1||typeof G.g!=='object'){
+  G=blank();
+  /* someone who already closed the welcome screen was using Cookshire before tips existed */
+  try{G.existing=localStorage.getItem('pantry-buddy-intro-seen')==='1'}catch(e){}
+}
+G.byHand=Object.assign({stores:0,prices:0,import:0},G.byHand||{});G.screens=G.screens||{};
+const save=()=>{try{localStorage.setItem(KEYG,JSON.stringify(G))}catch(e){}};
+const R=id=>G.g[id]||(G.g[id]={seen:0,done:false,off:false,snooze:0,notNow:0,gotIt:0,lastVisit:0,back:0,handAt:0});
+if(now()-(G.last||0)>VISIT_GAP)G.visits=(G.visits||0)+1;
+G.last=now();save();
+['click','keydown','touchstart'].forEach(ev=>document.addEventListener(ev,()=>{if(now()-G.last>60e3){G.last=now();save()}},{passive:true,capture:true}));
+
+/* this visit */
+const V={auto:0,streak:0,paused:false,screenAt:now(),screen:null,typingAt:0,current:null,seenScreens:new Set(),ignore:false};
+const OVR={}; /* dev panel: pretend facts */
+
+/* ---------- words that depend on the layout ---------- */
+const PH={
+  helpMenu:()=>isPhone()?'the ⋯ menu':'the ⓘ button',
+  budget:()=>isPhone()?'the budget pill at the top':'the budget panel at the top',
+  tabs:()=>isPhone()?'the tab bar at the bottom':'the tabs under the header'
+};
+const fill=t=>String(t==null?'':t).replace(/\{(\w+)\}/g,(m,k)=>PH[k]?PH[k]():m);
+
+/* ---------- facts the conditions can read ---------- */
+const money=el=>{const t=el&&el.textContent||'';return parseFloat(t.replace(/[^0-9.]/g,''))||0};
+const F={
+  layout:()=>isPhone()?'phone':'computer',
+  screen:()=>window.CUR,
+  visits:()=>G.visits,
+  daysSinceFirstUse:()=>Math.floor((now()-G.created)/DAY),
+  existing:()=>!!G.existing,
+  aiPath:()=>G.aiPath,
+  aiReplyPasted:()=>!!G.aiReply,
+  planSet:()=>!!(S().week&&S().week.set),
+  mealsPlanned:()=>A.plannedSlots().length,
+  overBudget:()=>{const t=money($('#bigTotal'));return t>0&&t>(+S().target||0)+0.004},
+  storesAdded:()=>(S().stores||[]).length,
+  myRecipeCount:()=>Object.keys((S().custom&&S().custom.recipes)||{}).length,
+  cookedCount:()=>Object.keys(S().cooked||{}).length+Object.keys(S().done||{}).length,
+  screenVisits:()=>G.screens[window.CUR]||0
+};
+const fact=k=>Object.prototype.hasOwnProperty.call(OVR,k)?OVR[k]:(F[k]?F[k]():undefined);
+function test(c){
+  const v=fact(c.fact);
+  if('is' in c&&v!==c.is)return false;
+  if('not' in c&&v===c.not)return false;
+  if('atLeast' in c&&!(v>=c.atLeast))return false;
+  if('atMost' in c&&!(v<=c.atMost))return false;
+  if('in' in c&&!c.in.includes(v))return false;
+  return true;
+}
+const whyNot=g=>{for(const c of g.when||[])if(!test(c))return `${c.fact} is ${JSON.stringify(fact(c.fact))}`;return ''};
+
+/* ---------- where guides point: one name per control, whichever copy is on screen ---------- */
+const ANCHORS={
+  'recipes.planBtn':()=>$('#planBtn'),
+  'cook.next':()=>$$(`#view-${window.CUR} [data-rx="cook"][aria-pressed="false"]`).find(vis),
+  'prices.copy':()=>$('#pcCopy'),'prices.paste':()=>$('#pcIn'),'prices.review':()=>$('#pcImp'),
+  'stores.copy':()=>$('#stCopy'),'stores.paste':()=>$('#stIn'),'stores.review':()=>$('#stRead'),'stores.add':()=>$('#stAdd'),
+  'import.copy':()=>$('#copyRecPrompt'),'import.paste':()=>$('#pasteTxt'),'import.read':()=>$('#readPaste')
+};
+const anchor=n=>{try{const el=n&&ANCHORS[n]&&ANCHORS[n]();return vis(el)?el:null}catch(e){return null}};
+/* where each "Did you know" card sits */
+const PAGES={
+  stores:{find:()=>$('#storesPanel'),place:c=>{const p=$('#storesPanel');p.insertBefore(c,p.firstChild)},
+    body:'The free version of ChatGPT, Claude or Gemini can find grocery stores near your ZIP code for you. Copy the request, paste it into the AI, then paste its answer back here.'},
+  prices:{find:()=>$('#pcTitle'),place:c=>{const t=$('#pcTitle');t.parentNode.insertBefore(c,t.nextSibling)},
+    body:'The free version of ChatGPT, Claude or Gemini can look up these prices for you. Copy the request, paste it into the AI, then paste its answer back here.'},
+  import:{find:()=>$('#pane-paste'),place:c=>{const p=$('#pane-paste');p.insertBefore(c,p.firstChild)},
+    body:'The free version of ChatGPT, Claude or Gemini can turn any recipe link into something Cookshire reads. Copy the prompt, paste it into the AI with the link, then paste its answer back here.'}
+};
+
+/* ---------- the guides ---------- */
+const ICON={
+  bulb:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.9V16h5v-.2c0-.8.4-1.5 1-1.9A6 6 0 0 0 12 3z"/></svg>',
+  x:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  bag:'<svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16l-1.5 11a2 2 0 0 1-2 1.7H7.5a2 2 0 0 1-2-1.7z M9 7a3 3 0 0 1 6 0 M9 13h6"/></svg>',
+  tag:'<svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8z M7.5 7.5h.01"/></svg>',
+  pot:'<svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h16v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z M2 10h2 M20 10h2 M9 6c0-1 1-1 1-2 M14 6c0-1 1-1 1-2"/></svg>'
+};
+const both=(ai,hand,eitherWay)=>()=>G.aiPath==='ai'?ai:G.aiPath==='byhand'?hand:eitherWay;
+const GUIDES=[
+  {id:'tour',title:'What Cookshire does',type:'tour',priority:90,screens:['plan','recipes'],
+    when:[{fact:'existing',is:true},{fact:'visits',atLeast:2}],
+    cards:[
+      {pic:'bag',title:'A week of meals that fits your budget',body:'Pick your cooking days. Cookshire plans the meals and trims the week until it fits what you want to spend.',go:'recipes'},
+      {pic:'tag',title:'Prices from your own stores',body:'Compare what this week costs at the stores you shop at, and see which one is cheapest. A free AI can look the prices up, or you can type them in.',go:'shopping'},
+      {pic:'pot',title:'Cook, then use up what\'s left',body:'Tick Cooked after you make a meal. Cookshire takes what it used out of your kitchen and suggests meals for the rest, so less goes to waste.',go:'plan'}
+    ]},
+  {id:'dyk-stores',title:'Did you know: free AI can find stores',type:'dyk',page:'stores',when:[{fact:'aiReplyPasted',is:false},{fact:'aiPath',not:'byhand'}]},
+  {id:'dyk-prices',title:'Did you know: free AI can check prices',type:'dyk',page:'prices',when:[{fact:'aiReplyPasted',is:false},{fact:'aiPath',not:'byhand'}]},
+  {id:'dyk-import',title:'Did you know: free AI can import recipes',type:'dyk',page:'import',when:[{fact:'aiReplyPasted',is:false},{fact:'aiPath',not:'byhand'}]},
+  {id:'budget',title:'Plan your week to fit your budget',type:'spotlight',priority:70,screens:['recipes'],anchor:'recipes.planBtn',
+    when:[{fact:'mealsPlanned',atLeast:1},{fact:'overBudget',is:true},{fact:'planSet',is:false}],
+    eyebrow:'Tip',title2:()=>{const t=money($('#bigTotal')),b=+S().target||0;return t>b?`You're $${(t-b).toFixed(2)} over your $${b.toFixed(0)} budget`:'Fit the week to your budget'},
+    body:'This swaps in meals that fit and keeps your favorites. Nothing is locked in until you set the plan.',primary:'Try it',doneOn:'plan-to-budget'},
+  {id:'free-ai',title:'Free AI works here',type:'walkthrough',priority:80,inTask:true,
+    stepsFor:p=>{
+      const P={prices:['prices.copy','prices.paste','prices.review','Review prices'],stores:['stores.copy','stores.paste','stores.review','Review stores'],import:['import.copy','import.paste','import.read','Read recipe']}[p]||['import.copy','import.paste','import.read','Read recipe'];
+      return [
+        {anchor:P[0],title:'Copied. Now open a free AI',body:'Open ChatGPT, Claude or Gemini in another tab or app. The free version works. Paste the request in and send it.'},
+        {title:'Copy its whole reply',body:'When the AI answers, copy everything it wrote, then come back to Cookshire.'},
+        {anchor:P[1],title:'Paste it here',body:`Paste the reply in this box, then tap ${P[3]}. You'll check everything before it's saved.`}
+      ]}},
+  {id:'import',title:'Import your first recipe',type:'walkthrough',priority:60,screens:['import'],
+    when:[{fact:'myRecipeCount',is:0},{fact:'screenVisits',atLeast:2}],
+    steps:()=>[
+      {anchor:'import.paste',title:both('Start with your AI','Paste the recipe','Two ways to bring one in')(),
+        body:both('Copy the prompt below, paste it into ChatGPT, Claude or Gemini with the recipe link, then paste its reply here.','Copy the ingredients and steps from the recipe page and paste them here. Cookshire reads plain recipe text too.','Paste a RECIPE reply from any free AI, or just paste the recipe text from the website. Cookshire reads both.')()},
+      {anchor:'import.read',title:'Read it',body:'Tap Read recipe. Cookshire matches each ingredient to the grocery list and estimates amounts it can\'t convert exactly.'},
+      {title:'Check, then save',body:'Look over the ingredients, change anything that looks off, and save. The recipe goes into your Library under My recipes.'}
+    ],doneOn:'recipe-saved'},
+  {id:'cook',title:'Cooking updates your pantry',type:'hotspot',screens:['plan','recipes'],anchor:'cook.next',
+    when:[{fact:'planSet',is:true},{fact:'cookedCount',is:0}],
+    eyebrow:'Tip',title2:()=>'Tick this after you cook',
+    body:'Cookshire takes what the recipe used out of what you have, then suggests meals for what\'s left so less goes to waste.',doneOn:'cooked'}
+];
+const GI=Object.fromEntries(GUIDES.map(g=>[g.id,g]));
+
+/* ---------- rules: is now a good moment? ---------- */
+const typing=()=>{const a=document.activeElement;return a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&now()-V.typingAt<2500};
+document.addEventListener('keydown',()=>{V.typingAt=now()},true);
+function busy(){
+  if($('dialog[open]'))return 'a dialog is open';
+  const sh=$('#psheet');if(sh&&!sh.hidden)return 'the budget sheet is open';
+  const hm=$('#helpMenu');if(hm&&vis(hm)&&!hm.hidden&&hm.getAttribute('aria-hidden')!=='true'&&hm.closest('[hidden]')===null&&getComputedStyle(hm).display!=='none'&&hm.offsetHeight>40)return 'the help menu is open';
+  const pm=$('#pmore');if(pm&&!pm.hidden)return 'the ⋯ menu is open';
+  if(typing())return 'typing';
+  return '';
+}
+function eligible(g,why){
+  const r=R(g.id);
+  if(!G.on)return why?'tips are off':false;
+  if(r.done)return why?'done':false;
+  if(r.off)return why?'turned off ("Don\'t show this")':false;
+  if(r.snooze>now())return why?'snoozed until '+new Date(r.snooze).toLocaleDateString():false;
+  if(g.screens&&!g.screens.includes(window.CUR))return why?'not on this screen':false;
+  if(g.after){const p=R(g.after.guide);if(!p.done&&!p.seen)return why?'waiting for '+g.after.guide:false;
+    if(g.after.wait==='nextVisit'&&p.lastVisit>=G.visits)return why?'waits for the next visit':false;
+    if(g.after.wait==='24h'&&now()-(p.lastAt||0)<DAY)return why?'waits 24 hours':false}
+  const w=whyNot(g);if(w)return why?w:false;
+  return why?'ready':true;
+}
+function goodMoment(why){
+  if(V.ignore)return why?'ignoring rules (dev)':true;
+  if(V.current)return why?'another tip is showing':false;
+  if(V.paused)return why?'paused after 2 dismissals in a row':false;
+  if(V.auto>=1)return why?'one automatic tip per visit already shown':false;
+  if(now()-V.screenAt<3000)return why?'just changed screens':false;
+  const b=busy();if(b)return why?b:false;
+  return why?'ok':true;
+}
+
+/* ---------- drawing ---------- */
+const btn=(cls,label,act)=>`<button type="button" class="${cls}" data-csg="${act}">${esc(label)}</button>`;
+let REPOS=null;
+function track(fn){REPOS=fn;fn()}
+let rafPending=false;
+const reposition=()=>{if(rafPending)return;rafPending=true;requestAnimationFrame(()=>{rafPending=false;try{if(REPOS)REPOS();placeDots()}catch(e){}})};
+window.addEventListener('scroll',reposition,{passive:true});window.addEventListener('resize',reposition);
+
+function placeCard(card,target,prefer){
+  const arrow=card.querySelector('.csg-arrow');
+  const r=target?target.getBoundingClientRect():null,W=innerWidth,H=innerHeight;
+  card.style.top=card.style.bottom=card.style.left='';
+  if(isPhone()){
+    card.style.bottom='calc(var(--ptabs,68px) + var(--psafe,0px) + 12px)';
+    if(arrow){
+      const cr=card.getBoundingClientRect();
+      if(r&&r.bottom<cr.top-4&&cr.top-r.bottom<90){arrow.hidden=false;arrow.className='csg-arrow';arrow.style.top='-8px';arrow.style.bottom='';
+        arrow.style.left=Math.max(16,Math.min(cr.width-30,r.left+r.width/2-cr.left-7))+'px'}
+      else arrow.hidden=true;
+    }
+    return;
+  }
+  const cw=card.offsetWidth,ch=card.offsetHeight;
+  if(!r){card.style.left=Math.round((W-cw)/2)+'px';card.style.top=Math.round((H-ch)/2)+'px';if(arrow)arrow.hidden=true;return}
+  let left,top,side='below';
+  if(prefer==='right'&&r.right+16+cw<W-8){left=r.right+16;top=Math.max(8,Math.min(H-ch-8,r.top+r.height/2-ch/2));side='right'}
+  else{left=Math.max(12,Math.min(W-cw-12,r.left+r.width/2-cw/2));top=r.bottom+14;
+    if(top+ch>H-8&&r.top-14-ch>8){top=r.top-14-ch;side='above'}}
+  card.style.left=Math.round(left)+'px';card.style.top=Math.round(top)+'px';
+  if(arrow){arrow.hidden=false;
+    if(side==='right'){arrow.className='csg-arrow left';arrow.style.left='-8px';arrow.style.top=Math.max(14,Math.min(ch-28,r.top+r.height/2-top-7))+'px';arrow.style.bottom=''}
+    else{arrow.className='csg-arrow'+(side==='above'?' down':'');arrow.style.left=Math.max(16,Math.min(cw-30,r.left+r.width/2-left-7))+'px';
+      if(side==='above'){arrow.style.top='';arrow.style.bottom='-8px'}else{arrow.style.top='-8px';arrow.style.bottom=''}}}
+}
+function ring(target,shade){const d=document.createElement('div');d.className='csg-ring'+(shade?' shade':'');document.body.appendChild(d);
+  const fit=()=>{const r=target.getBoundingClientRect(),cs=getComputedStyle(target);d.style.left=(r.left-5)+'px';d.style.top=(r.top-5)+'px';d.style.width=(r.width+10)+'px';d.style.height=(r.height+10)+'px';
+    d.style.borderRadius=(parseFloat(cs.borderTopLeftRadius)>=r.height/2?999:(parseFloat(cs.borderTopLeftRadius)||10)+5)+'px'};
+  fit();return {el:d,fit}}
+function scrims(target,onClick){
+  /* four clear click-catchers around the control; the dimming itself is the ring's shadow, so the hole keeps the control's rounded shape */
+  const parts=[0,1,2,3].map(()=>{const d=document.createElement('div');d.className='csg-scrim';d.addEventListener('click',onClick);document.body.appendChild(d);return d});
+  const fit=()=>{const r=target.getBoundingClientRect(),p=6,W=innerWidth,H=innerHeight,L=Math.max(0,r.left-p),T=Math.max(0,r.top-p),Rr=Math.min(W,r.right+p),B=Math.min(H,r.bottom+p);
+    const set=(d,x,y,w,h)=>{d.style.left=x+'px';d.style.top=y+'px';d.style.width=Math.max(0,w)+'px';d.style.height=Math.max(0,h)+'px'};
+    set(parts[0],0,0,W,T);set(parts[1],0,B,W,H-B);set(parts[2],0,T,L,B-T);set(parts[3],Rr,T,W-Rr,B-T)};
+  fit();return {els:parts,fit}}
+function cardHTML(o){
+  return `<span class="csg-arrow" aria-hidden="true"></span>
+    ${o.head?`<div class="csg-head"><p class="csg-ey">${esc(o.eyebrow||'Tip')}</p>${o.head}</div>`:`<p class="csg-ey">${esc(o.eyebrow||'Tip')}</p>`}
+    ${o.prog||''}<h2 class="csg-ti" id="csgT">${esc(fill(o.title))}</h2><p class="csg-bd">${esc(fill(o.body))}</p><div class="csg-row">${o.buttons}</div>`;
+}
+function newCard(manual){
+  const c=document.createElement('div');c.className='csg-card';c.setAttribute('role','dialog');c.setAttribute('aria-labelledby','csgT');c.tabIndex=-1;
+  document.body.appendChild(c);return c;
+}
+
+/* ---------- running one guide ---------- */
+function finish(how,opts){
+  const cur=V.current;if(!cur)return;V.current=null;REPOS=null;document.documentElement.classList.remove('csg-pad');
+  (cur.parts||[]).forEach(p=>p&&p.remove());
+  const r=R(cur.g.id);r.lastVisit=G.visits;r.lastAt=now();
+  if(how==='done'||how==='gotit')r.done=how==='done'?true:r.done;
+  if(how==='gotit'){r.gotIt++;if(cur.g.type!=='hotspot')r.done=true}
+  if(how==='off')r.off=true;
+  if(how==='notnow'){r.notNow++;r.snooze=now()+3*DAY;if(r.notNow>=3)r.off=true}
+  if(how==='notnow'||how==='off'||how==='skip'){V.streak++;if(V.streak>=2)V.paused=true}else V.streak=0;
+  save();
+  if(cur.back&&cur.back.isConnected&&cur.manual)try{cur.back.focus({preventScroll:true})}catch(e){}
+  if(opts&&opts.then)opts.then();
+  renderSettings();
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&V.current){e.stopPropagation();finish(V.current.g.type==='walkthrough'?'skip':'notnow')}},true);
+function begin(g,o){
+  o=o||{};const r=R(g.id);r.seen++;r.lastVisit=G.visits;r.lastAt=now();if(!o.manual&&!g.inTask)V.auto++;save();
+  V.current={g,parts:[],manual:!!o.manual,back:document.activeElement};
+}
+const focusIf=(el,manual)=>{if(manual)setTimeout(()=>{try{el.focus({preventScroll:true})}catch(e){}},30)};
+
+function runSpotlight(g,o){
+  const t=anchor(g.anchor);if(!t)return false;
+  t.scrollIntoView({block:'center',behavior:reduced()?'auto':'smooth'});
+  begin(g,o);
+  setTimeout(()=>{
+    if(!V.current||V.current.g!==g)return;
+    const sc=scrims(t,()=>finish('notnow')),rg=ring(t,true),c=newCard();
+    c.innerHTML=cardHTML({eyebrow:g.eyebrow,title:g.title2?g.title2():g.title,body:g.body,
+      buttons:btn('btn sm pri',g.primary||'Got it','primary')+btn('btn sm','Not now','notnow')+'<span class="csg-sp"></span>'+btn('csg-lnk sm',"Don't show this",'off')});
+    V.current.parts.push(...sc.els,rg.el,c);V.current.target=t;
+    c.addEventListener('click',e=>{const b=e.target.closest('[data-csg]');if(!b)return;const a=b.dataset.csg;
+      if(a==='primary'){finish('done',{then:()=>t.click()})}else finish(a)});
+    track(()=>{if(!t.isConnected){finish('skip');return}sc.fit();rg.fit();placeCard(c,t,'right')});
+    say(fill((g.title2?g.title2():g.title)+'. '+g.body));focusIf(c,o.manual);
+  },reduced()?0:350);
+  return true;
+}
+function runWalk(g,o){
+  document.documentElement.classList.add('csg-pad');
+  const steps=(g.stepsFor?g.stepsFor(o.page):g.steps()).filter(s=>!s.anchor||anchor(s.anchor)||!s.needs);
+  if(!steps.length){document.documentElement.classList.remove('csg-pad');return false}
+  begin(g,o);let i=0;const c=newCard();V.current.parts.push(c);let rg=null;
+  const draw=()=>{
+    if(rg){rg.el.remove();rg=null}
+    const s=steps[i],t=s.anchor?anchor(s.anchor):null;
+    if(t){const r=t.getBoundingClientRect();if(r.top<70||r.bottom>innerHeight-(isPhone()?320:40)){if(isPhone())scrollBy(0,r.top-90);else t.scrollIntoView({block:'center'})}rg=ring(t);V.current.parts.push(rg.el)}
+    const prog=`<div class="csg-prog" aria-hidden="true">${steps.map((_,k)=>`<i class="${k<=i?'on':''}"></i>`).join('')}</div>`;
+    c.innerHTML=cardHTML({eyebrow:`${g.title} · Step ${i+1} of ${steps.length}`,head:btn('csg-lnk','Skip','skip'),prog,title:s.title,body:s.body,
+      buttons:'<span class="csg-sp"></span>'+(i?btn('btn sm','Back','back'):'')+btn('btn sm pri',i===steps.length-1?'Done':'Next','next')});
+    track(()=>{const tt=s.anchor?anchor(s.anchor):null;if(rg&&tt)rg.fit();placeCard(c,tt)});
+    say(fill(s.title+'. '+s.body));if(o.manual||g.inTask)focusIf(c,true);
+  };
+  c.addEventListener('click',e=>{const b=e.target.closest('[data-csg]');if(!b)return;const a=b.dataset.csg;
+    if(a==='next'){if(i<steps.length-1){i++;draw()}else finish('gotit')}
+    else if(a==='back'){if(i>0){i--;draw()}}
+    else finish('skip')});
+  draw();return true;
+}
+function runTour(g,o){
+  begin(g,o);let i=0;
+  const sc=document.createElement('div');sc.className='csg-full';sc.addEventListener('click',()=>finish('skip'));
+  const c=document.createElement('div');c.className='csg-tour';c.setAttribute('role','dialog');c.setAttribute('aria-modal','true');c.setAttribute('aria-labelledby','csgT');c.tabIndex=-1;
+  document.body.append(sc,c);V.current.parts.push(sc,c);
+  const draw=()=>{const k=g.cards[i],last=i===g.cards.length-1;
+    c.innerHTML=`<p class="csg-ey">${esc(g.title)} · ${i+1} of ${g.cards.length}</p><div class="csg-pic">${ICON[k.pic]}</div>
+      <h2 class="csg-ti" id="csgT">${esc(k.title)}</h2><p class="csg-bd">${esc(fill(k.body))}</p>
+      <div class="csg-dots" aria-hidden="true">${g.cards.map((_,j)=>`<i class="${j===i?'on':''}"></i>`).join('')}</div>
+      <div class="csg-two">${btn('btn','Show me','show')}${btn('btn pri',last?'Start planning':'Next','next')}</div>
+      ${btn('csg-lnk','Skip the tour','skip')}`;
+    focusIf(c,true)};
+  c.addEventListener('click',e=>{const b=e.target.closest('[data-csg]');if(!b)return;const a=b.dataset.csg,k=g.cards[i];
+    if(a==='next'){if(i<g.cards.length-1){i++;draw()}else finish('done')}
+    else if(a==='show'){finish('done',{then:()=>{if(window.CUR!==k.go)A.go(k.go);if(k.go==='shopping'&&isPhone())setTimeout(()=>{const p=$('[data-ps="prices"]');if(p)p.click()},400)}})}
+    else finish('skip')});
+  draw();return true;
+}
+function openHotTip(g,t,manual){
+  if(V.current)return;begin(g,{manual:true});
+  const c=newCard();V.current.parts.push(c);
+  c.innerHTML=cardHTML({eyebrow:g.eyebrow,title:g.title2(),body:g.body,buttons:btn('btn sm pri','Got it','gotit')+'<span class="csg-sp"></span>'+btn('csg-lnk sm',"Don't show this",'off')});
+  c.addEventListener('click',e=>{const b=e.target.closest('[data-csg]');if(b)finish(b.dataset.csg)});
+  track(()=>{const tt=anchor(g.anchor)||t;placeCard(c,tt)});
+  say(fill(g.title2()+'. '+g.body));focusIf(c,true);
+}
+
+/* hotspots: a pulsing dot on the control, nothing interrupts until it's tapped */
+const DOTS={};
+function placeDots(){
+  GUIDES.filter(g=>g.type==='hotspot').forEach(g=>{
+    const want=eligible(g)&&!R(g.id).gotIt&&!(V.current&&V.current.g===g),t=want?anchor(g.anchor):null;
+    let d=DOTS[g.id];
+    if(!t){if(d){d.remove();delete DOTS[g.id]}return}
+    if(!d){d=DOTS[g.id]=document.createElement('button');d.type='button';d.className='csg-dot';d.setAttribute('aria-label','Tip: '+g.title);
+      d.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();openHotTip(g,anchor(g.anchor),true);placeDots()});document.body.appendChild(d)}
+    const r=t.getBoundingClientRect();d.style.left=(r.right-18)+'px';d.style.top=(r.top-12)+'px';
+    const top=document.elementFromPoint(Math.min(innerWidth-1,r.right-6),Math.max(0,r.top+4));
+    d.hidden=!(r.bottom>0&&r.top<innerHeight)||(top&&!t.contains(top)&&top!==d&&!d.contains(top)&&top.closest('#pbar,#ptabs,.appnav'));
+  });
+}
+
+/* "Did you know" cards sit inside their page */
+const DYK={};
+function dykCard(g){
+  const c=document.createElement('div');c.className='csg-dyk';c.setAttribute('role','note');c.setAttribute('aria-label','Did you know');
+  c.innerHTML=`<div class="csg-dh"><div class="csg-ic">${ICON.bulb}</div><div class="csg-tx"><p class="csg-ti">Did you know?</p><p class="csg-bd">${esc(PAGES[g.page].body)}</p></div>
+    <button type="button" class="csg-x" data-csg="gotit" aria-label="Close">${ICON.x}</button></div>
+    <div class="csg-row" style="margin:0">${btn('btn sm pri','Show me','show')}${btn('btn sm','Got it','gotit')}${btn('csg-lnk',"I'll type it in",'byhand')}</div>`;
+  c.addEventListener('click',e=>{const b=e.target.closest('[data-csg]');if(!b)return;const a=b.dataset.csg,r=R(g.id);
+    if(a==='gotit'){r.gotIt++;r.handAt=G.byHand[g.page];r.lastAt=now();save();removeDyk(g.id);renderSettings();return}
+    if(a==='byhand'){G.aiPath='byhand';['dyk-stores','dyk-prices','dyk-import'].forEach(id=>{R(id).done=true;removeDyk(id)});save();renderSettings();return}
+    if(a==='show'){r.gotIt++;r.handAt=G.byHand[g.page];save();removeDyk(g.id);
+      if(g.page==='import'&&!R('import').done)start('import',{manual:true});
+      else start('free-ai',{manual:true,page:g.page,demo:true});renderSettings()}});
+  return c;
+}
+function removeDyk(id){const c=DYK[id];if(c){c.remove();delete DYK[id]}}
+function dykWanted(g){
+  if(!eligible(g))return false;const r=R(g.id);
+  if(!r.gotIt)return true;
+  return r.back<2&&G.byHand[g.page]-r.handAt>=3;
+}
+function syncDyk(){
+  GUIDES.filter(g=>g.type==='dyk').forEach(g=>{
+    const P=PAGES[g.page],host=P.find();
+    if(!dykWanted(g)||!host||(V.current&&V.current.g.type==='walkthrough')){removeDyk(g.id);return}
+    if(DYK[g.id]&&DYK[g.id].isConnected)return;
+    if(!vis(host))return;
+    const r=R(g.id);if(r.gotIt)r.back++;r.seen++;r.lastVisit=G.visits;save();
+    const c=dykCard(g);DYK[g.id]=c;P.place(c);
+  });
+}
+
+/* after the first Cooked tick: say what actually came out of the kitchen */
+function cookedNote(doneKey){
+  const d=(S().done||{})[doneKey];if(!d)return;
+  const rx=A.Rx(d.id),kit=A.KIT(),used=[];
+  (d.used||[]).forEach(u=>{const e=kit.find(x=>x.id===u.eid);const it=e&&e.k&&A.I(e.k);if(it)used.push(`${A.fmtN(u.amt)} ${it.u} ${it.n.toLowerCase()}`.replace(/\s+/g,' '))});
+  const list=used.length>3?used.slice(0,3).join(', ')+` and ${used.length-3} more`:used.length>1?used.slice(0,-1).join(', ')+' and '+used.at(-1):used[0];
+  const body=used.length?`Took ${list} out of what you have. Recipes will suggest meals for what's left.`
+    :'Nothing came out of What I already have yet, because it\'s empty. Tick items as you shop, or tap "I bought everything on the list", and Cookshire will track what\'s left after you cook.';
+  try{A.setStatus('')}catch(e){}
+  const n=document.createElement('div');n.className='csg-note';n.setAttribute('role','status');
+  n.innerHTML=`<p class="csg-nt">Cooked ${esc(rx?rx.n:'your meal')}</p><p class="csg-nb">${esc(body)}</p><div class="csg-row">${btn('csg-lnk','Undo','undo')}${used.length?btn('csg-lnk',"Meals for what's left",'left'):btn('csg-lnk','Go to Shopping','shop')}<span class="csg-sp"></span>${btn('csg-lnk','Close','close')}</div>`;
+  document.body.appendChild(n);
+  const k=doneKey,day=+k.slice(0,-1),slot=k.slice(-1);
+  const kill=()=>{n.remove();clearTimeout(n._t)};n._t=setTimeout(kill,14000);
+  n.addEventListener('click',e=>{const b=e.target.closest('[data-csg]');if(!b)return;const a=b.dataset.csg;kill();
+    if(a==='undo'){const u=$(`[data-rx="cook"][data-i="${day}"][data-t="${slot}"]`);if(u)u.click()}
+    if(a==='left'){A.go('library');setTimeout(()=>{const h=$('#dfHave');if(h&&!h.checked){h.checked=true;h.dispatchEvent(new Event('change',{bubbles:true}))}},300)}
+    if(a==='shop')A.go('shopping')});
+  R('cook').done=true;save();
+}
+
+/* ---------- start a guide ---------- */
+function start(id,o){
+  o=o||{};const g=GI[id];if(!g||V.current)return false;
+  if(!o.manual&&!eligible(g))return false;
+  if(o.manual&&!o.moved&&(g.type==='walkthrough'||g.type==='spotlight')&&g.screens&&g.screens.indexOf(window.CUR)<0){
+    A.go(g.screens[0]);setTimeout(()=>start(id,Object.assign({},o,{moved:true})),500);return true}
+  try{
+    if(g.type==='tour')return runTour(g,o);
+    if(g.type==='spotlight')return runSpotlight(g,o);
+    if(g.type==='walkthrough')return runWalk(g,o);
+    if(g.type==='hotspot'){const t=anchor(g.anchor);if(!t){if(o.manual){A.go('plan');setTimeout(()=>{const t2=anchor(g.anchor);if(t2)openHotTip(g,t2,true)},500)}return false}
+      if(o.manual)openHotTip(g,t,true);return true}
+    if(g.type==='dyk'){const r=R(id);r.done=false;r.off=false;r.gotIt=0;r.back=0;save();const scr={stores:'settings',prices:'shopping',import:'import'}[g.page];
+      if(scr==='settings'&&isPhone())location.hash='#/settings/stores';else A.go(scr);
+      if(g.page==='prices'&&isPhone())setTimeout(()=>{const p=$('[data-ps="prices"]');if(p)p.click()},400);setTimeout(tick,700);return true}
+  }catch(e){console.error('Cookshire Guide',e);finish('skip')}
+  return false;
+}
+
+/* ---------- what happened in the app ---------- */
+const snap={cooked:null,done:null,planSet:null,recipes:null};
+function remember(){snap.cooked=F.cookedCount();snap.done=Object.keys(S().done||{});snap.planSet=F.planSet();snap.recipes=F.myRecipeCount()}
+function event(name,detail){
+  detail=detail||{};
+  GUIDES.forEach(g=>{if(g.doneOn===name){R(g.id).done=true;if(V.current&&V.current.g===g)finish('done')}});
+  if(name==='ai-copy'&&!G.aiReply&&G.on){const r=R('free-ai');if(!r.seen&&!r.off&&!V.current)setTimeout(()=>start('free-ai',{page:detail.page}),250)}
+  if(name==='ai-reply'){G.aiReply=true;G.aiPath='ai';R('free-ai').done=true;['dyk-stores','dyk-prices','dyk-import'].forEach(id=>{R(id).done=true;removeDyk(id)});
+    if(V.current&&V.current.g.type==='walkthrough')finish('done')}
+  if(name==='by-hand'&&detail.page){G.byHand[detail.page]=(G.byHand[detail.page]||0)+1}
+  save();renderSettings();
+}
+document.addEventListener('click',e=>{
+  const t=e.target.closest&&e.target.closest('button,a');if(!t)return;
+  const id=t.id,val=s=>(($(s)||{}).value||'').trim();
+  if(id==='pcCopy')event('ai-copy',{page:'prices'});
+  else if(id==='stCopy')event('ai-copy',{page:'stores'});
+  else if(id==='copyRecPrompt'||t.dataset.ed==='linkprompt')event('ai-copy',{page:'import'});
+  else if(id==='pcImp'&&val('#pcIn'))event('ai-reply',{page:'prices'});
+  else if(id==='stRead'&&val('#stIn'))event('ai-reply',{page:'stores'});
+  else if(id==='readPaste'){const v=val('#pasteTxt');if(/^\s*RECIPE\s*$/m.test(v))event('ai-reply',{page:'import'});else if(v)event('by-hand',{page:'import'})}
+  else if(id==='stAdd'&&val('#stName'))event('by-hand',{page:'stores'});
+  else if(id==='planBtn')event('plan-to-budget');
+  setTimeout(tick,120);
+},true);
+document.addEventListener('change',e=>{const t=e.target;if(t&&t.id&&t.id.startsWith('pr-')&&t.value!=='')event('by-hand',{page:'prices'})},true);
+
+/* ---------- the loop: look for a guide that fits right now ---------- */
+function tick(){
+  try{
+    const cur=window.CUR;
+    if(cur!==V.screen){V.screen=cur;V.screenAt=now();if(cur&&!V.seenScreens.has(cur)){V.seenScreens.add(cur);G.screens[cur]=(G.screens[cur]||0)+1;save()}}
+    /* state changes the app made */
+    const ck=F.cookedCount(),ps=F.planSet(),rc=F.myRecipeCount();
+    if(snap.cooked!==null){
+      if(ck>snap.cooked){const fresh=Object.keys(S().done||{}).find(k=>!snap.done.includes(k));const first=!R('cook').done;event('cooked');if(first&&fresh&&G.on)setTimeout(()=>cookedNote(fresh),200)}
+      if(ps&&!snap.planSet)event('plan-set');
+      if(rc>snap.recipes)event('recipe-saved');
+    }
+    remember();
+    syncDyk();placeDots();
+    if(V.current){if(V.current.target&&!V.current.target.isConnected)finish('skip');return}
+    if(!goodMoment())return;
+    const pick=GUIDES.filter(g=>['tour','spotlight','walkthrough'].includes(g.type)&&!g.inTask&&eligible(g)).sort((a,b)=>(b.priority||0)-(a.priority||0)||(R(a.id).seen-R(b.id).seen))[0];
+    if(pick)start(pick.id);
+  }catch(e){console.error('Cookshire Guide',e)}
+}
+window.addEventListener('hashchange',()=>{V.screenAt=now();setTimeout(tick,50)});
+setInterval(tick,1500);
+
+/* first visit: the tour follows the welcome screen once it's closed */
+const intro=$('#introDlg');
+if(intro&&!G.existing&&!R('tour').seen)intro.addEventListener('close',()=>{if(G.on&&!R('tour').seen&&!V.current)setTimeout(()=>{if(!V.current&&!$('dialog[open]')&&start('tour',{manual:true}))V.auto++},700)},{once:true});
+
+/* ---------- Settings → Tips in the app ---------- */
+const STATE_LABEL=g=>{const r=R(g.id);return r.done?'Done':r.off?'Off':r.snooze>now()?'Later':r.gotIt?'Seen':r.seen?'Seen':'Not yet'};
+const listGuides=()=>GUIDES.filter(g=>g.type!=='dyk'||g.id==='dyk-prices');
+function summary(){const gs=listGuides();const n=gs.filter(g=>R(g.id).done||R(g.id).gotIt).length;return `${G.on?'On':'Off'} · ${n} of ${gs.length} tips seen`}
+let card=null;
+function renderSettings(){
+  const host=$('#view-settings');if(!host)return;
+  if(!card){card=document.createElement('section');card.className='card';card.id='tipsCard';card.setAttribute('aria-labelledby','tipsTitle');
+    const dc=$('#dataCard');if(dc&&dc.parentNode===host)host.insertBefore(card,dc);else host.appendChild(card);
+    card.addEventListener('change',e=>{if(e.target.id==='csgOn'){G.on=e.target.checked;save();if(!G.on){finish('skip');GUIDES.forEach(g=>removeDyk(g.id))}placeDots();renderSettings()}});
+    card.addEventListener('click',e=>{const b=e.target.closest('[data-csgs]');if(!b)return;const a=b.dataset.csgs;
+      if(a==='reset'){const keep={on:G.on,existing:G.existing,created:G.created,visits:G.visits,screens:G.screens};G=Object.assign(blank(),keep);save();V.auto=0;V.paused=false;V.streak=0;renderSettings();b.textContent='Tips reset';return}
+      start(a,{manual:true})});
+  }
+  const sw=card.querySelector('#csgOn'),focused=document.activeElement&&card.contains(document.activeElement)?document.activeElement.dataset.csgs||document.activeElement.id:null;
+  card.innerHTML=`<h3 id="tipsTitle" style="font-size:20px;margin:0">Tips in the app</h3>
+    <p class="hint" style="margin:0">Short notes that show up when they're useful, like how a free AI can save you typing. They stay in this browser and are included in your backups.</p>
+    <label class="csg-set"><span><b>Show tips</b><small>${esc(summary())}</small></span><input type="checkbox" role="switch" class="csg-sw" id="csgOn"${G.on?' checked':''}></label>
+    <div class="csg-list">${listGuides().map(g=>`<div class="csg-li"><span>${esc(g.type==='dyk'?'Did you know: free AI can do this':g.title)}</span><span class="csg-tag">${STATE_LABEL(g)}</span><button type="button" class="csg-lnk" data-csgs="${g.id}" aria-label="Show me: ${esc(g.title)}">Show me</button></div>`).join('')}</div>
+    <div><button type="button" class="btn sm" data-csgs="reset">Reset tips</button></div>`;
+  if(focused){const f=card.querySelector(`[data-csgs="${focused}"],#${focused}`);if(f)f.focus()}
+}
+renderSettings();
+
+/* ---------- dev site only: see why each guide is or isn't showing ---------- */
+if(DEV){
+  const b=document.createElement('button');b.type='button';b.className='csg-dbgbtn';b.textContent='Guides';b.setAttribute('aria-expanded','false');
+  const p=document.createElement('div');p.className='csg-dbg';p.hidden=true;p.setAttribute('role','region');p.setAttribute('aria-label','Guide debug panel');
+  document.body.append(b,p);
+  const raw=GUIDES.filter(g=>/[ⓘ⋯]/.test(JSON.stringify(g,(k,v)=>typeof v==='function'?String(v()):v))).map(g=>g.id);
+  const FAKE=[['overBudget','bool'],['planSet','bool'],['aiReplyPasted','bool'],['existing','bool'],['cookedCount','zero'],['myRecipeCount','zero'],['visits','num']];
+  const draw=()=>{if(p.hidden)return;
+    p.innerHTML=`<h4>Guides · visit ${G.visits} · screen ${esc(window.CUR)} · aiPath ${esc(G.aiPath)}</h4>
+      <p>Right now: <b>${esc(goodMoment(true))}</b>${raw.length?` · <span class="no">raw ⓘ/⋯ in: ${raw.join(', ')}</span>`:''}</p>
+      <table>${GUIDES.map(g=>{const w=eligible(g,true);return `<tr><td><b>${esc(g.id)}</b><br><small>${esc(g.type)}</small></td><td class="${w==='ready'?'ok':'no'}">${esc(w)}</td><td><button data-d="show:${g.id}">Show now</button></td></tr>`}).join('')}</table>
+      <h4>Pretend</h4>${FAKE.map(([k,t])=>`<label style="display:inline-flex;gap:4px;margin:2px 8px 2px 0">${k} <select data-f="${k}" data-t="${t}"><option value="">real (${esc(JSON.stringify(F[k]()))})</option>${t==='bool'?'<option>true</option><option>false</option>':t==='zero'?'<option>0</option><option>1</option>':'<option>1</option><option>2</option><option>5</option>'}</select></label>`).join('')}
+      <p><label><input type="checkbox" data-d="ignore"${V.ignore?' checked':''}> Ignore timing rules (one per visit, quiet periods)</label></p>
+      <p><button data-d="reset">Reset all tip progress</button> <button data-d="newvisit">Start a new visit</button> <button data-d="close">Close</button></p>`;
+    p.querySelectorAll('select[data-f]').forEach(s=>{const k=s.dataset.f;if(k in OVR)s.value=String(OVR[k])})};
+  b.addEventListener('click',()=>{p.hidden=!p.hidden;b.setAttribute('aria-expanded',String(!p.hidden));draw()});
+  p.addEventListener('change',e=>{const s=e.target;if(s.dataset.f){const k=s.dataset.f;if(s.value==='')delete OVR[k];else OVR[k]=s.dataset.t==='bool'?s.value==='true':+s.value;draw();tick()}
+    if(s.dataset.d==='ignore'){V.ignore=s.checked;draw()}});
+  p.addEventListener('click',e=>{const t=e.target.closest('[data-d]');if(!t||t.tagName==='INPUT')return;const a=t.dataset.d;
+    if(a.startsWith('show:')){p.hidden=true;b.setAttribute('aria-expanded','false');finish('skip');start(a.slice(5),{manual:true});return}
+    if(a==='reset'){G=Object.assign(blank(),{existing:G.existing});save();V.auto=0;V.paused=false;V.streak=0;GUIDES.forEach(g=>removeDyk(g.id));renderSettings()}
+    if(a==='newvisit'){G.visits++;V.auto=0;V.paused=false;V.streak=0;V.seenScreens.clear();save()}
+    if(a==='close'){p.hidden=true;b.setAttribute('aria-expanded','false');return}
+    draw()});
+  setInterval(draw,2000);
+}
+
+/* ---------- for Settings on phones, backups, and other scripts ---------- */
+window.CSGuide={
+  summary,
+  exportState:()=>JSON.parse(JSON.stringify(G)),
+  importState:o=>{if(o&&o.v===1&&typeof o.g==='object'){G=Object.assign(blank(),o);save();renderSettings()}},
+  event,start:(id,o)=>start(id,Object.assign({manual:true},o||{})),
+  fill
+};
+remember();setTimeout(tick,800);
+}catch(err){console.error('Cookshire Guide failed to start; the app works without tips.',err)}
+})();
+
+</script>
+<!-- /Cookshire Guide -->
 <!-- ===== development copy only: added by tools/build-dev.py, never in production ===== -->
 <style>
 #csdev-frame{position:fixed;inset:0;border:4px solid #D9480F;pointer-events:none;z-index:2147482000}
