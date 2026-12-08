@@ -398,7 +398,7 @@ html.phone #pappear p,html.phone #phelp p,html.phone #pdev p{margin:6px 12px 10p
 <!-- /phone layout -->
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23D9480F'/%3E%3Ctext x='32' y='41' font-family='Arial,sans-serif' font-size='22' font-weight='700' text-anchor='middle' fill='white'%3EDEV%3C/text%3E%3C/svg%3E" type="image/svg+xml">
-<script>window.COOKSHIRE_ENV={"environment": "development", "appVersion": "1.6.0", "productionVersion": "1.6.0", "branch": "dev", "commit": "7f1e538", "builtAt": "2026-12-08 04:03 UTC", "devUrl": "https://cookshiredev.github.io/", "productionUrl": "https://ash-hata.github.io/weekly-grocery-planner/", "productionHost": "ash-hata.github.io", "changesNotInProduction": [{"commit": "7f1e538", "date": "2026-12-07", "subject": "Move tip replay into Help \u2192 Tips; Settings keeps only the on/off switch"}, {"commit": "70b5484", "date": "2026-12-07", "subject": "Add Cookshire Guide: in-app tips (phase 1)"}, {"commit": "8c68ab6", "date": "2026-12-07", "subject": "Merge pull request #3 from ash-hata/main"}]};</script>
+<script>window.COOKSHIRE_ENV={"environment": "development", "appVersion": "1.6.0", "productionVersion": "1.6.0", "branch": "dev", "commit": "5691f2d", "builtAt": "2026-12-08 04:09 UTC", "devUrl": "https://cookshiredev.github.io/", "productionUrl": "https://ash-hata.github.io/weekly-grocery-planner/", "productionHost": "ash-hata.github.io", "changesNotInProduction": [{"commit": "5691f2d", "date": "2026-12-07", "subject": "Give the Settings Tips card the same padding as the other cards"}, {"commit": "7f1e538", "date": "2026-12-07", "subject": "Move tip replay into Help \u2192 Tips; Settings keeps only the on/off switch"}, {"commit": "70b5484", "date": "2026-12-07", "subject": "Add Cookshire Guide: in-app tips (phase 1)"}, {"commit": "8c68ab6", "date": "2026-12-07", "subject": "Merge pull request #3 from ash-hata/main"}]};</script>
 </head>
 <body>
 
@@ -5754,7 +5754,7 @@ let card=null;
 function renderSettings(){
   renderPane();
   const host=$('#view-settings');if(!host)return;
-  if(!card){card=document.createElement('section');card.className='card';card.id='tipsCard';card.setAttribute('aria-labelledby','tipsTitle');
+  if(!card){card=document.createElement('section');card.className='card mine';card.id='tipsCard';card.setAttribute('aria-labelledby','tipsTitle');
     const dc=$('#dataCard');if(dc&&dc.parentNode===host)host.insertBefore(card,dc);else host.appendChild(card);
     card.addEventListener('change',e=>{if(e.target.id==='csgOn')setOn(e.target.checked)});
   }
