@@ -3,12 +3,17 @@
   "appVersion": "1.6.0",
   "productionVersion": "1.6.0",
   "branch": "dev",
-  "commit": "5691f2d",
-  "builtAt": "2026-12-08 04:09 UTC",
+  "commit": "5186581",
+  "builtAt": "2026-12-09 21:24 UTC",
   "devUrl": "https://cookshiredev.github.io/",
   "productionUrl": "https://ash-hata.github.io/weekly-grocery-planner/",
   "productionHost": "ash-hata.github.io",
   "changesNotInProduction": [
+    {
+      "commit": "5186581",
+      "date": "2026-12-09",
+      "subject": "Add the practice week and start choices on the welcome screen"
+    },
     {
       "commit": "5691f2d",
       "date": "2026-12-07",

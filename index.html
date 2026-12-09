@@ -398,7 +398,7 @@ html.phone #pappear p,html.phone #phelp p,html.phone #pdev p{margin:6px 12px 10p
 <!-- /phone layout -->
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23D9480F'/%3E%3Ctext x='32' y='41' font-family='Arial,sans-serif' font-size='22' font-weight='700' text-anchor='middle' fill='white'%3EDEV%3C/text%3E%3C/svg%3E" type="image/svg+xml">
-<script>window.COOKSHIRE_ENV={"environment": "development", "appVersion": "1.6.0", "productionVersion": "1.6.0", "branch": "dev", "commit": "5691f2d", "builtAt": "2026-12-08 04:09 UTC", "devUrl": "https://cookshiredev.github.io/", "productionUrl": "https://ash-hata.github.io/weekly-grocery-planner/", "productionHost": "ash-hata.github.io", "changesNotInProduction": [{"commit": "5691f2d", "date": "2026-12-07", "subject": "Give the Settings Tips card the same padding as the other cards"}, {"commit": "7f1e538", "date": "2026-12-07", "subject": "Move tip replay into Help \u2192 Tips; Settings keeps only the on/off switch"}, {"commit": "70b5484", "date": "2026-12-07", "subject": "Add Cookshire Guide: in-app tips (phase 1)"}, {"commit": "8c68ab6", "date": "2026-12-07", "subject": "Merge pull request #3 from ash-hata/main"}]};</script>
+<script>window.COOKSHIRE_ENV={"environment": "development", "appVersion": "1.6.0", "productionVersion": "1.6.0", "branch": "dev", "commit": "5186581", "builtAt": "2026-12-09 21:24 UTC", "devUrl": "https://cookshiredev.github.io/", "productionUrl": "https://ash-hata.github.io/weekly-grocery-planner/", "productionHost": "ash-hata.github.io", "changesNotInProduction": [{"commit": "5186581", "date": "2026-12-09", "subject": "Add the practice week and start choices on the welcome screen"}, {"commit": "5691f2d", "date": "2026-12-07", "subject": "Give the Settings Tips card the same padding as the other cards"}, {"commit": "7f1e538", "date": "2026-12-07", "subject": "Move tip replay into Help \u2192 Tips; Settings keeps only the on/off switch"}, {"commit": "70b5484", "date": "2026-12-07", "subject": "Add Cookshire Guide: in-app tips (phase 1)"}, {"commit": "8c68ab6", "date": "2026-12-07", "subject": "Merge pull request #3 from ash-hata/main"}]};</script>
 </head>
 <body>
 
@@ -574,6 +574,16 @@ body.over .mini .mt{background:#6B2E22}
 .introtext p{margin:0 0 12px}
 .introtext b{color:var(--herb-heading,var(--text))}
 .introfoot{display:flex;justify-content:flex-end;padding-top:4px}
+/* first visit: the welcome text with start choices pinned at the foot, no video */
+.introstart{display:none;flex:none;flex-direction:column;gap:10px;border-top:1px solid var(--border);background:var(--surface-2);padding:14px 22px 8px}
+.introdlg.welcome .introstart{display:flex}
+.introdlg.welcome .introvid,.introdlg.welcome .introfoot,.introdlg.welcome #introExpand{display:none}
+.introstart h3{margin:0;font-size:16px}
+.isrow{display:flex;gap:10px}.isrow .btn{flex:1;min-height:52px}
+.introdlg.welcome{margin:auto}
+.isrow .ispw{flex-direction:column!important;gap:2px;padding:6px 16px}.ispw small{display:block;font-size:12px;font-weight:500;opacity:.88}
+.isskip{align-self:center;min-height:44px}
+@media (max-width:760px){.introdlg.welcome{width:calc(100vw - 24px);max-height:calc(100dvh - 64px)}.introdlg.welcome .introbar{padding:8px 8px 8px 16px}.introdlg.welcome .introbar h2{font-size:18px}.introdlg.welcome .introbody{padding:14px 16px 16px}.introdlg.welcome .introtext{font-size:15px}.isrow{flex-direction:column}.introstart{padding:12px 14px 6px}}
 @media (prefers-reduced-motion:no-preference){.introdlg[open]{animation:introIn .22s ease-out}.introdlg[open]::backdrop{animation:introFade .22s ease-out}}
 @keyframes introIn{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
 @keyframes introFade{from{opacity:0}to{opacity:1}}
@@ -1822,6 +1832,7 @@ const save=()=>{saveLocal();pushDB()};
 async function initDB(){
   try{
     const cl=window.claude;if(!cl||!cl.use){syncMsg('Saved in this browser only.');return}
+    try{if(localStorage.getItem('cookshire-practice-v1')){syncMsg('Practice week: nothing is synced.');return}}catch(e){}
     const db=await cl.use('db'),user=await cl.use('user');
     if(!db||!user){syncMsg('Saved in this browser only. Sign in to Claude to keep your recipes across devices.');return}
     const id=await user.id();if(!id){syncMsg('Saved in this browser only.');return}
@@ -4329,6 +4340,14 @@ renderAll(true);
       <div class="introfoot"><button type="button" class="btn pri" id="introDone">Start planning</button></div>
     </div>
   </div>
+  <div class="introstart" id="introStart">
+    <h3>How would you like to start?</h3>
+    <div class="isrow">
+      <button type="button" class="btn pri ispw" id="introPractice"><span>Try a practice week</span><small>Plan a week for a sample family · about 8 min</small></button>
+      <button type="button" class="btn" id="introWatch"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>Watch the video guide · 2½ min</button>
+    </div>
+    <button type="button" class="linkbtn isskip" id="introSkip">Skip, start planning</button>
+  </div>
 </dialog>
 <dialog id="newsDlg" class="introdlg newsdlg" aria-labelledby="newsTitle">
   <div class="introbar">
@@ -4367,10 +4386,11 @@ renderAll(true);
     document.getElementById('introFallback').hidden=true;vid.hidden=false;wrap.style.aspectRatio='';
     try{vid.load()}catch(e){}
   }
-  function openIntro(){
+  function openIntro(mode){
     if(dlg.open)return;
     lastFocus=document.activeElement;
-    dlg.classList.toggle('mobile',isPhone());
+    const welcome=mode==='welcome';dlg.classList.toggle('welcome',welcome);
+    dlg.classList.toggle('mobile',!welcome&&isPhone());
     pickVideo(dlg.classList.contains('mobile')?'phone':'desk');
     if(dlg.classList.contains('mobile')){dlg.classList.remove('big');expand.setAttribute('aria-pressed','false')}
     try{dlg.showModal()}catch(e){dlg.setAttribute('open','')}
@@ -4384,6 +4404,11 @@ renderAll(true);
     if(lastFocus&&lastFocus.focus&&document.contains(lastFocus)&&lastFocus!==document.body){try{lastFocus.focus({preventScroll:true})}catch(e){}}
   }
   window.openIntro=openIntro;window.closeIntro=closeIntro;
+  // first visit: choose how to start
+  document.getElementById('introSkip').addEventListener('click',closeIntro);
+  document.getElementById('introPractice').addEventListener('click',()=>{closeIntro();setTimeout(()=>{if(window.CSGuide&&CSGuide.practice)CSGuide.practice.start()},150)});
+  document.getElementById('introWatch').addEventListener('click',()=>{dlg.classList.remove('welcome');const m=isPhone();dlg.classList.toggle('mobile',m);pickVideo(m?'phone':'desk');
+    try{const b=dlg.querySelector('.introbody');if(b)b.scrollTop=0;vid.play().catch(()=>{})}catch(e){}});
   document.getElementById('introClose').addEventListener('click',closeIntro);
   document.getElementById('introDone').addEventListener('click',closeIntro);
   document.getElementById('introVidClose').addEventListener('click',closeIntro);
@@ -4402,8 +4427,8 @@ renderAll(true);
   const src=vid.querySelector('source');
   const fail=()=>{document.getElementById('introFallback').hidden=false;vid.hidden=true;wrap.style.aspectRatio='auto'};
   if(src)src.addEventListener('error',fail);vid.addEventListener('error',fail);
-  window.PB_OPEN_INTRO=openIntro;   // the ⓘ menu's "Welcome & tutorial video" calls this
-  if(!seen())setTimeout(()=>{if(!seen())openIntro()},350);
+  window.PB_OPEN_INTRO=()=>openIntro('video');   // the ⓘ menu's "Welcome & tutorial video" calls this
+  if(!seen())setTimeout(()=>{if(!seen())openIntro('welcome')},350);
 })();
 
 /* ---------- What's new, update notices and advance warnings ----------
@@ -4472,6 +4497,7 @@ renderAll(true);
   const body=document.getElementById('newsBody'),title=document.getElementById('newsTitle'),acts=document.getElementById('newsActs');
   let current=null,lastFocus=null;
   function open(item){
+    try{if(localStorage.getItem('cookshire-practice-v1'))return}catch(e){}
     current=item;lastFocus=document.activeElement;
     dlg.classList.toggle('mobile',matchMedia('(max-width: 760px)').matches);
     title.textContent=item.title;body.innerHTML=item.html;acts.innerHTML=item.acts;
@@ -5301,7 +5327,7 @@ const vis=el=>!!el&&el.isConnected&&el.getClientRects().length>0&&getComputedSty
 const S=()=>A.S;
 
 /* ---------- styles ---------- */
-const st=document.createElement('style');st.id='csgStyle';st.textContent="/* Cookshire Guide: in-app tips. Colors and type come from the app's own tokens. */\n.csg-card{position:fixed;z-index:60;box-sizing:border-box;width:min(360px,calc(100vw - 24px));background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:18px;box-shadow:0 12px 32px rgba(30,42,32,.2);padding:16px;display:flex;flex-direction:column;gap:8px;font:400 15px/1.5 Inter,system-ui,sans-serif}\n:root[data-mode=dark] .csg-card,html.phone[data-mode=dark] .csg-card{box-shadow:0 12px 32px rgba(0,0,0,.5)}\n.csg-card:focus,.csg-tour:focus,html.phone .csg-card:focus-visible,html.phone .csg-tour:focus-visible,.csg-card:focus-visible,.csg-tour:focus-visible{outline:none}\n.csg-card .csg-ey{margin:0;font:700 12px/1.2 Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--herb-ink)}\n.csg-card .csg-ti{margin:0;font:600 18px/1.25 Fredoka,Inter,system-ui,sans-serif;color:var(--text)}\n.csg-card .csg-bd{margin:0;font-size:14px;color:var(--text-soft)}\n.csg-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:4px}\n.csg-row .csg-sp{flex:1}\n.csg-lnk{background:none;border:0;padding:0 4px;min-height:44px;color:var(--text-muted);font:500 14px Inter,system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}\n.csg-lnk.sm{font-size:13px}\n.csg-arrow{position:absolute;width:14px;height:14px;background:var(--surface);border-left:1px solid var(--border);border-top:1px solid var(--border);transform:rotate(45deg)}\n.csg-arrow.down{transform:rotate(225deg)}\n.csg-arrow.left{transform:rotate(-45deg)}\n.csg-prog{display:flex;gap:6px}.csg-prog i{flex:1;height:4px;border-radius:4px;background:var(--herb-tint)}.csg-prog i.on{background:var(--herb)}\n.csg-head{display:flex;justify-content:space-between;align-items:center;gap:8px}\n.csg-ring{position:fixed;z-index:59;border:3px solid var(--focus);border-radius:14px;pointer-events:none;box-sizing:border-box}\n.csg-scrim{position:fixed;z-index:58;background:transparent}\n.csg-ring.shade{box-shadow:0 0 0 9999px rgba(18,23,19,.55)}\n:root[data-mode=dark] .csg-ring.shade{box-shadow:0 0 0 9999px rgba(0,0,0,.66)}\n.csg-dot{position:fixed;z-index:57;width:30px;height:30px;margin:0;padding:0;border:0;background:none;cursor:pointer;display:flex;align-items:center;justify-content:center}\n.csg-dot::before{content:\"\";position:absolute;inset:0;border-radius:999px;background:var(--focus);opacity:.28;animation:csgPulse 1.8s ease-out infinite}\n.csg-dot::after{content:\"\";width:16px;height:16px;border-radius:999px;background:var(--focus);border:2.5px solid var(--surface);box-sizing:border-box;position:relative}\n@keyframes csgPulse{0%{transform:scale(.55);opacity:.45}70%{transform:scale(1.25);opacity:0}100%{transform:scale(1.25);opacity:0}}\n.csg-dyk{background:var(--herb-panel);border:1px solid var(--herb-panel-border);border-radius:16px;padding:14px 14px 10px 16px;display:flex;flex-direction:column;gap:8px;color:var(--text);margin:4px 0}\n.csg-dyk .csg-dh{display:flex;gap:12px;align-items:flex-start}\n.csg-dyk .csg-ic{flex:none;width:36px;height:36px;border-radius:999px;background:var(--herb-tint);color:var(--herb-ink);display:flex;align-items:center;justify-content:center}\n.csg-dyk .csg-tx{flex:1;display:flex;flex-direction:column;gap:2px}\n.csg-dyk .csg-ti{margin:0;font:600 17px/1.25 Fredoka,Inter,system-ui,sans-serif}\n.csg-dyk .csg-bd{margin:0;font-size:14px;line-height:1.5;color:var(--text-soft)}\n.csg-x{flex:none;min-width:40px;min-height:40px;border:0;background:none;color:var(--text-muted);border-radius:999px;cursor:pointer;display:flex;align-items:center;justify-content:center}\n.csg-tour{position:fixed;z-index:61;left:50%;top:50%;transform:translate(-50%,-50%);width:min(420px,calc(100vw - 40px));box-sizing:border-box;background:var(--surface);color:var(--text);border-radius:24px;box-shadow:0 16px 40px rgba(0,0,0,.25);padding:28px 22px 16px;display:flex;flex-direction:column;gap:12px;align-items:center;text-align:center;font:400 15px/1.5 Inter,system-ui,sans-serif}\n.csg-tour .csg-pic{width:88px;height:88px;border-radius:999px;background:var(--herb-tint);color:var(--herb-ink);display:flex;align-items:center;justify-content:center}\n.csg-tour .csg-ti{margin:0;font:600 24px/1.2 Fredoka,Inter,system-ui,sans-serif}\n.csg-tour .csg-bd{margin:0;color:var(--text-soft)}\n.csg-tour .csg-dots{display:flex;gap:6px;padding:4px 0}.csg-tour .csg-dots i{width:6px;height:6px;border-radius:6px;background:var(--input-border)}.csg-tour .csg-dots i.on{width:22px;background:var(--herb)}\n.csg-tour .csg-two{display:flex;gap:10px;width:100%}.csg-tour .csg-two .btn{flex:1}\n.csg-tour .csg-ey{margin:0;font:700 12px/1.2 Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--herb-ink)}\n.csg-full{position:fixed;inset:0;z-index:58;background:rgba(18,23,19,.58)}\n.csg-note{position:fixed;z-index:62;left:50%;transform:translateX(-50%);bottom:24px;width:min(460px,calc(100vw - 24px));box-sizing:border-box;background:#1D2A1D;color:#fff;border-radius:16px;padding:14px 16px 6px;box-shadow:0 12px 30px rgba(0,0,0,.3);display:flex;flex-direction:column;gap:4px;font:400 14px/1.45 Inter,system-ui,sans-serif}\n.csg-note .csg-nt{margin:0;font-weight:600;font-size:15px}\n.csg-note .csg-nb{margin:0;color:#D6DED3}\n.csg-note .csg-row{margin:0}\n.csg-note .csg-lnk{color:#CFE8C2;font-weight:600;padding:0}\nhtml.phone .csg-card{left:12px;right:12px;width:auto}\nhtml.phone .csg-note{bottom:calc(var(--ptabs,68px) + var(--psafe,0px) + 12px)}\n.csg-live{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}\n#tipsCard{display:flex;flex-direction:column;gap:10px}\n#tipsCard .csg-set{display:flex;align-items:center;gap:12px;min-height:52px}\n#tipsCard .csg-set>span{flex:1;display:flex;flex-direction:column}\n#tipsCard .csg-set b{font-weight:600}\n#tipsCard .csg-set small{color:var(--text-muted);font-size:13px}\n#tipsCard .csg-sw{appearance:none;-webkit-appearance:none;width:48px;height:30px;border-radius:999px;background:var(--input-border);position:relative;cursor:pointer;flex:none;margin:0}\n#tipsCard .csg-sw::after{content:\"\";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:999px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .15s}\n#tipsCard .csg-sw:checked{background:var(--herb)}#tipsCard .csg-sw:checked::after{left:21px}\n#tipsCard .csg-list,#csgPane{display:flex;flex-direction:column;border-top:1px solid var(--border)}\n#tipsCard .csg-li,#csgPane .csg-li{display:flex;align-items:center;gap:10px;min-height:48px;border-bottom:1px solid var(--border)}\n#tipsCard .csg-li span:first-child,#csgPane .csg-li span:first-child{flex:1}\n#tipsCard .csg-tag,#csgPane .csg-tag{font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--tag-bg);color:var(--tag-text);white-space:nowrap}\n.csg-dbgbtn{position:fixed;left:0;top:50%;transform:translateY(-50%);border-radius:0 10px 10px 0 !important;z-index:2147481000;min-height:40px;padding:0 14px;border-radius:999px;border:0;background:#D9480F;color:#fff;font:700 13px Inter,system-ui,sans-serif;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.25)}\n.csg-dbg{position:fixed;left:48px;top:50%;transform:translateY(-50%);z-index:2147481001;width:min(440px,calc(100vw - 24px));max-height:70vh;overflow:auto;background:#fff;color:#1E2A20;border:2px solid #D9480F;border-radius:14px;padding:12px;font:13px/1.4 Inter,system-ui,sans-serif;box-shadow:0 12px 30px rgba(0,0,0,.3)}\nhtml.phone .csg-dbg{left:8px;right:8px;width:auto;top:70px;transform:none;max-height:60vh}\n.csg-dbg h4{margin:4px 0 6px;font-size:14px}\n.csg-dbg table{width:100%;border-collapse:collapse}.csg-dbg td{border-top:1px solid #eee;padding:4px 2px;vertical-align:top}\n.csg-dbg button{font:600 12px Inter,system-ui,sans-serif;padding:4px 8px;border-radius:8px;border:1px solid #ccc;background:#f6f6f6;cursor:pointer;color:#1E2A20}\n.csg-dbg select{font-size:12px}\n.csg-dbg .ok{color:#2E6B3A;font-weight:600}.csg-dbg .no{color:#A3321F}\n@media (prefers-reduced-motion:reduce){.csg-dot::before{animation:none;opacity:.25;transform:none}#tipsCard .csg-sw::after{transition:none}}\n\n/* room to scroll a walkthrough's last control above the docked card */\nhtml.phone.csg-pad body{padding-bottom:300px}\nhtml.phone #tipsTitle{display:none}\n.csg-pacts{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px}\n.csg-pmsg{font-size:14px;color:var(--text-muted)}\n";document.head.appendChild(st);
+const st=document.createElement('style');st.id='csgStyle';st.textContent="/* Cookshire Guide: in-app tips. Colors and type come from the app's own tokens. */\n.csg-card{position:fixed;z-index:60;box-sizing:border-box;width:min(360px,calc(100vw - 24px));background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:18px;box-shadow:0 12px 32px rgba(30,42,32,.2);padding:16px;display:flex;flex-direction:column;gap:8px;font:400 15px/1.5 Inter,system-ui,sans-serif}\n:root[data-mode=dark] .csg-card,html.phone[data-mode=dark] .csg-card{box-shadow:0 12px 32px rgba(0,0,0,.5)}\n.csg-card:focus,.csg-tour:focus,html.phone .csg-card:focus-visible,html.phone .csg-tour:focus-visible,.csg-card:focus-visible,.csg-tour:focus-visible{outline:none}\n.csg-card .csg-ey{margin:0;font:700 12px/1.2 Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--herb-ink)}\n.csg-card .csg-ti{margin:0;font:600 18px/1.25 Fredoka,Inter,system-ui,sans-serif;color:var(--text)}\n.csg-card .csg-bd{margin:0;font-size:14px;color:var(--text-soft)}\n.csg-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:4px}\n.csg-row .csg-sp{flex:1}\n.csg-lnk{background:none;border:0;padding:0 4px;min-height:44px;color:var(--text-muted);font:500 14px Inter,system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}\n.csg-lnk.sm{font-size:13px}\n.csg-arrow{position:absolute;width:14px;height:14px;background:var(--surface);border-left:1px solid var(--border);border-top:1px solid var(--border);transform:rotate(45deg)}\n.csg-arrow.down{transform:rotate(225deg)}\n.csg-arrow.left{transform:rotate(-45deg)}\n.csg-prog{display:flex;gap:6px}.csg-prog i{flex:1;height:4px;border-radius:4px;background:var(--herb-tint)}.csg-prog i.on{background:var(--herb)}\n.csg-head{display:flex;justify-content:space-between;align-items:center;gap:8px}\n.csg-ring{position:fixed;z-index:59;border:3px solid var(--focus);border-radius:14px;pointer-events:none;box-sizing:border-box}\n.csg-scrim{position:fixed;z-index:58;background:transparent}\n.csg-ring.shade{box-shadow:0 0 0 9999px rgba(18,23,19,.55)}\n:root[data-mode=dark] .csg-ring.shade{box-shadow:0 0 0 9999px rgba(0,0,0,.66)}\n.csg-dot{position:fixed;z-index:57;width:30px;height:30px;margin:0;padding:0;border:0;background:none;cursor:pointer;display:flex;align-items:center;justify-content:center}\n.csg-dot::before{content:\"\";position:absolute;inset:0;border-radius:999px;background:var(--focus);opacity:.28;animation:csgPulse 1.8s ease-out infinite}\n.csg-dot::after{content:\"\";width:16px;height:16px;border-radius:999px;background:var(--focus);border:2.5px solid var(--surface);box-sizing:border-box;position:relative}\n@keyframes csgPulse{0%{transform:scale(.55);opacity:.45}70%{transform:scale(1.25);opacity:0}100%{transform:scale(1.25);opacity:0}}\n.csg-dyk{background:var(--herb-panel);border:1px solid var(--herb-panel-border);border-radius:16px;padding:14px 14px 10px 16px;display:flex;flex-direction:column;gap:8px;color:var(--text);margin:4px 0}\n.csg-dyk .csg-dh{display:flex;gap:12px;align-items:flex-start}\n.csg-dyk .csg-ic{flex:none;width:36px;height:36px;border-radius:999px;background:var(--herb-tint);color:var(--herb-ink);display:flex;align-items:center;justify-content:center}\n.csg-dyk .csg-tx{flex:1;display:flex;flex-direction:column;gap:2px}\n.csg-dyk .csg-ti{margin:0;font:600 17px/1.25 Fredoka,Inter,system-ui,sans-serif}\n.csg-dyk .csg-bd{margin:0;font-size:14px;line-height:1.5;color:var(--text-soft)}\n.csg-x{flex:none;min-width:40px;min-height:40px;border:0;background:none;color:var(--text-muted);border-radius:999px;cursor:pointer;display:flex;align-items:center;justify-content:center}\n.csg-tour{position:fixed;z-index:61;left:50%;top:50%;transform:translate(-50%,-50%);width:min(420px,calc(100vw - 40px));box-sizing:border-box;background:var(--surface);color:var(--text);border-radius:24px;box-shadow:0 16px 40px rgba(0,0,0,.25);padding:28px 22px 16px;display:flex;flex-direction:column;gap:12px;align-items:center;text-align:center;font:400 15px/1.5 Inter,system-ui,sans-serif}\n.csg-tour .csg-pic{width:88px;height:88px;border-radius:999px;background:var(--herb-tint);color:var(--herb-ink);display:flex;align-items:center;justify-content:center}\n.csg-tour .csg-ti{margin:0;font:600 24px/1.2 Fredoka,Inter,system-ui,sans-serif}\n.csg-tour .csg-bd{margin:0;color:var(--text-soft)}\n.csg-tour .csg-dots{display:flex;gap:6px;padding:4px 0}.csg-tour .csg-dots i{width:6px;height:6px;border-radius:6px;background:var(--input-border)}.csg-tour .csg-dots i.on{width:22px;background:var(--herb)}\n.csg-tour .csg-two{display:flex;gap:10px;width:100%}.csg-tour .csg-two .btn{flex:1}\n.csg-tour .csg-ey{margin:0;font:700 12px/1.2 Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--herb-ink)}\n.csg-full{position:fixed;inset:0;z-index:58;background:rgba(18,23,19,.58)}\n.csg-note{position:fixed;z-index:62;left:50%;transform:translateX(-50%);bottom:24px;width:min(460px,calc(100vw - 24px));box-sizing:border-box;background:#1D2A1D;color:#fff;border-radius:16px;padding:14px 16px 6px;box-shadow:0 12px 30px rgba(0,0,0,.3);display:flex;flex-direction:column;gap:4px;font:400 14px/1.45 Inter,system-ui,sans-serif}\n.csg-note .csg-nt{margin:0;font-weight:600;font-size:15px}\n.csg-note .csg-nb{margin:0;color:#D6DED3}\n.csg-note .csg-row{margin:0}\n.csg-note .csg-lnk{color:#CFE8C2;font-weight:600;padding:0}\nhtml.phone .csg-card{left:12px;right:12px;width:auto}\nhtml.phone .csg-note{bottom:calc(var(--ptabs,68px) + var(--psafe,0px) + 12px)}\n.csg-live{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}\n#tipsCard{display:flex;flex-direction:column;gap:10px}\n#tipsCard .csg-set{display:flex;align-items:center;gap:12px;min-height:52px}\n#tipsCard .csg-set>span{flex:1;display:flex;flex-direction:column}\n#tipsCard .csg-set b{font-weight:600}\n#tipsCard .csg-set small{color:var(--text-muted);font-size:13px}\n#tipsCard .csg-sw{appearance:none;-webkit-appearance:none;width:48px;height:30px;border-radius:999px;background:var(--input-border);position:relative;cursor:pointer;flex:none;margin:0}\n#tipsCard .csg-sw::after{content:\"\";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:999px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .15s}\n#tipsCard .csg-sw:checked{background:var(--herb)}#tipsCard .csg-sw:checked::after{left:21px}\n#tipsCard .csg-list,#csgPane{display:flex;flex-direction:column;border-top:1px solid var(--border)}\n#tipsCard .csg-li,#csgPane .csg-li{display:flex;align-items:center;gap:10px;min-height:48px;border-bottom:1px solid var(--border)}\n#tipsCard .csg-li span:first-child,#csgPane .csg-li span:first-child{flex:1}\n#tipsCard .csg-tag,#csgPane .csg-tag{font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--tag-bg);color:var(--tag-text);white-space:nowrap}\n.csg-dbgbtn{position:fixed;left:0;top:50%;transform:translateY(-50%);border-radius:0 10px 10px 0 !important;z-index:2147481000;min-height:40px;padding:0 14px;border-radius:999px;border:0;background:#D9480F;color:#fff;font:700 13px Inter,system-ui,sans-serif;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.25)}\n.csg-dbg{position:fixed;left:48px;top:50%;transform:translateY(-50%);z-index:2147481001;width:min(440px,calc(100vw - 24px));max-height:70vh;overflow:auto;background:#fff;color:#1E2A20;border:2px solid #D9480F;border-radius:14px;padding:12px;font:13px/1.4 Inter,system-ui,sans-serif;box-shadow:0 12px 30px rgba(0,0,0,.3)}\nhtml.phone .csg-dbg{left:8px;right:8px;width:auto;top:70px;transform:none;max-height:60vh}\n.csg-dbg h4{margin:4px 0 6px;font-size:14px}\n.csg-dbg table{width:100%;border-collapse:collapse}.csg-dbg td{border-top:1px solid #eee;padding:4px 2px;vertical-align:top}\n.csg-dbg button{font:600 12px Inter,system-ui,sans-serif;padding:4px 8px;border-radius:8px;border:1px solid #ccc;background:#f6f6f6;cursor:pointer;color:#1E2A20}\n.csg-dbg select{font-size:12px}\n.csg-dbg .ok{color:#2E6B3A;font-weight:600}.csg-dbg .no{color:#A3321F}\n@media (prefers-reduced-motion:reduce){.csg-dot::before{animation:none;opacity:.25;transform:none}#tipsCard .csg-sw::after{transition:none}}\n\n/* room to scroll a walkthrough's last control above the docked card */\nhtml.phone.csg-pad body{padding-bottom:300px}\nhtml.phone #tipsTitle{display:none}\n.csg-pacts{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px}\n.csg-pmsg{font-size:14px;color:var(--text-muted)}\n\n/* ---------- practice week ---------- */\n.csp-bar{position:fixed;left:0;right:0;top:0;height:52px;z-index:40;background:#1F4D29;color:#fff;display:flex;align-items:center;gap:14px;padding:0 12px 0 24px;box-sizing:border-box;box-shadow:0 2px 10px rgba(0,0,0,.18)}\nhtml.phone .csp-bar{top:var(--pbar,60px);padding:0 6px 0 14px;gap:8px}\nhtml.csp:not(.phone) body{padding-top:52px}\nhtml.csp:not(.phone) .appnav{top:52px}\nhtml.csp:not(.phone) .receipt{top:68px}\nhtml.phone.csp body{padding-top:calc(var(--pbar,60px) + 52px)}\n.csp-bl{display:flex;align-items:center;gap:16px;flex:1;min-width:0}\nhtml.phone .csp-bl{flex-direction:column;align-items:stretch;gap:5px}\n.csp-bt{display:flex;gap:8px;align-items:baseline;min-width:0;white-space:nowrap;overflow:hidden}\n.csp-bt b{font:600 14px/1.2 Inter,system-ui,sans-serif}\n.csp-bt span{font:500 13px/1.2 Inter,system-ui,sans-serif;color:#CFE3CA;overflow:hidden;text-overflow:ellipsis}\nhtml.phone .csp-bt b{font-size:13px}html.phone .csp-bt span{font-size:12px}\n.csp-seg{display:flex;gap:5px}\n.csp-seg i{width:52px;height:4px;border-radius:4px;background:rgba(255,255,255,.28)}\nhtml.phone .csp-seg i{flex:1;width:auto}\n.csp-seg i.on{background:#F2C14E}.csp-seg i.cur{background:rgba(242,193,78,.55)}\n.csp-who{font:500 13px Inter,system-ui,sans-serif;color:#CFE3CA}\n.csp-quit,.csp-back{background:none;border:0;color:#fff;font:600 13px Inter,system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:0 8px;cursor:pointer;white-space:nowrap}\n.csp-back{background:#F2C14E;color:#1F2A1F;text-decoration:none;border-radius:999px;min-height:34px;padding:0 12px}\n.csp-quit:focus-visible,.csp-back:focus-visible{outline:3px solid #F2C14E;outline-offset:2px}\n.csp-card{z-index:62}\n.csp-wait{font:500 13px Inter,system-ui,sans-serif;color:var(--text-muted)}\n.csp-wait.ok{color:var(--herb-ink,var(--herb));font-weight:700}\n.csp-opts{display:flex;flex-direction:column;gap:8px;margin:2px 0 4px}\n.csp-opt{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;padding:11px 14px;border-radius:14px;border:1px solid var(--input-border,var(--border));background:var(--surface);color:var(--text);cursor:pointer;min-height:44px;font-family:inherit}\n.csp-opt.pri{border:2px solid var(--herb);background:var(--herb-tint)}\n.csp-opt b{font:600 15px/1.25 Inter,system-ui,sans-serif}.csp-opt span{font:400 13px/1.4 Inter,system-ui,sans-serif;color:var(--text-soft,var(--text-muted))}\n.csp-win{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px}\n.csp-check{width:52px;height:52px;border-radius:999px;background:var(--herb);color:#fff;display:flex;align-items:center;justify-content:center}\n.csp-stats{display:flex;gap:8px;width:100%}\n.csp-stats div{flex:1;padding:10px 6px;border-radius:14px;background:var(--herb-tint);display:flex;flex-direction:column;gap:3px}\n.csp-stats b{font:600 20px/1.1 Fredoka,Inter,system-ui,sans-serif;color:var(--herb-ink,var(--herb))}\n.csp-stats span{font:500 12px/1.3 Inter,system-ui,sans-serif;color:var(--text-soft,var(--text-muted))}\n.csp-wide{width:100%;min-height:48px;font-size:15px}\n.csp-wincard{max-width:420px}\n.csp-scrim{position:fixed;inset:0;z-index:70;background:rgba(12,20,12,.55);display:flex;align-items:center;justify-content:center;padding:20px}\n.csp-qcard{position:relative;left:auto!important;right:auto!important;top:auto;bottom:auto!important;max-width:420px;width:100%}\n.csp-wrap{position:fixed;inset:0;z-index:72;background:var(--bg);display:flex;flex-direction:column;overflow:auto}\n.csp-wtop{background:#1F4D29;color:#fff;padding:44px 24px 26px;text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center}\n.csp-wey{margin:0;font:700 12px/1 Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#F2C14E}\n.csp-wtop h2{margin:0;font:600 26px/1.2 Fredoka,Inter,system-ui,sans-serif;color:#fff;outline:none}\n.csp-wbody{width:100%;max-width:520px;margin:0 auto;padding:22px 24px 28px;box-sizing:border-box;display:flex;flex-direction:column;gap:16px;align-items:stretch}\n.csp-wbody ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:16px}\n.csp-wbody li{display:flex;gap:12px;align-items:flex-start}\n.csp-n{flex:none;width:28px;height:28px;border-radius:999px;background:var(--herb);color:#fff;font:600 14px/28px Inter,system-ui,sans-serif;text-align:center}\n.csp-wbody li div{display:flex;flex-direction:column;gap:2px}\n.csp-wbody li b{font:600 15px/1.3 Inter,system-ui,sans-serif;color:var(--text)}\n.csp-wbody li span{font:400 14px/1.4 Inter,system-ui,sans-serif;color:var(--text-soft,var(--text-muted))}\n.csp-wnote{margin:0;font-size:14px;color:var(--text-muted)}\n.csp-wbody .csg-lnk{align-self:center}\n.csp-pane{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:var(--herb-tint);margin-bottom:12px}\n.csp-pane div{flex:1;display:flex;flex-direction:column;gap:2px}.csp-pane span{font-size:14px;color:var(--text-soft,var(--text-muted))}\n@media (prefers-reduced-motion:no-preference){.csp-wincard{animation:cspRise .28s ease-out}@keyframes cspRise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}}\nhtml.phone.csp body{padding-bottom:calc(var(--ptabs,68px) + var(--psafe,0px) + 300px)}\n";document.head.appendChild(st);
 const live=document.createElement('div');live.className='csg-live';live.setAttribute('aria-live','polite');document.body.appendChild(live);
 const say=t=>{live.textContent='';setTimeout(()=>{live.textContent=t},50)};
 
@@ -5314,7 +5340,7 @@ if(!G||G.v!==1||typeof G.g!=='object'){
   try{G.existing=localStorage.getItem('pantry-buddy-intro-seen')==='1'}catch(e){}
 }
 G.byHand=Object.assign({stores:0,prices:0,import:0},G.byHand||{});G.screens=G.screens||{};
-const save=()=>{try{localStorage.setItem(KEYG,JSON.stringify(G))}catch(e){}};
+const save=()=>{if(window.__csSwap)return;try{localStorage.setItem(KEYG,JSON.stringify(G))}catch(e){}};
 const R=id=>G.g[id]||(G.g[id]={seen:0,done:false,off:false,snooze:0,notNow:0,gotIt:0,lastVisit:0,back:0,handAt:0});
 if(now()-(G.last||0)>VISIT_GAP)G.visits=(G.visits||0)+1;
 G.last=now();save();
@@ -5441,6 +5467,8 @@ function busy(){
 }
 function eligible(g,why){
   const r=R(g.id);
+  if(inPractice())return why?'the practice week is running':false;
+  if(G.practiced&&['tour','budget','cook'].includes(g.id))return why?'the practice week covered it (still in Help → Tips)':false;
   if(!G.on)return why?'tips are off':false;
   if(r.done)return why?'done':false;
   if(r.off)return why?'turned off ("Don\'t show this")':false;
@@ -5721,6 +5749,7 @@ document.addEventListener('change',e=>{const t=e.target;if(t&&t.id&&t.id.startsW
 /* ---------- the loop: look for a guide that fits right now ---------- */
 function tick(){
   try{
+    if(inPractice()){['dyk-stores','dyk-prices','dyk-import'].forEach(removeDyk);placeDots();return}
     const cur=window.CUR;
     if(cur!==V.screen){V.screen=cur;V.screenAt=now();if(cur&&!V.seenScreens.has(cur)){V.seenScreens.add(cur);G.screens[cur]=(G.screens[cur]||0)+1;save()}}
     /* state changes the app made */
@@ -5741,9 +5770,7 @@ function tick(){
 window.addEventListener('hashchange',()=>{V.screenAt=now();setTimeout(tick,50)});
 setInterval(tick,1500);
 
-/* first visit: the tour follows the welcome screen once it's closed */
-const intro=$('#introDlg');
-if(intro&&!G.existing&&!R('tour').seen)intro.addEventListener('close',()=>{if(G.on&&!R('tour').seen&&!V.current)setTimeout(()=>{if(!V.current&&!$('dialog[open]')&&start('tour',{manual:true}))V.auto++},700)},{once:true});
+/* new users choose how to start on the welcome screen (practice week, video, or skip): no automatic tour */
 
 /* ---------- Settings → Tips: just the on/off switch ---------- */
 const STATE_LABEL=g=>{const r=R(g.id);return r.done?'Done':r.off?'Off':r.snooze>now()?'Later':r.gotIt?'Seen':r.seen?'Seen':'Not yet'};
@@ -5769,13 +5796,15 @@ function resetTips(){const keep={on:G.on,existing:G.existing,created:G.created,v
 
 /* ---------- Help → Tips: replay any tip (the app's help panel shows this pane) ---------- */
 function paneHTML(){
-  return `<p>Short notes that show up when they're useful. Pick one to see it again now.${G.on?'':' Tips are turned off in Settings, but you can still replay them here.'}</p>
+  return `<div class="csp-pane"><div><b>Practice week</b><span>${inPractice()?'You\'re in the practice week now.':'Plan a week for a sample family, with steps along the way. About 8 minutes. Nothing you do is kept.'}</span></div>${inPractice()?'':'<button type="button" class="btn sm pri" data-csgp="practice">Start</button>'}</div>
+    <p>Short notes that show up when they're useful. Pick one to see it again now.${G.on?'':' Tips are turned off in Settings, but you can still replay them here.'}</p>
     <div class="csg-list" id="csgPane">${listGuides().map(g=>`<div class="csg-li"><span>${esc(labelOf(g))}</span><span class="csg-tag">${STATE_LABEL(g)}</span><button type="button" class="csg-lnk" data-csgp="${g.id}" aria-label="Show me: ${esc(labelOf(g))}">Show me</button></div>`).join('')}</div>
     <p class="csg-pacts"><button type="button" class="btn sm" data-csgp="reset">Reset tips</button><span class="csg-pmsg" aria-live="polite"></span></p>`;
 }
 function renderPane(){const p=$('#csgPane');if(!p)return;const host=p.parentNode;const f=document.activeElement&&host.contains(document.activeElement)?document.activeElement.dataset.csgp:null;
   host.innerHTML=paneHTML();if(f){const b=host.querySelector(`[data-csgp="${f}"]`);if(b)b.focus()}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-csgp]');if(!b)return;const a=b.dataset.csgp;
+  if(a==='practice'){const dlg=b.closest('dialog');if(dlg&&dlg.open)dlg.close();setTimeout(practiceStart,200);return}
   if(a==='reset'){resetTips();const m=$('.csg-pmsg');if(m)m.textContent='Tips reset. They\'ll show again when they\'re useful.';return}
   const dlg=b.closest('dialog');if(dlg&&dlg.open)dlg.close();
   setTimeout(()=>start(a,{manual:true}),dlg?250:0)});
@@ -5808,12 +5837,304 @@ if(DEV){
   setInterval(draw,2000);
 }
 
+/* ---------- Practice week: plan a made-up family's week, with steps that teach the workflow ----------
+   The person's own data is set aside under one holding key before practice starts and written back
+   exactly as it was when they finish or leave. Nothing here is sent anywhere.
+   Plan: claude/cookshire-practice-week.md in the project. */
+const PK='cookshire-practice-v1',PSAVED='cookshire-practice-saved',PTAB='cookshire-practice-tab';
+const PKEYS=['grocery-planner-v1','grocery-planner-photos','cookshire-guide-v1'];
+const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const lsSet=(k,v)=>{try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,v);return true}catch(e){return false}};
+let PR=null;try{PR=JSON.parse(lsGet(PK)||'null')}catch(e){PR=null}
+if(PR&&!PR.on)PR=null;
+const inPractice=()=>!!(PR&&PR.on);
+const ssGet=()=>{try{return sessionStorage.getItem(PTAB)}catch(e){return null}};
+const ssSet=v=>{try{sessionStorage.setItem(PTAB,v)}catch(e){}};
+const prSave=()=>{if(PR)lsSet(PK,JSON.stringify(PR))};
+const RIVERA_BUDGET=70;
+const STORE_A='Corner Market',STORE_B='ValuMart';
+
+function riveraData(){
+  return {adults:2,kids:2,port:1,target:100,left:true,box:true,have:{},prices:{},cui:[],diet:[],av:{},custom:{recipes:{},items:{}},
+    stores:[],sp:{},spn:{},pm:{},meta:{lastExport:null,practice:true},zip:'',ps:'',tier:'budget',
+    days:[{c:0,h:1,g:0,b:'pancakes',l:'grilled',d:'tenders'},{c:1,h:0,g:0,b:'oatmeal',l:'leftl',d:'friedrice'},{c:1,h:0,g:0,b:'oatmeal',l:'leftl',d:'joes'},
+      {c:1,h:0,g:0,b:'bbread',l:'leftl',d:'bowls'},{c:1,h:0,g:0,b:'oatmeal',l:'leftl',d:'bfd'},{c:1,h:0,g:0,b:'bbread',l:'leftl',d:'pizzad'},{c:0,h:1,g:0,b:'toast',l:'cquesa',d:'potbar'}],
+    done:{},pantry:{},week:{set:false,setOn:null,shopped:null},
+    kitchen:[{id:'kt_pr_rice',name:'rice',amt:'2 lb',k:'rice',q:4.5,est:false,swap:[]},{id:'kt_pr_eggs',name:'eggs',amt:'6',k:'eggs',q:6,est:false,swap:[]},
+      {id:'kt_pr_onion',name:'onions',amt:'3',k:'onion',q:3,est:false,swap:[]},{id:'kt_pr_cheese',name:'shredded cheese',amt:'4 oz',k:'cheddar',q:4,est:false,swap:[]},
+      {id:'kt_pr_tort',name:'tortillas',amt:'8',k:'tort',q:8,est:false,swap:[]}]};
+}
+
+/* start: set the person's data aside, load the Riveras, reload into practice */
+function practiceStart(){
+  if(inPractice())return;
+  const probe='cookshire-practice-probe';if(!lsSet(probe,'1')){A.setStatus&&A.setStatus('warn',"The practice week needs this browser's storage, which isn't available right now.");return}lsSet(probe,null);
+  const keys={};PKEYS.forEach(k=>{keys[k]=lsGet(k)});
+  if(!lsSet(PSAVED,JSON.stringify({at:new Date().toISOString(),keys}))){A.setStatus&&A.setStatus('warn',"There isn't enough room in this browser's storage for the practice week.");return}
+  window.__csSwap=true;
+  const tab=Math.random().toString(36).slice(2,10);
+  const g=Object.assign(blank(),{on:G.on,existing:true,created:G.created,visits:G.visits});
+  if(!lsSet('grocery-planner-v1',JSON.stringify(riveraData()))||!lsSet('cookshire-guide-v1',JSON.stringify(g))){practiceRestore(false);return}
+  lsSet('grocery-planner-photos',null);
+  PR={on:true,step:0,tab,at:now(),stats:{}};prSave();ssSet(tab);
+  location.hash=isPhone()?'#/settings/household':'#/settings';location.reload();
+}
+/* finish or leave: put the person's own data back exactly as it was */
+function practiceRestore(finished){
+  window.__csSwap=true;
+  let saved=null;try{saved=JSON.parse(lsGet(PSAVED)||'null')}catch(e){}
+  if(saved&&saved.keys){
+    Object.keys(saved.keys).forEach(k=>lsSet(k,saved.keys[k]));
+    if(finished){let g=null;try{g=JSON.parse(saved.keys['cookshire-guide-v1']||'null')}catch(e){}
+      g=g&&g.v===1?g:blank();g.practiced=true;lsSet('cookshire-guide-v1',JSON.stringify(g))}
+  }
+  lsSet(PSAVED,null);lsSet(PK,null);try{sessionStorage.removeItem(PTAB)}catch(e){}
+  location.hash=finished?(isPhone()?'#/settings/household':'#/settings'):'#/plan';location.reload();
+}
+
+/* ---------- reading the app ---------- */
+const pmoney=t=>parseFloat(String(t||'').replace(/[^0-9.]/g,''))||0;
+const weekTotal=()=>pmoney(($('#bigTotal')||{}).textContent);
+const pricedCount=()=>Object.values(S().sp||{}).reduce((a,o)=>a+Object.keys(o||{}).length,0)+Object.keys(S().prices||{}).length;
+const haveCount=()=>Object.values(S().have||{}).filter(Boolean).length;
+const shopTab=t=>{if(!isPhone())return;const b=$(`#view-shopping [data-ps="${t}"]`)||$(`[role=tab][data-ps="${t}"]`);if(b&&b.getAttribute('aria-selected')!=='true')b.click()};
+const setVal=(el,v)=>{if(!el)return;el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))};
+function goTo(screen,sub){
+  if(screen==='settings'&&isPhone()){const h='#/settings/'+(sub||'household');if(location.hash!==h)location.hash=h;return}
+  if(window.CUR!==screen)A.go(screen);
+  if(screen==='shopping'&&sub)setTimeout(()=>shopTab(sub),350);
+}
+const subOf=s=>typeof s.sub==='function'?s.sub():s.sub;
+function onScreen(s){
+  if(window.CUR!==s.screen)return false;
+  if(s.screen==='settings'&&isPhone()){const v=$('#view-settings');return !!v&&v.dataset.psub===(subOf(s)||'household')}
+  return true;
+}
+function samplePrices(){
+  /* a reply written the way a free AI answers the price-check request, for the items on the Riveras' list */
+  const rows=$$('#list input[id^="pr-"]').map(i=>({k:i.id.slice(3),p:parseFloat(i.value||i.placeholder)||0})).filter(r=>r.p>0).slice(0,14);
+  const day=new Date().toISOString().slice(0,10);
+  const block=(name,f)=>['PRICES','store: '+name,'checked: '+day,...rows.map((r,i)=>`${r.k} | ${(r.p*f(i)).toFixed(2)} | ${I(r.k).n} |  |  | in stock | `)].join('\n');
+  return block(STORE_A,i=>i%2?1.12:0.9)+'\n\n'+block(STORE_B,i=>i%2?0.88:1.1);
+}
+const I=k=>{try{return A.I(k)}catch(e){return {n:k}}};
+
+/* ---------- the steps ---------- */
+const CH=['Meet the Riveras','Plan the week','Shop smart','Cook and use what\'s left'];
+const STEPS=[
+  {ch:0,screen:'settings',sub:'household',next:true,anchor:()=>{const v=$('#adultsV');return v&&v.closest('.fld')},
+    title:'This is the Rivera family',body:()=>'Maya and Luis have two kids, Sofia (9) and Teo (6). Portions, school lunchboxes and the grocery list all follow the household you set here.'},
+  {ch:0,screen:'settings',sub:'household',anchor:()=>$('#target'),
+    title:`Set their budget to $${RIVERA_BUDGET}`,body:()=>`The Riveras want to spend about $${RIVERA_BUDGET} a week on groceries. Change the weekly budget to ${RIVERA_BUDGET}.`,
+    done:()=>+S().target===RIVERA_BUDGET,doIt:()=>setVal($('#target'),RIVERA_BUDGET)},
+  {ch:1,screen:'recipes',next:true,anchor:()=>$('#planRecipes .prday,#planRecipes > *'),
+    title:'Their week, already filled in',body:()=>'Cookshire picked dinners for the five days the Riveras cook, sized for a family of four. You can swap any meal from its menu.'},
+  {ch:1,screen:'recipes',next:true,anchor:()=>isPhone()?$('#pbar .ppill'):$('#bigTotal'),
+    title:'Over budget',body:()=>{const t=weekTotal(),b=+S().target||0;PR.stats.before=t;return t>b?`This week comes to $${t.toFixed(2)}, and the budget is $${b}. Most meal planners stop here. Cookshire can fix it.`:`This week comes to $${t.toFixed(2)}. Next, see how Cookshire fits a week to a budget.`}},
+  {ch:1,screen:'recipes',anchor:()=>$('#planBtn'),
+    title:'Plan my week to fit my budget',body:()=>'Tap it. Cookshire swaps in meals that cost less and uses what the Riveras already have, like their rice and eggs.',
+    done:()=>!!PR.stats.planned&&weekTotal()<=(+S().target||0),doIt:()=>{const b=$('#planBtn');if(b)b.click()}},
+  {ch:1,screen:'recipes',anchor:()=>$$('[data-wk="set"]').find(vis),
+    title:'Set the week',body:()=>`Now $${weekTotal().toFixed(2)}, under budget. Setting the week locks the menus so nothing gets shuffled, and builds one grocery list.`,
+    done:()=>!!(S().week&&S().week.set),doIt:()=>{const b=$$('[data-wk="set"]').find(vis)||$('[data-wk="set"]');if(b)b.click()},
+    after:()=>{PR.stats.after=weekTotal()}},
+  {ch:2,screen:'shopping',sub:'list',next:true,anchor:()=>$('#list .grp')||$('#list'),
+    title:'One list for the whole week',body:()=>'Everything the Riveras need, already minus what they have. Items they have enough of are covered, so they don\'t buy them twice.'},
+  {ch:2,screen:'settings',sub:'stores',anchor:()=>$('#stName'),
+    title:'Add the Riveras\' stores',body:()=>`Add two made-up stores: type ${STORE_A}, tap Add store, then do the same for ${STORE_B}.`,
+    done:()=>(S().stores||[]).length>=2,
+    doIt:()=>{[STORE_A,STORE_B].forEach(n=>{if((S().stores||[]).some(s=>s.name===n))return;setVal($('#stName'),n);$('#stAdd').click()})}},
+  {ch:2,screen:'shopping',sub:()=>PR.path==='hand'?'list':'prices',choice:true,anchor:()=>PR.path==='ai'?($('#pcReview button#rvImport')||$('#pcImp')):PR.path==='hand'?$$(isPhone()?'#list .pprice':'#list input[id^="pr-"]').find(vis):$('#pcTitle'),
+    title:'Add prices',body:()=>PR.path==='ai'?'This is a sample answer, written the way a free AI replies to the price request. Tap Review prices, then Import.'
+      :PR.path==='hand'?`${isPhone()?'Tap a price and type':'Type'} a new price for any 3 items on the list. They're saved for ${STORE_A}.`
+      :'Prices let Cookshire find the cheapest store for each item. Pick a way to try it:',
+    done:()=>pricedCount()-(PR.base||0)>=3,
+    doIt:()=>{if(PR.path!=='hand'){prPath('ai');setTimeout(()=>{$('#pcImp').click();setTimeout(()=>{const r=$('#rvImport');if(r)r.click()},300)},250)}
+      else{$$('#list input[id^="pr-"]').slice(0,3).map(i=>i.id).forEach(id=>{const i=document.getElementById(id);if(i)setVal(i,((parseFloat(i.value||i.placeholder)||2)*0.95).toFixed(2))})}}},
+  {ch:2,screen:'shopping',sub:'list',anchor:()=>$('#ps'),
+    title:'Cheapest by item',body:()=>'Under Show prices for, pick Cheapest by item. Cookshire picks the store with the lower price for each thing on the list.',
+    done:()=>S().ps==='cheap',doIt:()=>setVal($('#ps'),'cheap')},
+  {ch:2,screen:'shopping',sub:'list',anchor:()=>$$('#list input[id^="hv-"]:not(:disabled)').find(vis),
+    title:'Tick items as they go in the cart',body:()=>'Tick 2 items. In the store, ticking is how you keep your place, and ticked items count as things you have.',
+    done:()=>haveCount()>=2,doIt:()=>{$$('#list input[id^="hv-"]:not(:checked):not(:disabled)').slice(0,2-haveCount()).forEach(c=>c.click())}},
+  {ch:3,screen:'plan',anchor:()=>cookTarget(),
+    title:'Tick Cooked after you make a meal',body:()=>'Mark this dinner as cooked. It looks like a checkbox, but it does more than that.',
+    done:()=>Object.keys(S().done||{}).length>=1,doIt:()=>{const b=cookTarget();if(b)b.click()}},
+  {ch:3,screen:'plan',next:true,anchor:()=>null,title:'The pantry updated itself',body:()=>{
+      const d=Object.values(S().done||{})[0]||{},used=(d.used||[]).map(u=>{const e=(S().kitchen||[]).find(x=>x.id===u.eid)||{};return e.name}).filter(Boolean);
+      return used.length?`Cooking took ${used.join(', ')} out of what the Riveras have, so next week's list knows what's gone.`
+        :'Cooking takes what a recipe used out of what you have. This meal didn\'t use anything from the Riveras\' kitchen, so nothing changed there.'}},
+  {ch:3,screen:'plan',go:true,anchor:()=>null,title:'Meals for what\'s left',body:()=>'The Library can show recipes that use up what\'s still in the kitchen. Open it to see ideas for the Riveras\' leftovers.',
+    done:()=>window.CUR==='library'&&!!($('#dfHave')||{}).checked,
+    doIt:()=>{A.go('library');setTimeout(()=>{const h=$('#dfHave');if(h&&!h.checked){h.checked=true;h.dispatchEvent(new Event('change',{bubbles:true}))}},350)}}
+];
+/* the dinner that uses the most of what the Riveras have, so cooking it visibly changes the pantry */
+function cookTarget(){
+  const kit=new Set((S().kitchen||[]).filter(e=>e.k&&e.q>0).map(e=>e.k));
+  const bs=$$('#view-plan [data-rx="cook"][data-t="d"][aria-pressed="false"]').filter(vis);
+  const score=b=>{const d=(S().days||[])[+b.dataset.i]||{},r=d.d?A.Rx(d.d):null;return r&&r.i?Object.keys(r.i).filter(k=>kit.has(k)).length:0};
+  return bs.sort((a,b)=>score(b)-score(a))[0]||$$('#view-plan [data-rx="cook"][aria-pressed="false"]').find(vis)||null;
+}
+const chSteps=c=>STEPS.filter(s=>s.ch===c);
+const stepIdx=s=>chSteps(s.ch).indexOf(s);
+
+/* ---------- drawing ---------- */
+function keepIn(c){if(isPhone())return;const r=c.getBoundingClientRect();
+  if(r.bottom>innerHeight-8||r.top<60){c.style.top=Math.max(64,Math.min(innerHeight-r.height-12,r.top))+'px';const a=c.querySelector('.csg-arrow');if(a)a.hidden=true}}
+let BAR=null,CARD=null,RING=null,WATCH=null,PENDING=0;
+const pbtn=(cls,label,act)=>`<button type="button" class="${cls}" data-csp="${act}">${esc(label)}</button>`;
+function drawBar(){
+  if(!BAR){BAR=document.createElement('div');BAR.className='csp-bar';BAR.setAttribute('role','region');BAR.setAttribute('aria-label','Practice week');document.body.appendChild(BAR);
+    BAR.addEventListener('click',e=>{const b=e.target.closest('[data-csp]');if(!b)return;if(b.dataset.csp==='quit')askQuit();if(b.dataset.csp==='back')showStep(true)})}
+  const s=STEPS[PR.step]||STEPS[STEPS.length-1],away=PR.view==='step'&&!onScreen(s)&&!s.go,ch=PR.view==='win'?(PR.winCh||0):s.ch;
+  BAR.innerHTML=`<div class="csp-bl"><div class="csp-bt"><b>Practice week · ${isPhone()?'':'Chapter '}${ch+1} of 4</b><span>${esc(CH[ch])}</span></div>
+    <div class="csp-seg" aria-hidden="true">${CH.map((_,i)=>`<i class="${i<ch||(i===ch&&PR.view==='win')?'on':i===ch?'cur':''}"></i>`).join('')}</div></div>
+    ${away?pbtn('csp-back','Back to step','back'):''}${isPhone()?'':'<span class="csp-who">The Rivera family · nothing is kept</span>'}${pbtn('csp-quit','Quit practice','quit')}`;
+}
+function clearCard(){if(RING){RING.el.remove();RING=null}if(CARD){CARD.remove();CARD=null}REPOS=null}
+function pcard(html,label){
+  clearCard();CARD=document.createElement('div');CARD.className='csg-card csp-card';CARD.setAttribute('role','dialog');CARD.setAttribute('aria-label',label||'Practice week');CARD.tabIndex=-1;
+  CARD.innerHTML=html;document.body.appendChild(CARD);
+  CARD.addEventListener('click',onCard);return CARD;
+}
+function showStep(force){
+  const s=STEPS[PR.step];if(!s){showWrap();return}
+  PR.view='step';prSave();drawBar();
+  if(!onScreen(s)&&!s.go){goTo(s.screen,subOf(s));setTimeout(()=>drawStep(s),isPhone()?650:350)}else drawStep(s);
+}
+function drawStep(s){
+  if(!inPractice()||STEPS[PR.step]!==s)return;
+  const n=stepIdx(s),of=chSteps(s.ch).length;
+  if(s.screen==='shopping'&&subOf(s))shopTab(subOf(s));
+  const t=s.anchor();
+  if(t){const r=t.getBoundingClientRect();if(r.top<120||r.bottom>innerHeight-(isPhone()?330:60)){if(isPhone())scrollBy(0,r.top-140);else t.scrollIntoView({block:'center'})}}
+  const prog=`<div class="csg-prog" aria-hidden="true">${chSteps(s.ch).map((_,k)=>`<i class="${k<=n?'on':''}"></i>`).join('')}</div>`;
+  const opts=s.choice&&!PR.path?`<div class="csp-opts">${pbtn('csp-opt pri','','ai').replace('></button>','><b>Try the AI way</b><span>We\'ll paste a sample AI answer for you. No AI account needed.</span></button>')}${pbtn('csp-opt','','hand').replace('></button>','><b>Type a few myself</b><span>Enter prices for 3 items. The rest stay as estimates.</span></button>')}</div>`:'';
+  const waiting=s.next||s.go?'':`<span class="csp-wait">${s.done&&s.done()?'Done':'Waiting for you'}</span>`;
+  const main=s.next?pbtn('btn sm pri','Next','next'):s.go?pbtn('btn sm pri','Show meals for what\'s left','doit'):'';
+  const c=pcard(`<span class="csg-arrow" aria-hidden="true"></span><div class="csg-head"><p class="csg-ey">Step ${n+1} of ${of}</p>${s.next||s.go?'':pbtn('csg-lnk','Do it for me','doit')}</div>${prog}
+    <h2 class="csg-ti">${esc(s.title)}</h2><p class="csg-bd">${esc(s.body())}</p>${opts}
+    <div class="csg-row">${waiting}<span class="csg-sp"></span>${n>0?pbtn('btn sm','Back','prev'):''}${main}</div>`,s.title);
+  if(t&&vis(t)){RING=ring(t);RING.t=t}
+  REPOS=()=>{let tt=null;try{tt=s.anchor()}catch(e){}tt=tt&&vis(tt)?tt:null;
+    if(tt&&(!RING||RING.t!==tt)){if(RING)RING.el.remove();RING=ring(tt);RING.t=tt}
+    else if(RING&&tt)RING.fit();else if(RING&&!tt){RING.el.remove();RING=null}
+    if(CARD===c){placeCard(c,tt);keepIn(c)}};
+  REPOS();say(s.title+'. '+s.body());
+}
+function onCard(e){
+  const b=e.target.closest('[data-csp]');if(!b)return;const a=b.dataset.csp,s=STEPS[PR.step];
+  if(a==='next')advance();
+  else if(a==='prev'){const n=stepIdx(s);if(n>0){PR.step--;showStep()}}
+  else if(a==='doit'){try{s.doIt&&s.doIt()}catch(err){}setTimeout(check,500)}
+  else if(a==='ai'||a==='hand'){prPath(a);showStep()}
+  else if(a==='nextch'){PR.view='step';prSave();showStep()}
+  else if(a==='finish')practiceRestore(true);
+  else if(a==='again'){practiceAgain()}
+}
+function prPath(p){
+  PR.path=p;PR.base=pricedCount();prSave();
+  if(p==='ai'){shopTab('prices');setTimeout(()=>{const t=$('#pcIn');if(t&&!t.value.trim())setVal(t,samplePrices())},300)}
+  if(p==='hand'){const st=(S().stores||[]).find(x=>x.name===STORE_A);shopTab('list');if(st)setVal($('#ps'),st.id)}
+}
+function advance(){
+  const s=STEPS[PR.step];if(s&&s.after)try{s.after()}catch(e){}
+  PR.step++;const nx=STEPS[PR.step];
+  if(!nx){showWrap();return}
+  if(nx.ch!==s.ch){showWin(s.ch);return}
+  prSave();showStep();
+}
+function check(){
+  if(!inPractice()||PR.view!=='step'||PENDING)return;
+  const s=STEPS[PR.step];if(!s)return;
+  if(BAR)drawBar();
+  if(s.done&&s.done()){PENDING=1;const w=CARD&&CARD.querySelector('.csp-wait');if(w){w.textContent='Done';w.classList.add('ok')}
+    setTimeout(()=>{PENDING=0;if(STEPS[PR.step]===s)advance()},700)}
+}
+function showWin(ch){
+  PR.view='win';PR.winCh=ch;prSave();drawBar();
+  const stats={0:[['4','people'],[`$${RIVERA_BUDGET}`,'weekly budget'],['2','school lunches a day']],
+    1:[['5','dinners set'],[`$${Math.max(0,(+S().target||0)-(PR.stats.after||weekTotal())).toFixed(2)}`,'under budget'],['1','grocery list']],
+    2:[['2','stores'],[String(pricedCount()),'prices added'],['1','cheapest store per item']]}[ch]||[];
+  const line={0:'Next, plan the Riveras\' week and fit it to their budget.',1:'Next, price the list at two stores and see which one is cheaper for each item.',2:'Last, cook a meal and see what happens to the pantry.'}[ch];
+  const c=pcard(`<div class="csp-win"><span class="csp-check" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    <p class="csg-ey">Chapter ${ch+1} of 4 done</p><h2 class="csg-ti">${esc({0:'Household ready',1:'The Riveras\' week is planned',2:'List ready, priced at two stores'}[ch])}</h2>
+    <div class="csp-stats">${stats.map(([n,l])=>`<div><b>${esc(n)}</b><span>${esc(l)}</span></div>`).join('')}</div>
+    <p class="csg-bd">${esc(line)}</p>${pbtn('btn pri csp-wide','Next: '+CH[ch+1],'nextch')}</div>`,'Chapter '+(ch+1)+' done');
+  c.classList.add('csp-wincard');REPOS=()=>placeCard(c,null);REPOS();focusIf(c,true);say('Chapter '+(ch+1)+' done.');
+}
+function showWrap(){
+  clearCard();PR.view='wrap';prSave();if(BAR){BAR.remove();BAR=null}
+  const w=document.createElement('div');w.className='csp-wrap';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');w.setAttribute('aria-labelledby','cspWT');
+  const under=Math.max(0,(+S().target||0)-(PR.stats.after||0));
+  const row=(n,t,s)=>`<li><span class="csp-n">${n}</span><div><b>${esc(t)}</b><span>${esc(s)}</span></div></li>`;
+  w.innerHTML=`<div class="csp-wtop"><p class="csp-wey">Practice week complete</p><h2 id="cspWT" tabindex="-1">You fed the Riveras for a week</h2></div>
+    <div class="csp-wbody"><ol>${row(1,'Set up a household of 4','Portions and school lunches followed it.')}
+      ${row(2,`Planned their week${under?`, $${under.toFixed(2)} under budget`:''}`,'Plan my week to fit my budget did the swapping.')}
+      ${row(3,'Priced the list at two stores','Cheapest by item picked the store for each one.')}
+      ${row(4,'Cooked a meal and used up what was left','The pantry updated, and the Library found meals for the rest.')}</ol>
+      <p class="csp-wnote">The Riveras' week is cleared when you continue. Your own Cookshire comes back exactly as it was${lsGet(PSAVED)&&/"grocery-planner-v1":null/.test(lsGet(PSAVED))?', ready for your household':''}.</p>
+      ${pbtn('btn pri csp-wide','Start my own week','finish')}${pbtn('csg-lnk','Run the practice week again','again')}</div>`;
+  w.addEventListener('click',onCard);document.body.appendChild(w);setTimeout(()=>{const h=w.querySelector('h2');try{h.focus()}catch(e){}},50);
+}
+function practiceAgain(){
+  /* the Riveras' data again, from the start; the person's own data stays set aside */
+  window.__csSwap=true;
+  lsSet('grocery-planner-v1',JSON.stringify(riveraData()));
+  PR={on:true,step:0,tab:PR.tab,at:now(),stats:{}};prSave();
+  location.hash=isPhone()?'#/settings/household':'#/settings';location.reload();
+}
+function askQuit(){
+  if($('.csp-quitdlg'))return;
+  const sc=document.createElement('div');sc.className='csp-scrim csp-quitdlg';
+  sc.innerHTML=`<div class="csg-card csp-qcard" role="alertdialog" aria-modal="true" aria-labelledby="cspQT" aria-describedby="cspQB" tabindex="-1">
+    <h2 class="csg-ti" id="cspQT">Leave the practice week?</h2>
+    <p class="csg-bd" id="cspQB">The Riveras' week will be cleared and you'll go back to your own Cookshire. You can start the practice week again any time from Help, under Tips.</p>
+    <div class="csg-row"><span class="csg-sp"></span><button type="button" class="btn sm" data-q="leave">Leave practice</button><button type="button" class="btn sm pri" data-q="stay">Keep going</button></div></div>`;
+  document.body.appendChild(sc);const stay=sc.querySelector('[data-q=stay]');setTimeout(()=>stay.focus(),30);
+  sc.addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(e.target===sc||(b&&b.dataset.q==='stay')){sc.remove();return}if(b&&b.dataset.q==='leave')practiceRestore(false)});
+  sc.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();sc.remove()}});
+}
+/* opened again in a new session, or in a second tab */
+function askResume(){
+  const sc=document.createElement('div');sc.className='csp-scrim';
+  sc.innerHTML=`<div class="csg-card csp-qcard" role="alertdialog" aria-modal="true" aria-labelledby="cspRT" tabindex="-1">
+    <h2 class="csg-ti" id="cspRT">The practice week is still open</h2>
+    <p class="csg-bd">You were planning the Rivera family's week. Your own Cookshire is set aside and safe until you leave the practice week. If it's open in another tab, use that one or leave it here.</p>
+    <div class="csg-row"><span class="csg-sp"></span><button type="button" class="btn sm" data-q="leave">Leave the practice week</button><button type="button" class="btn sm pri" data-q="go">Continue the practice week</button></div></div>`;
+  document.body.appendChild(sc);setTimeout(()=>{try{sc.querySelector('[data-q=go]').focus()}catch(e){}},30);
+  sc.addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;if(b.dataset.q==='leave')practiceRestore(false);else{PR.tab=Math.random().toString(36).slice(2,10);prSave();ssSet(PR.tab);sc.remove();runPractice()}});
+}
+function runPractice(){
+  document.documentElement.classList.add('csp');
+  ['dyk-stores','dyk-prices','dyk-import'].forEach(removeDyk);
+  if(PR.view==='wrap')showWrap();else if(PR.view==='win')showWin(PR.winCh||0);else showStep();
+  if(!WATCH){WATCH=setInterval(check,600);window.addEventListener('hashchange',()=>setTimeout(()=>{if(PR.view==='step'){drawBar();const s=STEPS[PR.step];if(s&&onScreen(s)&&CARD)drawStep(s)}},400))}
+}
+/* things that don't belong in practice: backups, bug reports, the developer area */
+const BLOCK='#bkExport,#bkCopy,#bkFile,#bkConfirm,#bkUndo,[data-help="bug"],[data-help="updates"],[data-help="source"],[data-ph="bug"],[data-ph="updates"],[data-ph="source"]';
+document.addEventListener('click',e=>{
+  if(!inPractice())return;
+  const t=e.target.closest&&e.target.closest(BLOCK);
+  if(t){e.preventDefault();e.stopImmediatePropagation();A.setStatus&&A.setStatus('info','Not available in the practice week. It comes back when you finish or leave.');return}
+  if(e.target.closest&&e.target.closest('#planBtn'))PR.stats.planned=true,prSave();
+},true);
+if(inPractice()){
+  if(!lsGet(PSAVED)){lsSet(PK,null);PR=null}
+  else{
+    const intro=$('#introDlg');if(intro&&intro.open)try{intro.close()}catch(e){}
+    if(ssGet()!==PR.tab)setTimeout(askResume,400);else setTimeout(runPractice,500);
+  }
+}
+
+
 /* ---------- for Settings on phones, backups, and other scripts ---------- */
 window.CSGuide={
   summary,pane:paneHTML,
   exportState:()=>JSON.parse(JSON.stringify(G)),
   importState:o=>{if(o&&o.v===1&&typeof o.g==='object'){G=Object.assign(blank(),o);save();renderSettings()}},
   event,start:(id,o)=>start(id,Object.assign({manual:true},o||{})),
+  practice:{start:()=>practiceStart(),active:()=>inPractice()},
   fill
 };
 remember();setTimeout(tick,800);
