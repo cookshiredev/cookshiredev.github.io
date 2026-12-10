@@ -398,7 +398,7 @@ html.phone #pappear p,html.phone #phelp p,html.phone #pdev p{margin:6px 12px 10p
 <!-- /phone layout -->
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23D9480F'/%3E%3Ctext x='32' y='41' font-family='Arial,sans-serif' font-size='22' font-weight='700' text-anchor='middle' fill='white'%3EDEV%3C/text%3E%3C/svg%3E" type="image/svg+xml">
-<script>window.COOKSHIRE_ENV={"environment": "development", "appVersion": "1.6.0", "productionVersion": "1.6.0", "branch": "dev", "commit": "0120496", "builtAt": "2026-12-10 04:21 UTC", "devUrl": "https://cookshiredev.github.io/", "productionUrl": "https://ash-hata.github.io/weekly-grocery-planner/", "productionHost": "ash-hata.github.io", "changesNotInProduction": [{"commit": "0120496", "date": "2026-12-09", "subject": "Give the Help page card inner padding"}, {"commit": "73a7316", "date": "2026-12-09", "subject": "Help page in the menu bar, Privacy & your data, appearance button top left"}, {"commit": "f0fd17c", "date": "2026-12-09", "subject": "Practice week in How-to guides; Tips renamed Interactive guides; centered scrolling"}, {"commit": "d19e45e", "date": "2026-12-09", "subject": "Practice week: copy step, bold names, smooth scrolling, better card placement"}, {"commit": "8171227", "date": "2026-12-09", "subject": "Practice week: real navigation, lunches step, clearer cards and fixes"}, {"commit": "5186581", "date": "2026-12-09", "subject": "Add the practice week and start choices on the welcome screen"}, {"commit": "5691f2d", "date": "2026-12-07", "subject": "Give the Settings Tips card the same padding as the other cards"}, {"commit": "7f1e538", "date": "2026-12-07", "subject": "Move tip replay into Help \u2192 Tips; Settings keeps only the on/off switch"}, {"commit": "70b5484", "date": "2026-12-07", "subject": "Add Cookshire Guide: in-app tips (phase 1)"}, {"commit": "8c68ab6", "date": "2026-12-07", "subject": "Merge pull request #3 from ash-hata/main"}]};</script>
+<script>window.COOKSHIRE_ENV={"environment": "development", "appVersion": "1.6.0", "productionVersion": "1.6.0", "branch": "dev", "commit": "1675881", "builtAt": "2026-12-10 04:37 UTC", "devUrl": "https://cookshiredev.github.io/", "productionUrl": "https://ash-hata.github.io/weekly-grocery-planner/", "productionHost": "ash-hata.github.io", "changesNotInProduction": [{"commit": "1675881", "date": "2026-12-09", "subject": "Practice week: add stores by hand or with AI after lunches; price step recalls them"}, {"commit": "0120496", "date": "2026-12-09", "subject": "Give the Help page card inner padding"}, {"commit": "73a7316", "date": "2026-12-09", "subject": "Help page in the menu bar, Privacy & your data, appearance button top left"}, {"commit": "f0fd17c", "date": "2026-12-09", "subject": "Practice week in How-to guides; Tips renamed Interactive guides; centered scrolling"}, {"commit": "d19e45e", "date": "2026-12-09", "subject": "Practice week: copy step, bold names, smooth scrolling, better card placement"}, {"commit": "8171227", "date": "2026-12-09", "subject": "Practice week: real navigation, lunches step, clearer cards and fixes"}, {"commit": "5186581", "date": "2026-12-09", "subject": "Add the practice week and start choices on the welcome screen"}, {"commit": "5691f2d", "date": "2026-12-07", "subject": "Give the Settings Tips card the same padding as the other cards"}, {"commit": "7f1e538", "date": "2026-12-07", "subject": "Move tip replay into Help \u2192 Tips; Settings keeps only the on/off switch"}, {"commit": "70b5484", "date": "2026-12-07", "subject": "Add Cookshire Guide: in-app tips (phase 1)"}, {"commit": "8c68ab6", "date": "2026-12-07", "subject": "Merge pull request #3 from ash-hata/main"}]};</script>
 </head>
 <body>
 
@@ -5877,7 +5877,7 @@ const ssGet=()=>{try{return sessionStorage.getItem(PTAB)}catch(e){return null}};
 const ssSet=v=>{try{sessionStorage.setItem(PTAB,v)}catch(e){}};
 const prSave=()=>{if(PR)lsSet(PK,JSON.stringify(PR))};
 const RIVERA_BUDGET=70;
-const STORE_A='Corner Market',STORE_B='ValuMart';
+const STORE_A='Corner Market',STORE_B='ValuMart',RIVERA_ZIP='35203';
 
 function riveraData(){
   return {adults:1,kids:0,port:1,target:100,left:true,box:false,boxPick:[],have:{},prices:{},cui:[],diet:[],av:{},custom:{recipes:{},items:{}},
@@ -5964,6 +5964,9 @@ function samplePrices(){
 }
 const I=k=>{try{return A.I(k)}catch(e){return {n:k}}};
 /* the sample answer replaces whatever is in the box (a blocked clipboard leaves the request there) */
+/* a STORES answer the way a free AI replies to the store-finder request (made-up addresses) */
+function fillStores(){const t=$('#stIn');if(t&&!/^\s*STORES/.test(t.value))setVal(t,['STORES','zip: '+RIVERA_ZIP,
+  STORE_A+' | Southside | 100 Practice Ave | in-store, pickup | 0',STORE_B+' | Five Points | 200 Sample St | in-store, pickup, delivery | 0'].join('\n'))}
 function fillSample(){const t=$('#pcIn');if(t&&!/^\s*PRICES/.test(t.value))setVal(t,samplePrices())}
 /* the dinner that uses the most of what the Riveras have, so cooking it visibly changes the pantry */
 const DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
@@ -6000,6 +6003,22 @@ const STEPS=[
     title:'Pack the kids\' lunches',body:()=>S().box?`Under **In each lunchbox**, pick 2 or 3 things to pack. ${((S().boxPick||[]).length)} picked so far.`:'The kids take lunch to school. Tick **Pack kids\' school lunchboxes on weekdays**, then pick 2 or 3 things to go in each lunchbox.',
     done:()=>!!S().box&&(S().boxPick||[]).length>=2,
     doIt:()=>{const b=$('#box');if(b&&!b.checked)b.click();setTimeout(()=>{$$('#boxPick .chip[aria-pressed="false"]').slice(0,Math.max(0,2-(S().boxPick||[]).length)).forEach(c=>c.click())},250)}},
+  {ch:0,screen:'settings',sub:'stores',choice:{key:'spath',ai:['Find stores with AI','We\'ll paste a sample AI answer for you. No AI account needed.'],hand:['Type them myself',`Add ${STORE_A} and ${STORE_B} by name.`]},
+    anchor:()=>{const n=(S().stores||[]).length>=2;if(n)return firstVis('#storeRows')||$('#stName');
+      if(PR.spath==='ai')return firstVis('#stfAdd')||(PR.scopied?$('#stRead'):$('#stCopy'));return PR.spath==='hand'?$('#stName'):(firstVis('#stCopy')||$('#stName'))},
+    title:()=>(S().stores||[]).length>=2?'Stores added':PR.spath==='ai'?(firstVis('#stfAdd')?'Pick the stores to add':PR.scopied?'Paste the answer and review it':'Copy the store-finder request'):'Add the Riveras\' grocery stores',
+    body:()=>(S().stores||[]).length>=2?`${STORE_A} and ${STORE_B} are saved. You'll see them again when it's time to check prices. Tap **Next** to keep going.`
+      :PR.spath==='ai'?(firstVis('#stfAdd')?`These are the stores the AI found near the Riveras. ${STORE_A} and ${STORE_B} are both ticked. Tap **Add selected stores**.`
+        :PR.scopied?'Next you\'d paste the request into a free AI, like ChatGPT, Claude or Gemini, and copy its answer back here. We\'ve pasted a sample answer for you. Tap **Review stores**.'
+        :`The Riveras' ZIP code, ${RIVERA_ZIP}, is already filled in. Tap **Copy store-finder request**. It asks a free AI to list grocery stores near them.`)
+      :PR.spath==='hand'?`Type ${STORE_A} in **Store name** and tap **Add store**, then do the same for ${STORE_B}.`
+      :'Add your favorite grocery stores or use AI to find locations near you. The stores you add here are where Cookshire compares prices later. Pick a way to try it:',
+    done:()=>(S().stores||[]).length>=2,
+    doIt:()=>{if(PR.spath==='hand'){[STORE_A,STORE_B].forEach(n=>{if((S().stores||[]).some(s=>s.name===n))return;setVal($('#stName'),n);$('#stAdd').click()});return}
+      if(PR.spath!=='ai')stPath('ai');
+      if(!PR.scopied){const c=$('#stCopy');if(c)c.click();return}
+      const a=firstVis('#stfAdd');if(a){a.click();return}
+      fillStores();const b=$('#stRead');if(b)b.click()}},
   {ch:1,screen:'recipes',next:true,anchor:()=>firstVis('#planRecipes .prday')||firstVis('#planRecipes > *'),
     title:'Their week, already filled in',body:()=>'Recipes for all five days have already been picked and portioned for a family of four. Try swapping out a recipe or skipping a meal to see how it changes the estimated cost.'},
   {ch:1,screen:'recipes',next:true,anchor:()=>isPhone()?$('#pbar .ppill'):$('#bigTotal'),
@@ -6017,18 +6036,14 @@ const STEPS=[
     after:()=>{PR.stats.after=weekTotal()}},
   {ch:2,screen:'shopping',sub:'list',next:true,side:'right',cardAt:()=>$('aside.receipt')||$('#list'),anchor:()=>$('#list .grp')||$('#list'),
     title:'One list for the whole week',body:()=>'Everything the Riveras need, already minus what they have. Items they have enough of are covered, so they don\'t buy them twice.'},
-  {ch:2,screen:'settings',sub:'stores',anchor:()=>$('#stName'),
-    title:'Add the Riveras\' stores',body:()=>`Add two made-up stores: type ${STORE_A} in **Store name** and tap **Add store**, then do the same for ${STORE_B}.`,
-    done:()=>(S().stores||[]).length>=2,
-    doIt:()=>{[STORE_A,STORE_B].forEach(n=>{if((S().stores||[]).some(s=>s.name===n))return;setVal($('#stName'),n);$('#stAdd').click()})}},
-  {ch:2,screen:'shopping',sub:()=>PR.path==='hand'?'list':'prices',choice:true,side:'left',
+  {ch:2,screen:'shopping',sub:()=>PR.path==='hand'?'list':'prices',choice:{key:'path',ai:['Try the AI way','We\'ll paste a sample AI answer for you. No AI account needed.'],hand:['Type a few myself','Enter prices for 3 items. The rest stay as estimates.']},side:'left',
     anchor:()=>PR.path==='ai'?(firstVis('#rvImport')||(PR.copied?$('#pcImp'):$('#pcCopy'))):PR.path==='hand'?firstVis(isPhone()?'#list .pprice':'#list input[id^="pr-"]'):$('#pcTitle'),
     title:()=>pricedCount()-(PR.base||0)>=3?'Prices added':PR.path==='ai'?(firstVis('#rvImport')?'Import the prices':PR.copied?'Paste the answer and review it':'Copy the price-check request'):'Add prices',
     body:()=>pricedCount()-(PR.base||0)>=3?`${pricedCount()-(PR.base||0)} prices are in for the Riveras' list. Tap **Next** to keep going.`:PR.path==='ai'?(firstVis('#rvImport')?'Check the prices Cookshire read from the answer, then tap **Import**.'
-        :PR.copied?'Next you\'d paste the request into a free AI, like ChatGPT, Claude or Gemini, and copy its answer back here. We\'ve pasted a sample answer for you. Tap **Review prices**.'
-        :'Tap **Copy price-check request**. It copies a request for today\'s prices at the Riveras\' stores, ready to paste into a free AI.')
-      :PR.path==='hand'?`${isPhone()?'Tap a price and type':'Type'} a new price for any 3 items on the list. They're saved for ${STORE_A}.`
-      :'Prices let Cookshire find the cheapest store for each item. Pick a way to try it:',
+        :PR.copied?'Next you\'d paste the request into the same kind of free AI and copy its answer back here. We\'ve pasted a sample answer for you. Tap **Review prices**.'
+        :`Tap **Copy price-check request**. It asks a free AI for today's prices at ${STORE_A} and ${STORE_B} for everything on this list.`)
+      :PR.path==='hand'?`${isPhone()?'Tap a price and type':'Type'} a new price for any 3 items on the list. They're saved for ${STORE_A}, one of the stores you added at the start.`
+      :`Remember ${STORE_A} and ${STORE_B}, the stores you added at the start? They're already in the price checker, matched to the groceries on this list. Prices let Cookshire find the cheaper store for each item. Pick a way to try it:`,
     done:()=>pricedCount()-(PR.base||0)>=3,
     doIt:()=>{if(PR.path==='hand'){$$('#list input[id^="pr-"]').slice(0,3).map(i=>i.id).forEach(id=>{const i=document.getElementById(id);if(i)setVal(i,((parseFloat(i.value||i.placeholder)||2)*0.95).toFixed(2))});return}
       if(PR.path!=='ai')prPath('ai');
@@ -6120,7 +6135,7 @@ function drawStep(s){
   const n=stepIdx(s),of=chSteps(s.ch).length,isDone=!!(s.done&&s.done());
   let t=null;try{t=s.anchor()}catch(e){}
   const prog=`<div class="csg-prog" aria-hidden="true">${chSteps(s.ch).map((_,k)=>`<i class="${k<=n?'on':''}"></i>`).join('')}</div>`;
-  const opts=s.choice&&!PR.path?`<div class="csp-opts"><button type="button" class="csp-opt pri" data-csp="ai"><b>Try the AI way</b><span>We'll paste a sample AI answer for you. No AI account needed.</span></button><button type="button" class="csp-opt" data-csp="hand"><b>Type a few myself</b><span>Enter prices for 3 items. The rest stay as estimates.</span></button></div>`:'';
+  const C=s.choice,opts=C&&!PR[C.key]&&!isDone?`<div class="csp-opts"><button type="button" class="csp-opt pri" data-csp="ai"><b>${esc(C.ai[0])}</b><span>${esc(C.ai[1])}</span></button><button type="button" class="csp-opt" data-csp="hand"><b>${esc(C.hand[0])}</b><span>${esc(C.hand[1])}</span></button></div>`:'';
   const showNext=s.next||(isDone&&PRE===PR.step)||(s.canNext&&s.canNext());
   const waiting=s.next?'':`<span class="csp-wait${isDone?' ok':''}">${isDone?'Done':'Waiting for you'}</span>`;
   const main=showNext?pbtn('btn sm pri',s.nextLabel||'Next','next'):'';
@@ -6149,10 +6164,14 @@ function onCard(e){
   if(a==='next')advance();
   else if(a==='prev'){if(PR.step>0){PR.step--;MODE='';PRE=null;prSave();showStep()}}
   else if(a==='doit'){try{s.doIt&&s.doIt()}catch(err){}setTimeout(check,500)}
-  else if(a==='ai'||a==='hand'){prPath(a);MODE='';drawStep(s)}
+  else if(a==='ai'||a==='hand'){if(s.choice&&s.choice.key==='spath')stPath(a);else prPath(a);MODE='';drawStep(s)}
   else if(a==='nextch'){PR.view='step';prSave();showStep()}
   else if(a==='finish')practiceRestore(true);
   else if(a==='again')practiceAgain();
+}
+function stPath(p){
+  PR.spath=p;prSave();
+  if(p==='ai'){const z=$('#stZip');if(z&&!z.value.trim())setVal(z,RIVERA_ZIP)}
 }
 function prPath(p){
   PR.path=p;PR.base=pricedCount();prSave();
@@ -6183,12 +6202,12 @@ function check(){
 function showWin(ch){
   PR.view='win';PR.winCh=ch;prSave();drawBar();
   const nb=(S().boxPick||[]).length;
-  const stats={0:[['4','people'],[`$${budget()}`,'weekly budget'],[String(nb),nb===1?'thing per lunchbox':'things per lunchbox']],
+  const stats={0:[['4','people'],[`$${budget()}`,'weekly budget'],[String(nb),nb===1?'thing per lunchbox':'things per lunchbox'],[String((S().stores||[]).length),'stores']],
     1:[['5','dinners set'],[money2(Math.max(0,budget()-(PR.stats.after||weekTotal()))),'under budget'],['1','grocery list']],
-    2:[['2','stores'],[String(pricedCount()),'prices added'],['1','cheapest store per item']]}[ch]||[];
-  const line={0:'Next, plan the Riveras\' week and fit it to their budget.',1:'Next, price the list at two stores and see which one is cheaper for each item.',2:'Last, cook a meal and see what happens to the pantry.'}[ch];
+    2:[[String(pricedCount()),'prices added'],['1','cheapest store per item']]}[ch]||[];
+  const line={0:'Next, plan the Riveras\' week and fit it to their budget.',1:'Next, price the list at the two stores you added and see which one is cheaper for each item.',2:'Last, cook a meal and see what happens to the pantry.'}[ch];
   const c=pcard(`<div class="csp-win"><span class="csp-check" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-    <p class="csg-ey">Chapter ${ch+1} of 4 done</p><h2 class="csg-ti">${esc({0:'Household ready',1:'The Riveras\' week is planned',2:'List ready, priced at two stores'}[ch])}</h2>
+    <p class="csg-ey">Chapter ${ch+1} of 4 done</p><h2 class="csg-ti">${esc({0:'Household and stores ready',1:'The Riveras\' week is planned',2:'List ready, priced at two stores'}[ch])}</h2>
     <div class="csp-stats">${stats.map(([n,l])=>`<div><b>${esc(n)}</b><span>${esc(l)}</span></div>`).join('')}</div>
     <p class="csg-bd">${esc(line)}</p>${pbtn('btn pri csp-wide','Next: '+CH[ch+1],'nextch')}</div>`,'Chapter '+(ch+1)+' done');
   c.classList.add('csp-wincard');MODE='win';REPOS=()=>placeCard(c,null);REPOS();focusIf(c,true);say('Chapter '+(ch+1)+' done.');
@@ -6251,6 +6270,7 @@ document.addEventListener('click',e=>{
   if(t){e.preventDefault();e.stopImmediatePropagation();A.setStatus&&A.setStatus('info','Not available in the practice week. It comes back when you finish or leave.');return}
   if(e.target.closest&&e.target.closest('#planBtn'))PR.stats.planned=true,prSave();
   if(e.target.closest&&e.target.closest('#pcCopy')&&PR.path==='ai'&&!PR.copied){PR.copied=true;prSave();setTimeout(fillSample,450)}
+  if(e.target.closest&&e.target.closest('#stCopy')&&PR.spath==='ai'&&!PR.scopied){const z=$('#stZip');if(z&&!z.value.trim())setVal(z,RIVERA_ZIP);PR.scopied=true;prSave();setTimeout(fillStores,450)}
 },true);
 if(inPractice()){
   if(!lsGet(PSAVED)){lsSet(PK,null);PR=null}

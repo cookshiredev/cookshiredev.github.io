@@ -3,12 +3,17 @@
   "appVersion": "1.6.0",
   "productionVersion": "1.6.0",
   "branch": "dev",
-  "commit": "0120496",
-  "builtAt": "2026-12-10 04:21 UTC",
+  "commit": "1675881",
+  "builtAt": "2026-12-10 04:37 UTC",
   "devUrl": "https://cookshiredev.github.io/",
   "productionUrl": "https://ash-hata.github.io/weekly-grocery-planner/",
   "productionHost": "ash-hata.github.io",
   "changesNotInProduction": [
+    {
+      "commit": "1675881",
+      "date": "2026-12-09",
+      "subject": "Practice week: add stores by hand or with AI after lunches; price step recalls them"
+    },
     {
       "commit": "0120496",
       "date": "2026-12-09",
