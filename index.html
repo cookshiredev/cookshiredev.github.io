@@ -398,7 +398,7 @@ html.phone #pappear p,html.phone #phelp p,html.phone #pdev p{margin:6px 12px 10p
 <!-- /phone layout -->
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23D9480F'/%3E%3Ctext x='32' y='41' font-family='Arial,sans-serif' font-size='22' font-weight='700' text-anchor='middle' fill='white'%3EDEV%3C/text%3E%3C/svg%3E" type="image/svg+xml">
-<script>window.COOKSHIRE_ENV={"environment": "development", "appVersion": "1.6.0", "productionVersion": "1.6.0", "branch": "dev", "commit": "f0fd17c", "builtAt": "2026-12-10 03:55 UTC", "devUrl": "https://cookshiredev.github.io/", "productionUrl": "https://ash-hata.github.io/weekly-grocery-planner/", "productionHost": "ash-hata.github.io", "changesNotInProduction": [{"commit": "f0fd17c", "date": "2026-12-09", "subject": "Practice week in How-to guides; Tips renamed Interactive guides; centered scrolling"}, {"commit": "d19e45e", "date": "2026-12-09", "subject": "Practice week: copy step, bold names, smooth scrolling, better card placement"}, {"commit": "8171227", "date": "2026-12-09", "subject": "Practice week: real navigation, lunches step, clearer cards and fixes"}, {"commit": "5186581", "date": "2026-12-09", "subject": "Add the practice week and start choices on the welcome screen"}, {"commit": "5691f2d", "date": "2026-12-07", "subject": "Give the Settings Tips card the same padding as the other cards"}, {"commit": "7f1e538", "date": "2026-12-07", "subject": "Move tip replay into Help \u2192 Tips; Settings keeps only the on/off switch"}, {"commit": "70b5484", "date": "2026-12-07", "subject": "Add Cookshire Guide: in-app tips (phase 1)"}, {"commit": "8c68ab6", "date": "2026-12-07", "subject": "Merge pull request #3 from ash-hata/main"}]};</script>
+<script>window.COOKSHIRE_ENV={"environment": "development", "appVersion": "1.6.0", "productionVersion": "1.6.0", "branch": "dev", "commit": "73a7316", "builtAt": "2026-12-10 04:10 UTC", "devUrl": "https://cookshiredev.github.io/", "productionUrl": "https://ash-hata.github.io/weekly-grocery-planner/", "productionHost": "ash-hata.github.io", "changesNotInProduction": [{"commit": "73a7316", "date": "2026-12-09", "subject": "Help page in the menu bar, Privacy & your data, appearance button top left"}, {"commit": "f0fd17c", "date": "2026-12-09", "subject": "Practice week in How-to guides; Tips renamed Interactive guides; centered scrolling"}, {"commit": "d19e45e", "date": "2026-12-09", "subject": "Practice week: copy step, bold names, smooth scrolling, better card placement"}, {"commit": "8171227", "date": "2026-12-09", "subject": "Practice week: real navigation, lunches step, clearer cards and fixes"}, {"commit": "5186581", "date": "2026-12-09", "subject": "Add the practice week and start choices on the welcome screen"}, {"commit": "5691f2d", "date": "2026-12-07", "subject": "Give the Settings Tips card the same padding as the other cards"}, {"commit": "7f1e538", "date": "2026-12-07", "subject": "Move tip replay into Help \u2192 Tips; Settings keeps only the on/off switch"}, {"commit": "70b5484", "date": "2026-12-07", "subject": "Add Cookshire Guide: in-app tips (phase 1)"}, {"commit": "8c68ab6", "date": "2026-12-07", "subject": "Merge pull request #3 from ash-hata/main"}]};</script>
 </head>
 <body>
 
@@ -457,7 +457,7 @@ body.over .mini .mt{background:#6B2E22}
     </div>
     <div class="menu helpmenu" id="helpMenu" role="menu" aria-label="Help and developer" hidden>
       <div class="mh">Help</div>
-      <button role="menuitem" class="mi" data-help="welcome"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.5v5l4.5-2.5z" fill="currentColor"/></svg><span>Welcome &amp; tutorial video</span></button>
+      <button role="menuitem" class="mi" data-help="privacy"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z M9 12l2 2 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg><span>Privacy &amp; your data</span></button>
       <button role="menuitem" class="mi" data-help="guides"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h10l4 4v12H5z M9 11h6 M9 15h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg><span>How-to guides</span></button>
       <button role="menuitem" class="mi" data-help="tips"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.9V16h5v-.2c0-.8.4-1.5 1-1.9A6 6 0 0 0 12 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Interactive guides</span></button>
       <div class="mh">Developer</div>
@@ -577,6 +577,16 @@ body.over .mini .mt{background:#6B2E22}
 /* first visit: the welcome text with start choices pinned at the foot, no video */
 .introstart{display:none;flex:none;flex-direction:column;gap:10px;border-top:1px solid var(--border);background:var(--surface-2);padding:14px 22px 8px}
 .introdlg.welcome .introstart{display:flex}
+.introdlg.welcome.privacy .introstart{display:none}.introdlg.welcome.privacy .introfoot{display:flex}
+/* computers: Help is a page in the menu bar, and the appearance button sits at the top left */
+html:not(.phone) #infoBtn{display:none}
+html:not(.phone) .topbtns{order:-1}
+html:not(.phone) #themeMenu{right:auto;left:32px}
+html.phone .navlink[data-view="help"]{display:none!important}
+.helppage{display:flex;flex-direction:column;gap:6px;max-width:760px}
+.helppage h3{margin:10px 0 2px;font-size:15px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.05em}.helppage h3:first-child{margin-top:0}
+.hrow{display:flex;align-items:center;gap:14px;text-align:left;padding:12px 14px;min-height:56px;border:1px solid var(--border);border-radius:14px;background:var(--surface);color:var(--text);font:inherit;cursor:pointer}
+.hrow:hover{background:var(--surface-2)}.hrow svg{flex:none;color:var(--herb)}.hrow span{display:flex;flex-direction:column;gap:2px}.hrow b{font-size:16px}.hrow small{font-size:14px;color:var(--text-muted)}
 .introdlg.welcome .introvid,.introdlg.welcome .introfoot,.introdlg.welcome #introExpand{display:none}
 .introstart h3{margin:0;font-size:16px}
 .isrow{display:flex;gap:10px}.isrow .btn{flex:1;min-height:52px}
@@ -4149,8 +4159,9 @@ const VIEWS=[
   ['shopping','Shopping','<path d="M5 7h14l-1.5 12h-11z M9 7a3 3 0 0 1 6 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>'],
   ['library','Library','<path d="M5 5v14 M9 5v14 M13 6l4 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'],
   ['import','Import','<path d="M12 4v11 M7 10l5 5 5-5 M5 20h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'],
-  ['settings','Settings','<circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3v3 M12 18v3 M3 12h3 M18 12h3 M5.6 5.6l2.1 2.1 M16.3 16.3l2.1 2.1 M5.6 18.4l2.1-2.1 M16.3 7.7l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>']];
-const VTITLE={plan:'Meal plan',recipes:'This week\'s recipes',shopping:'Shopping',library:'Recipe library',import:'Import recipes',settings:'Settings'};
+  ['settings','Settings','<circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3v3 M12 18v3 M3 12h3 M18 12h3 M5.6 5.6l2.1 2.1 M16.3 16.3l2.1 2.1 M5.6 18.4l2.1-2.1 M16.3 7.7l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'],
+  ['help','Help','<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8 1c0 1.7-2.4 2.2-2.4 3.7 M12 17.2v.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>']];
+const VTITLE={help:'Help',plan:'Meal plan',recipes:'This week\'s recipes',shopping:'Shopping',library:'Recipe library',import:'Import recipes',settings:'Settings'};
 var CUR=null,RET='library';
 (function buildViews(){
   const q=s=>document.querySelector(s),main=q('main.wrap');
@@ -4196,6 +4207,11 @@ var CUR=null,RET='library';
   const sp=$('storesPanel');sp.hidden=false;const sb=$('storesBtn');sb.hidden=true;stores.append(sb,sp);
   const hh=document.createElement('h3');hh.textContent='Household';hh.style.cssText='font-size:20px;margin:0;flex-basis:100%';house.prepend(hh);
   views.settings.append(house,prefs,stores,$('dataCard'));
+  /* Help: the help menu's items as a page (computers; phones keep the ⋯ menu) */
+  const HDESC={guides:'Step-by-step instructions, the tutorial video and the practice week.',tips:'Guides that point at the real buttons in the app. Replay any of them.',privacy:'Where your information is kept and what the developer can and can\'t see.',updates:'What\'s new in each version, and what\'s coming.',source:'Copy Cookshire and change it to suit you, with any AI.',bug:'Tell the developer something isn\'t working.'};
+  const hcard=document.createElement('section');hcard.className='card helppage';hcard.setAttribute('aria-label','Help');hcard.id='helpList';
+  hcard.innerHTML=[...q('#helpMenu').children].map(n=>n.classList.contains('mh')?`<h3>${n.textContent}</h3>`:n.dataset&&n.dataset.help?`<button type="button" class="hrow" data-help="${n.dataset.help}">${n.querySelector('svg')?n.querySelector('svg').outerHTML:''}<span><b>${n.textContent.trim()}</b><small>${HDESC[n.dataset.help]||''}</small></span></button>`:'').join('')+`<p class="hint" id="helpPageVer"></p>`;
+  views.help.append(hcard);
   const cols=q('main.wrap .cols');if(cols){cols.querySelectorAll('style').forEach(st=>document.head.appendChild(st));cols.remove()}
   $('addRecBtn').textContent='+ Import a recipe';$('discBtn').textContent='Browse the recipe library';
   document.documentElement.classList.remove('booting');
@@ -4389,7 +4405,8 @@ renderAll(true);
   function openIntro(mode){
     if(dlg.open)return;
     lastFocus=document.activeElement;
-    const welcome=mode==='welcome';dlg.classList.toggle('welcome',welcome);
+    const priv=mode==='privacy',welcome=mode==='welcome'||priv;dlg.classList.toggle('welcome',welcome);dlg.classList.toggle('privacy',priv);
+    {const tt=document.getElementById('introTitle');if(tt)tt.textContent=priv?'Privacy & your data':'Welcome to Cookshire';const dn=document.getElementById('introDone');if(dn)dn.textContent=priv?'Done':'Start planning'}
     dlg.classList.toggle('mobile',!welcome&&isPhone());
     pickVideo(dlg.classList.contains('mobile')?'phone':'desk');
     if(dlg.classList.contains('mobile')){dlg.classList.remove('big');expand.setAttribute('aria-pressed','false')}
@@ -4427,7 +4444,7 @@ renderAll(true);
   const src=vid.querySelector('source');
   const fail=()=>{document.getElementById('introFallback').hidden=false;vid.hidden=true;wrap.style.aspectRatio='auto'};
   if(src)src.addEventListener('error',fail);vid.addEventListener('error',fail);
-  window.PB_OPEN_INTRO=()=>openIntro('video');   // the ⓘ menu's "Welcome & tutorial video" calls this
+  window.PB_OPEN_INTRO=m=>openIntro(m||'video');   // the ⓘ menu's "Welcome & tutorial video" calls this
   if(!seen())setTimeout(()=>{if(!seen())openIntro('welcome')},350);
 })();
 
@@ -4709,7 +4726,7 @@ Please follow these rules:
 - Change only what's needed, explain what you changed and where, and then give me the complete updated file.`;
 
   const btn=$h('infoBtn'),menu=$h('helpMenu'),dlg=$h('helpDlg');if(!btn||!menu||!dlg)return;
-  $h('helpVer').textContent='Cookshire version '+VERSION;
+  $h('helpVer').textContent='Cookshire version '+VERSION;{const hp=$h('helpPageVer');if(hp)hp.textContent='Cookshire version '+VERSION}
   /* ---------- the menu ---------- */
   function menuOpen(open){menu.hidden=!open;btn.setAttribute('aria-expanded',String(open));if(open){const t=$h('themeMenu');if(t&&!t.hidden)t.hidden=true;const f=menu.querySelector('.mi');if(f)f.focus()}}
   btn.addEventListener('click',e=>{e.stopPropagation();menuOpen(menu.hidden)});
@@ -4723,8 +4740,11 @@ Please follow these rules:
     else if(e.key==='Escape'||e.key==='Tab'){menuOpen(false);if(e.key==='Escape')btn.focus()}
   });
   menu.addEventListener('click',e=>{const b=e.target.closest('[data-help]');if(!b)return;menuOpen(false);
-    if(b.dataset.help==='welcome'){if(window.PB_OPEN_INTRO)window.PB_OPEN_INTRO();return}
+    if(b.dataset.help==='welcome'||b.dataset.help==='privacy'){if(window.PB_OPEN_INTRO)window.PB_OPEN_INTRO(b.dataset.help==='privacy'?'privacy':'video');return}
     openPane(b.dataset.help)});
+  /* computers: the Help page in the menu bar lists the same items */
+  const hl=$h('helpList');if(hl)hl.addEventListener('click',e=>{const b=e.target.closest('[data-help]');if(!b)return;const k=b.dataset.help;
+    if(k==='privacy'){if(window.PB_OPEN_INTRO)window.PB_OPEN_INTRO('privacy');return}openPane(k)});
 
   /* ---------- the panel ---------- */
   const PANES=[['guides','How-to guides'],['tips','Interactive guides'],['updates','Updates & dev notes'],['source','Make your own'],['bug','Report a bug']];
@@ -4935,7 +4955,7 @@ Please follow these rules:
   function help(k){const b=q(`#helpMenu [data-help="${k}"]`);if(b)b.click()}
   function renderMore(){
     more.innerHTML=`<div class="mh">Help</div>
-      <button role="menuitem" data-ph="welcome">Welcome &amp; tutorial video</button>
+      <button role="menuitem" data-ph="privacy">Privacy &amp; your data</button>
       <button role="menuitem" data-ph="guides">How-to guides</button>
       <button role="menuitem" data-ph="tips">Interactive guides</button>
       <div class="mh">Developer</div>
@@ -5230,7 +5250,7 @@ Please follow these rules:
   // extra phone-only cards for appearance, help and developer
   const mkCard=(id,html)=>{const c=el('section',{class:'card',id});c.innerHTML=html;setV.appendChild(c);return c};
   const appear=mkCard('pappear','');
-  mkCard('phelp','<button type="button" data-ph="welcome">Welcome &amp; tutorial video</button><button type="button" data-ph="guides">How-to guides</button><p>Short guides for planning a week, adding recipes, checking prices and backing up.</p>');
+  mkCard('phelp','<button type="button" data-ph="privacy">Privacy &amp; your data</button><button type="button" data-ph="guides">How-to guides</button><p>Short guides for planning a week, adding recipes, checking prices and backing up.</p>');
   mkCard('pdev','<button type="button" data-ph="updates">Updates &amp; dev notes</button><button type="button" data-ph="source">Make your own Cookshire</button><button type="button" data-ph="bug">Report a bug</button><p id="pver"></p>');
   setV.addEventListener('click',e=>{const b=e.target.closest('[data-ph]');if(b&&setV.contains(b))help(b.dataset.ph);const t=e.target.closest('[data-pt]');if(t&&appear.contains(t))setTheme(t.dataset.pt)});
   function sumText(k){
@@ -5355,7 +5375,7 @@ const OVR={}; /* dev panel: pretend facts */
 
 /* ---------- words that depend on the layout ---------- */
 const PH={
-  helpMenu:()=>isPhone()?'the ⋯ menu':'the ⓘ button',
+  helpMenu:()=>isPhone()?'the ⋯ menu':'Help in the menu bar',
   budget:()=>isPhone()?'the budget pill at the top':'the budget panel at the top',
   tabs:()=>isPhone()?'the tab bar at the bottom':'the tabs under the header'
 };

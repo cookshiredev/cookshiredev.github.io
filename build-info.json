@@ -3,12 +3,17 @@
   "appVersion": "1.6.0",
   "productionVersion": "1.6.0",
   "branch": "dev",
-  "commit": "f0fd17c",
-  "builtAt": "2026-12-10 03:55 UTC",
+  "commit": "73a7316",
+  "builtAt": "2026-12-10 04:10 UTC",
   "devUrl": "https://cookshiredev.github.io/",
   "productionUrl": "https://ash-hata.github.io/weekly-grocery-planner/",
   "productionHost": "ash-hata.github.io",
   "changesNotInProduction": [
+    {
+      "commit": "73a7316",
+      "date": "2026-12-09",
+      "subject": "Help page in the menu bar, Privacy & your data, appearance button top left"
+    },
     {
       "commit": "f0fd17c",
       "date": "2026-12-09",
