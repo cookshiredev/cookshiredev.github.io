@@ -3,12 +3,17 @@
   "appVersion": "1.6.0",
   "productionVersion": "1.6.0",
   "branch": "dev",
-  "commit": "d19e45e",
-  "builtAt": "2026-12-10 03:35 UTC",
+  "commit": "f0fd17c",
+  "builtAt": "2026-12-10 03:55 UTC",
   "devUrl": "https://cookshiredev.github.io/",
   "productionUrl": "https://ash-hata.github.io/weekly-grocery-planner/",
   "productionHost": "ash-hata.github.io",
   "changesNotInProduction": [
+    {
+      "commit": "f0fd17c",
+      "date": "2026-12-09",
+      "subject": "Practice week in How-to guides; Tips renamed Interactive guides; centered scrolling"
+    },
     {
       "commit": "d19e45e",
       "date": "2026-12-09",
