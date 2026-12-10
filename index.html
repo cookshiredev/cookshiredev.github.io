@@ -396,9 +396,28 @@ html.phone #pappear p,html.phone #phelp p,html.phone #pdev p{margin:6px 12px 10p
 
 </style>
 <!-- /phone layout -->
+<!-- Anonymous visit counts (GoatCounter). Runs only on the live site (cookshire.site).
+     Sends only the section name that was opened (plan, recipes, shopping...), never anything typed or saved in the app. -->
+<script>
+(function(){
+  if(location.hostname!=='cookshire.site'){window.PB_COUNT=function(){};return}
+  var q=[];
+  window.goatcounter={no_onload:true};
+  window.PB_COUNT=function(v){
+    var g=window.goatcounter;
+    if(g&&typeof g.count==='function'){try{g.count({path:'/'+v,title:v})}catch(e){}}
+    else q.push(v);
+  };
+  var s=document.createElement('script');
+  s.async=true;s.src='https://gc.zgo.at/count.js';
+  s.setAttribute('data-goatcounter','https://cookshire.goatcounter.com/count');
+  s.onload=function(){q.splice(0).forEach(window.PB_COUNT)};
+  document.head.appendChild(s);
+})();
+</script>
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23D9480F'/%3E%3Ctext x='32' y='41' font-family='Arial,sans-serif' font-size='22' font-weight='700' text-anchor='middle' fill='white'%3EDEV%3C/text%3E%3C/svg%3E" type="image/svg+xml">
-<script>window.COOKSHIRE_ENV={"environment": "development", "appVersion": "1.7.0", "productionVersion": "1.6.0", "branch": "dev", "commit": "c5ff2a2", "builtAt": "2026-12-10 05:03 UTC", "devUrl": "https://cookshiredev.github.io/", "productionUrl": "https://ash-hata.github.io/weekly-grocery-planner/", "productionHost": "ash-hata.github.io", "changesNotInProduction": [{"commit": "c5ff2a2", "date": "2026-12-09", "subject": "Version 1.7.0 with patch notes"}, {"commit": "6ccb086", "date": "2026-12-09", "subject": "Practice week: no scrolling while ticking list items; pad the Import page header"}, {"commit": "67d9334", "date": "2026-12-09", "subject": "Practice week: budget step says Tap Next to see how"}, {"commit": "1675881", "date": "2026-12-09", "subject": "Practice week: add stores by hand or with AI after lunches; price step recalls them"}, {"commit": "0120496", "date": "2026-12-09", "subject": "Give the Help page card inner padding"}, {"commit": "73a7316", "date": "2026-12-09", "subject": "Help page in the menu bar, Privacy & your data, appearance button top left"}, {"commit": "f0fd17c", "date": "2026-12-09", "subject": "Practice week in How-to guides; Tips renamed Interactive guides; centered scrolling"}, {"commit": "d19e45e", "date": "2026-12-09", "subject": "Practice week: copy step, bold names, smooth scrolling, better card placement"}, {"commit": "8171227", "date": "2026-12-09", "subject": "Practice week: real navigation, lunches step, clearer cards and fixes"}, {"commit": "5186581", "date": "2026-12-09", "subject": "Add the practice week and start choices on the welcome screen"}, {"commit": "5691f2d", "date": "2026-12-07", "subject": "Give the Settings Tips card the same padding as the other cards"}, {"commit": "7f1e538", "date": "2026-12-07", "subject": "Move tip replay into Help \u2192 Tips; Settings keeps only the on/off switch"}, {"commit": "70b5484", "date": "2026-12-07", "subject": "Add Cookshire Guide: in-app tips (phase 1)"}, {"commit": "8c68ab6", "date": "2026-12-07", "subject": "Merge pull request #3 from ash-hata/main"}]};</script>
+<script>window.COOKSHIRE_ENV={"environment": "development", "appVersion": "1.7.0", "productionVersion": "1.7.0", "branch": "dev", "commit": "ce53235", "builtAt": "2026-12-10 20:32 UTC", "devUrl": "https://cookshiredev.github.io/", "productionUrl": "https://ash-hata.github.io/weekly-grocery-planner/", "productionHost": "ash-hata.github.io", "changesNotInProduction": [{"commit": "ce53235", "date": "2026-12-10", "subject": "Add anonymous visit counts with GoatCounter (live site only)"}]};</script>
 </head>
 <body>
 
@@ -4248,6 +4267,7 @@ function go(v){if(!VIEWS.some(x=>x[0]===v))v='plan';if(location.hash!=='#/'+v)lo
 function show(v){
   if(!VIEWS.some(x=>x[0]===v))v='plan';
   const prev=CUR;CUR=v;
+  if(prev!==v&&window.PB_COUNT)window.PB_COUNT(v);
   const slideFrom=prev&&prev!==v&&pMotion()?$('view-'+prev):null,oldTop=slideFrom?slideFrom.getBoundingClientRect().top:0;
   document.querySelectorAll('.view:not([data-psnap])').forEach(s=>s.classList.toggle('on',s.id==='view-'+v));
   document.querySelectorAll('.navlink').forEach(a=>{const on=a.dataset.view===v;a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
@@ -4350,7 +4370,7 @@ renderAll(true);
     </div>
     <div class="introtext">
       <h3>A Few Things to Know Before You Get Started</h3>
-      <p><b>No account or sign-up required!</b> Cookshire saves your information locally in your browser, rather than storing it in a central database. This means the developer does not have access to your saved household information, grocery budget, recipes, meal plans, or shopping lists.</p>
+      <p><b>No account or sign-up required!</b> Cookshire saves your information locally in your browser, rather than storing it in a central database. This means the developer does not have access to your saved household information, grocery budget, recipes, meal plans, or shopping lists. To see how many people use the app, Cookshire counts anonymous visits with GoatCounter: which section was opened, the browser and screen size, approximate country, and the website a visitor came from. Nothing you enter or save in Cookshire is included, and no cookies are used.</p>
       <p><b>Your data stays in your browser.</b> Because your information is saved locally, it won't automatically transfer if you switch browsers or devices. Clearing your browser's data may also erase your Cookshire information. To move your information to another browser or device, or to keep a backup, use the app's Export feature to save your data and then Import it when you're ready.</p>
       <p><b>Using AI is optional.</b> Cookshire includes tools that let you use an AI assistant to help with things like importing recipes and researching grocery prices, but you can also enter information manually. If you choose to share information with an AI tool, anything you submit is subject to that provider's own privacy policy and data-handling practices.</p>
       <p><b>Make it your own.</b> Cookshire starts with default household and quantity settings to give you a starting point. You can adjust these in Settings to better reflect your household, preferences, and needs.</p>
