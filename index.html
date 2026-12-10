@@ -448,7 +448,7 @@ html.phone #pappear p,html.phone #phelp p,html.phone #pdev p{margin:6px 12px 10p
 </script>
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23D9480F'/%3E%3Ctext x='32' y='41' font-family='Arial,sans-serif' font-size='22' font-weight='700' text-anchor='middle' fill='white'%3EDEV%3C/text%3E%3C/svg%3E" type="image/svg+xml">
-<script>window.COOKSHIRE_ENV={"environment": "development", "appVersion": "1.7.0", "productionVersion": "1.7.0", "branch": "dev", "commit": "93415c5", "builtAt": "2026-12-10 23:18 UTC", "devUrl": "https://cookshiredev.github.io/", "productionUrl": "https://ash-hata.github.io/weekly-grocery-planner/", "productionHost": "ash-hata.github.io", "changesNotInProduction": [{"commit": "93415c5", "date": "2026-12-10", "subject": "Count practice week and tutorial video use (GoatCounter events)"}, {"commit": "ce53235", "date": "2026-12-10", "subject": "Add anonymous visit counts with GoatCounter (live site only)"}]};</script>
+<script>window.COOKSHIRE_ENV={"environment": "development", "appVersion": "1.7.1", "productionVersion": "1.7.0", "branch": "dev", "commit": "3c48a85", "builtAt": "2026-12-10 23:24 UTC", "devUrl": "https://cookshiredev.github.io/", "productionUrl": "https://ash-hata.github.io/weekly-grocery-planner/", "productionHost": "ash-hata.github.io", "changesNotInProduction": [{"commit": "3c48a85", "date": "2026-12-10", "subject": "Version 1.7.1 with patch notes"}, {"commit": "93415c5", "date": "2026-12-10", "subject": "Count practice week and tutorial video use (GoatCounter events)"}, {"commit": "ce53235", "date": "2026-12-10", "subject": "Add anonymous visit counts with GoatCounter (live site only)"}]};</script>
 </head>
 <body>
 
@@ -1696,7 +1696,7 @@ const sample=()=>({adults:1,kids:1,port:1,target:70,left:true,box:true,have:{},p
   {c:1,h:0,g:0,b:'bbread',l:'leftl',d:'pizzad'},
   {c:1,h:1,g:0,b:'toast',l:'cquesa',d:'potbar'}]});
 const fix=x=>{const s=Object.assign(sample(),x||{});s.custom=Object.assign({recipes:{},items:{}},s.custom||{});if(!Array.isArray(s.stores))s.stores=[];if(!s.sp||typeof s.sp!=='object')s.sp={};if(!s.spn||typeof s.spn!=='object')s.spn={};if(typeof s.zip!=='string')s.zip='';if(!['budget','mix','regular'].includes(s.tier))s.tier='budget';if(!s.pm||typeof s.pm!=='object')s.pm={};if(!s.meta||typeof s.meta!=='object')s.meta={lastExport:null};if(!Array.isArray(s.boxPick))s.boxPick=['main','cookies','fruit'];if(!s.fav||typeof s.fav!=='object'||Array.isArray(s.fav))s.fav={};if(!s.week||typeof s.week!=='object')s.week={set:false,setOn:null,shopped:null};if(!s.done||typeof s.done!=='object'||Array.isArray(s.done))s.done={};if(!s.cooked||typeof s.cooked!=='object'||Array.isArray(s.cooked))s.cooked={};if(!s.pantry||typeof s.pantry!=='object'||Array.isArray(s.pantry))s.pantry={};if(!Array.isArray(s.kitchen))s.kitchen=Object.keys(s.pantry).filter(k=>+s.pantry[k]>0).map(k=>({id:'kt_'+k,name:'',amt:'',k,q:+s.pantry[k],est:false}));s.kitchen=s.kitchen.filter(e=>e&&typeof e==='object'&&(typeof e.name==='string'||e.k)).map(e=>({id:String(e.id||'kt_'+Math.random().toString(36).slice(2,8)),name:String(e.name||''),amt:String(e.amt||''),k:typeof e.k==='string'&&e.k?e.k:null,q:+e.q>0&&isFinite(+e.q)?+e.q:0,est:!!e.est,swap:Array.isArray(e.swap)?e.swap.filter(x=>typeof x==='string'):[]}));const t={};s.kitchen.forEach(e=>{if(e.k&&e.q>0)t[e.k]=(t[e.k]||0)+e.q});s.pantry=t;return s};
-const APP_VERSION='1.7.0';window.PB_APP_VERSION=APP_VERSION;
+const APP_VERSION='1.7.1';window.PB_APP_VERSION=APP_VERSION;
 let S,RAW=null;try{RAW=localStorage.getItem(KEY)}catch(e){}
 try{S=JSON.parse(RAW)}catch(e){S=null}
 if(RAW&&!(S&&Array.isArray(S.days)&&S.days.length===7)){try{localStorage.setItem(KEY+'-unreadable',JSON.stringify({savedAt:new Date().toISOString(),version:APP_VERSION,text:RAW}))}catch(e){}window.PB_DATA_RECOVERED=true}
@@ -4526,6 +4526,8 @@ renderAll(true);
     const t=new Date(s);return isNaN(t)?null:t}
   /* patch notes shipped with each release, newest first. notices.json can add or correct entries by version. */
   const RELEASES=[
+    {version:'1.7.1',date:'2026-12-10',title:'Anonymous visit counts',
+      new:['Cookshire now counts anonymous visits with GoatCounter, to see how many people use it: which section is opened, whether the video guide and practice week are used and how far, the browser and screen size, approximate country, and the website a visitor came from. Nothing you enter or save in Cookshire is included, and no cookies are used. Details are in Help \u2192 Privacy & your data.']},
     {version:'1.7.0',date:'2026-12-09',title:'Interactive guides, a practice week and a Help page',
       new:['Interactive guides: short tips point at the real buttons when they\'re useful, like how a free AI can find stores, check prices or read a recipe for you. Turn them off in Settings, or replay them from Help \u2192 Interactive guides.',
            'A practice week: plan, shop and cook a week for the made-up Rivera family to see how Cookshire works. Your own plan is set aside and comes back exactly as it was. Start it from the welcome screen or Help \u2192 How-to guides.',
@@ -4774,6 +4776,7 @@ renderAll(true);
   ];
   /* developer notes: short, dated, newest first. notices.json → "devNotes" adds more without changing the app. */
   const DEVNOTES=[
+    {date:'2026-12-10',text:'Cookshire now has its own address, cookshire.site, and counts anonymous visits there with GoatCounter: sections opened, and whether the video guide and practice week are used. No cookies, no accounts, and nothing you enter in the app is sent. Copies of Cookshire at other addresses don\'t count anything.'},
     {date:'2026-12-06',text:'Help, updates, make-your-own and bug reports moved into the ⓘ menu, so the six sections stay focused on planning and shopping.'},
     {date:'2026-12-05',text:'Cookshire still has no server, accounts, analytics or tracking. Your data stays in your browser, and the only outside requests are fonts and, when you use them, the PDF and photo readers.'}
   ];
