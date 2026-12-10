@@ -398,7 +398,7 @@ html.phone #pappear p,html.phone #phelp p,html.phone #pdev p{margin:6px 12px 10p
 <!-- /phone layout -->
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23D9480F'/%3E%3Ctext x='32' y='41' font-family='Arial,sans-serif' font-size='22' font-weight='700' text-anchor='middle' fill='white'%3EDEV%3C/text%3E%3C/svg%3E" type="image/svg+xml">
-<script>window.COOKSHIRE_ENV={"environment": "development", "appVersion": "1.6.0", "productionVersion": "1.6.0", "branch": "dev", "commit": "67d9334", "builtAt": "2026-12-10 04:43 UTC", "devUrl": "https://cookshiredev.github.io/", "productionUrl": "https://ash-hata.github.io/weekly-grocery-planner/", "productionHost": "ash-hata.github.io", "changesNotInProduction": [{"commit": "67d9334", "date": "2026-12-09", "subject": "Practice week: budget step says Tap Next to see how"}, {"commit": "1675881", "date": "2026-12-09", "subject": "Practice week: add stores by hand or with AI after lunches; price step recalls them"}, {"commit": "0120496", "date": "2026-12-09", "subject": "Give the Help page card inner padding"}, {"commit": "73a7316", "date": "2026-12-09", "subject": "Help page in the menu bar, Privacy & your data, appearance button top left"}, {"commit": "f0fd17c", "date": "2026-12-09", "subject": "Practice week in How-to guides; Tips renamed Interactive guides; centered scrolling"}, {"commit": "d19e45e", "date": "2026-12-09", "subject": "Practice week: copy step, bold names, smooth scrolling, better card placement"}, {"commit": "8171227", "date": "2026-12-09", "subject": "Practice week: real navigation, lunches step, clearer cards and fixes"}, {"commit": "5186581", "date": "2026-12-09", "subject": "Add the practice week and start choices on the welcome screen"}, {"commit": "5691f2d", "date": "2026-12-07", "subject": "Give the Settings Tips card the same padding as the other cards"}, {"commit": "7f1e538", "date": "2026-12-07", "subject": "Move tip replay into Help \u2192 Tips; Settings keeps only the on/off switch"}, {"commit": "70b5484", "date": "2026-12-07", "subject": "Add Cookshire Guide: in-app tips (phase 1)"}, {"commit": "8c68ab6", "date": "2026-12-07", "subject": "Merge pull request #3 from ash-hata/main"}]};</script>
+<script>window.COOKSHIRE_ENV={"environment": "development", "appVersion": "1.6.0", "productionVersion": "1.6.0", "branch": "dev", "commit": "6ccb086", "builtAt": "2026-12-10 04:58 UTC", "devUrl": "https://cookshiredev.github.io/", "productionUrl": "https://ash-hata.github.io/weekly-grocery-planner/", "productionHost": "ash-hata.github.io", "changesNotInProduction": [{"commit": "6ccb086", "date": "2026-12-09", "subject": "Practice week: no scrolling while ticking list items; pad the Import page header"}, {"commit": "67d9334", "date": "2026-12-09", "subject": "Practice week: budget step says Tap Next to see how"}, {"commit": "1675881", "date": "2026-12-09", "subject": "Practice week: add stores by hand or with AI after lunches; price step recalls them"}, {"commit": "0120496", "date": "2026-12-09", "subject": "Give the Help page card inner padding"}, {"commit": "73a7316", "date": "2026-12-09", "subject": "Help page in the menu bar, Privacy & your data, appearance button top left"}, {"commit": "f0fd17c", "date": "2026-12-09", "subject": "Practice week in How-to guides; Tips renamed Interactive guides; centered scrolling"}, {"commit": "d19e45e", "date": "2026-12-09", "subject": "Practice week: copy step, bold names, smooth scrolling, better card placement"}, {"commit": "8171227", "date": "2026-12-09", "subject": "Practice week: real navigation, lunches step, clearer cards and fixes"}, {"commit": "5186581", "date": "2026-12-09", "subject": "Add the practice week and start choices on the welcome screen"}, {"commit": "5691f2d", "date": "2026-12-07", "subject": "Give the Settings Tips card the same padding as the other cards"}, {"commit": "7f1e538", "date": "2026-12-07", "subject": "Move tip replay into Help \u2192 Tips; Settings keeps only the on/off switch"}, {"commit": "70b5484", "date": "2026-12-07", "subject": "Add Cookshire Guide: in-app tips (phase 1)"}, {"commit": "8c68ab6", "date": "2026-12-07", "subject": "Merge pull request #3 from ash-hata/main"}]};</script>
 </head>
 <body>
 
@@ -519,6 +519,8 @@ body.over .mini .mt{background:#6B2E22}
 .vsec{background:var(--surface);border:1px solid var(--border);border-radius:18px;width:auto!important;max-width:none!important;margin:0;padding:0;position:static;color:var(--text)}
 #discDlg .dbody,#dlg .dbody{padding:18px 20px 22px}
 .imphead{display:flex;flex-direction:column;gap:6px}
+#dlg>.imphead{padding:20px 20px 4px}
+html.phone #dlg>.imphead{padding:0}
 .prlist{display:flex;flex-direction:column;gap:14px}
 .prsum{padding:12px 16px;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center}
 .prday{padding:12px 16px 14px;display:flex;flex-direction:column;gap:8px}
@@ -6054,7 +6056,7 @@ const STEPS=[
     title:'Cheapest by item',body:()=>`Under **${isPhone()?'Prices':'Show prices for'}**, pick **Cheapest by item**. Cookshire picks the store with the lower price for each thing on the list.`,
     done:()=>S().ps==='cheap',doIt:()=>setVal($('#ps'),'cheap')},
   {ch:2,screen:'shopping',sub:'list',side:'right',cardAt:()=>$('aside.receipt')||$('#list'),anchor:()=>{const c=firstVis('#list input[id^="hv-"]:not(:checked):not(:disabled)')||firstVis('#list input[id^="hv-"]:not(:disabled)');return c&&isPhone()?(c.closest('.hv,label')||c):c},
-    title:'Tick items as they go in the cart',body:()=>'Tick 2 items. In the store, ticking is how you keep your place, and ticked items count as things you have.',
+    stay:true,title:'Tick items as they go in the cart',body:()=>'Tick 2 items. In the store, ticking is how you keep your place, and ticked items count as things you have.',
     done:()=>haveCount()>=2,doIt:()=>{$$('#list input[id^="hv-"]:not(:checked):not(:disabled)').slice(0,Math.max(0,2-haveCount())).forEach(c=>c.click())}},
   {ch:3,screen:'plan',anchor:()=>cookTarget(),
     title:'Tick Cooked after you make a meal',body:()=>pickDay()?`Tap ${DAYS[bestDay()].slice(0,3)} to open ${DAYS[bestDay()]}, then mark its dinner as cooked. It looks like a checkbox, but it does more than that.`
@@ -6075,7 +6077,7 @@ const val=v=>typeof v==='function'?v():v;
 
 /* ---------- drawing ---------- */
 const SMOOTH=()=>matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth';
-let SHOWN=null;
+let SHOWN=null,STAYED=null;
 /* bring the highlighted control into view by scrolling the page (never a jump), once per control */
 function showIt(t,c){
   if(!t||!pvis(t))return;const el=t.__u?t.__u[0]:t;
@@ -6144,7 +6146,7 @@ function drawStep(s){
     <div class="csg-row">${waiting}<span class="csg-sp"></span>${n>0||s.ch>0?pbtn('btn sm','Back','prev'):''}${main}</div>`,val(s.title));
   c.__key=[val(s.title),s.body(),showNext,isDone].join('|');
   MODE='step:'+PR.step;
-  REPOS=()=>{let tt=null;try{tt=s.anchor()}catch(e){}tt=tt&&pvis(tt)?tt:null;mark(tt,false);if(CARD===c){const at=!isPhone()&&s.cardAt&&tt?s.cardAt():null;placeCard(c,at&&vis(at)?at:tt,sideFor(s,tt));if(at){const a=c.querySelector('.csg-arrow');if(a)a.hidden=true}keepIn(c);showIt(tt,c)}};
+  REPOS=()=>{let tt=null;try{tt=s.anchor()}catch(e){}tt=tt&&pvis(tt)?tt:null;mark(tt,false);if(CARD===c){const at=!isPhone()&&s.cardAt&&tt?s.cardAt():null;placeCard(c,at&&vis(at)?at:tt,sideFor(s,tt));if(at){const a=c.querySelector('.csg-arrow');if(a)a.hidden=true}keepIn(c);if(!(s.stay&&STAYED===PR.step)){showIt(tt,c);if(tt&&s.stay)STAYED=PR.step}}};
   REPOS();say(val(s.title)+'. '+plain(s.body()));
 }
 function drawNav(s){
@@ -6162,7 +6164,7 @@ function drawNav(s){
 function onCard(e){
   const b=e.target.closest('[data-csp]');if(!b)return;const a=b.dataset.csp,s=STEPS[PR.step];
   if(a==='next')advance();
-  else if(a==='prev'){if(PR.step>0){PR.step--;MODE='';PRE=null;prSave();showStep()}}
+  else if(a==='prev'){if(PR.step>0){PR.step--;STAYED=null;MODE='';PRE=null;prSave();showStep()}}
   else if(a==='doit'){try{s.doIt&&s.doIt()}catch(err){}setTimeout(check,500)}
   else if(a==='ai'||a==='hand'){if(s.choice&&s.choice.key==='spath')stPath(a);else prPath(a);MODE='';drawStep(s)}
   else if(a==='nextch'){PR.view='step';prSave();showStep()}
