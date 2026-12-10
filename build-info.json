@@ -3,12 +3,17 @@
   "appVersion": "1.7.0",
   "productionVersion": "1.7.0",
   "branch": "dev",
-  "commit": "ce53235",
-  "builtAt": "2026-12-10 20:32 UTC",
+  "commit": "93415c5",
+  "builtAt": "2026-12-10 23:18 UTC",
   "devUrl": "https://cookshiredev.github.io/",
   "productionUrl": "https://ash-hata.github.io/weekly-grocery-planner/",
   "productionHost": "ash-hata.github.io",
   "changesNotInProduction": [
+    {
+      "commit": "93415c5",
+      "date": "2026-12-10",
+      "subject": "Count practice week and tutorial video use (GoatCounter events)"
+    },
     {
       "commit": "ce53235",
       "date": "2026-12-10",

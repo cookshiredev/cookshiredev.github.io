@@ -397,27 +397,58 @@ html.phone #pappear p,html.phone #phelp p,html.phone #pdev p{margin:6px 12px 10p
 </style>
 <!-- /phone layout -->
 <!-- Anonymous visit counts (GoatCounter). Runs only on the live site (cookshire.site).
-     Sends only the section name that was opened (plan, recipes, shopping...), never anything typed or saved in the app. -->
+     Sends only fixed names: the section that was opened (plan, recipes, shopping...) and the events in EV below.
+     Never anything typed or saved in the app. -->
 <script>
 (function(){
-  if(location.hostname!=='cookshire.site'){window.PB_COUNT=function(){};return}
-  var q=[];
+  if(location.hostname!=='cookshire.site'){window.PB_COUNT=window.PB_EVENT=function(){};return}
+  /* the only events that can be sent; anything else is ignored */
+  var EV={
+    'welcome-shown':'Welcome popup shown (first visit)',
+    'welcome-skip':'Welcome: Skip, start planning',
+    'welcome-practice':'Welcome: Try a practice week',
+    'welcome-video':'Welcome: Watch the video guide',
+    'video-open-help':'Video opened from Help',
+    'video-play':'Video: started playing',
+    'video-25':'Video: reached 25%',
+    'video-50':'Video: reached 50%',
+    'video-75':'Video: reached 75%',
+    'video-complete':'Video: watched to the end',
+    'practice-start':'Practice week: started',
+    'practice-ch1-done':'Practice week: chapter 1 done',
+    'practice-ch2-done':'Practice week: chapter 2 done',
+    'practice-ch3-done':'Practice week: chapter 3 done',
+    'practice-complete':'Practice week: all 4 chapters done',
+    'practice-again':'Practice week: ran again',
+    'practice-quit-ch1':'Practice week: left in chapter 1',
+    'practice-quit-ch2':'Practice week: left in chapter 2',
+    'practice-quit-ch3':'Practice week: left in chapter 3',
+    'practice-quit-ch4':'Practice week: left in chapter 4'
+  };
+  var q=[],sent={};
   window.goatcounter={no_onload:true};
-  window.PB_COUNT=function(v){
+  function send(vars){
     var g=window.goatcounter;
-    if(g&&typeof g.count==='function'){try{g.count({path:'/'+v,title:v})}catch(e){}}
-    else q.push(v);
+    if(g&&typeof g.count==='function'){try{g.count(vars)}catch(e){}}
+    else q.push(vars);
+  }
+  /* a section of the app was opened */
+  window.PB_COUNT=function(v){send({path:'/'+v,title:v})};
+  /* something happened, counted once per page load so a replay or a second click isn't counted twice */
+  window.PB_EVENT=function(name){
+    if(!EV.hasOwnProperty(name)||sent[name])return;sent[name]=1;
+    send({path:name,title:EV[name],event:true});
   };
   var s=document.createElement('script');
   s.async=true;s.src='https://gc.zgo.at/count.js';
   s.setAttribute('data-goatcounter','https://cookshire.goatcounter.com/count');
-  s.onload=function(){q.splice(0).forEach(window.PB_COUNT)};
+  s.onload=function(){q.splice(0).forEach(send)};
   document.head.appendChild(s);
 })();
 </script>
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23D9480F'/%3E%3Ctext x='32' y='41' font-family='Arial,sans-serif' font-size='22' font-weight='700' text-anchor='middle' fill='white'%3EDEV%3C/text%3E%3C/svg%3E" type="image/svg+xml">
-<script>window.COOKSHIRE_ENV={"environment": "development", "appVersion": "1.7.0", "productionVersion": "1.7.0", "branch": "dev", "commit": "ce53235", "builtAt": "2026-12-10 20:32 UTC", "devUrl": "https://cookshiredev.github.io/", "productionUrl": "https://ash-hata.github.io/weekly-grocery-planner/", "productionHost": "ash-hata.github.io", "changesNotInProduction": [{"commit": "ce53235", "date": "2026-12-10", "subject": "Add anonymous visit counts with GoatCounter (live site only)"}]};</script>
+<script>window.COOKSHIRE_ENV={"environment": "development", "appVersion": "1.7.0", "productionVersion": "1.7.0", "branch": "dev", "commit": "93415c5", "builtAt": "2026-12-10 23:18 UTC", "devUrl": "https://cookshiredev.github.io/", "productionUrl": "https://ash-hata.github.io/weekly-grocery-planner/", "productionHost": "ash-hata.github.io", "changesNotInProduction": [{"commit": "93415c5", "date": "2026-12-10", "subject": "Count practice week and tutorial video use (GoatCounter events)"}, {"commit": "ce53235", "date": "2026-12-10", "subject": "Add anonymous visit counts with GoatCounter (live site only)"}]};</script>
 </head>
 <body>
 
@@ -4370,7 +4401,7 @@ renderAll(true);
     </div>
     <div class="introtext">
       <h3>A Few Things to Know Before You Get Started</h3>
-      <p><b>No account or sign-up required!</b> Cookshire saves your information locally in your browser, rather than storing it in a central database. This means the developer does not have access to your saved household information, grocery budget, recipes, meal plans, or shopping lists. To see how many people use the app, Cookshire counts anonymous visits with GoatCounter: which section was opened, the browser and screen size, approximate country, and the website a visitor came from. Nothing you enter or save in Cookshire is included, and no cookies are used.</p>
+      <p><b>No account or sign-up required!</b> Cookshire saves your information locally in your browser, rather than storing it in a central database. This means the developer does not have access to your saved household information, grocery budget, recipes, meal plans, or shopping lists. To see how many people use the app, Cookshire counts anonymous visits with GoatCounter: which section was opened, whether the tutorial video and practice week were used (and how far), the browser and screen size, approximate country, and the website a visitor came from. Nothing you enter or save in Cookshire is included, and no cookies are used.</p>
       <p><b>Your data stays in your browser.</b> Because your information is saved locally, it won't automatically transfer if you switch browsers or devices. Clearing your browser's data may also erase your Cookshire information. To move your information to another browser or device, or to keep a backup, use the app's Export feature to save your data and then Import it when you're ready.</p>
       <p><b>Using AI is optional.</b> Cookshire includes tools that let you use an AI assistant to help with things like importing recipes and researching grocery prices, but you can also enter information manually. If you choose to share information with an AI tool, anything you submit is subject to that provider's own privacy policy and data-handling practices.</p>
       <p><b>Make it your own.</b> Cookshire starts with default household and quantity settings to give you a starting point. You can adjust these in Settings to better reflect your household, preferences, and needs.</p>
@@ -4444,9 +4475,9 @@ renderAll(true);
   }
   window.openIntro=openIntro;window.closeIntro=closeIntro;
   // first visit: choose how to start
-  document.getElementById('introSkip').addEventListener('click',closeIntro);
-  document.getElementById('introPractice').addEventListener('click',()=>{closeIntro();setTimeout(()=>{if(window.CSGuide&&CSGuide.practice)CSGuide.practice.start()},150)});
-  document.getElementById('introWatch').addEventListener('click',()=>{dlg.classList.remove('welcome');const m=isPhone();dlg.classList.toggle('mobile',m);pickVideo(m?'phone':'desk');
+  document.getElementById('introSkip').addEventListener('click',()=>{window.PB_EVENT&&PB_EVENT('welcome-skip');closeIntro()});
+  document.getElementById('introPractice').addEventListener('click',()=>{window.PB_EVENT&&PB_EVENT('welcome-practice');closeIntro();setTimeout(()=>{if(window.CSGuide&&CSGuide.practice)CSGuide.practice.start()},150)});
+  document.getElementById('introWatch').addEventListener('click',()=>{window.PB_EVENT&&PB_EVENT('welcome-video');dlg.classList.remove('welcome');const m=isPhone();dlg.classList.toggle('mobile',m);pickVideo(m?'phone':'desk');
     try{const b=dlg.querySelector('.introbody');if(b)b.scrollTop=0;vid.play().catch(()=>{})}catch(e){}});
   document.getElementById('introClose').addEventListener('click',closeIntro);
   document.getElementById('introDone').addEventListener('click',closeIntro);
@@ -4466,8 +4497,13 @@ renderAll(true);
   const src=vid.querySelector('source');
   const fail=()=>{document.getElementById('introFallback').hidden=false;vid.hidden=true;wrap.style.aspectRatio='auto'};
   if(src)src.addEventListener('error',fail);vid.addEventListener('error',fail);
-  window.PB_OPEN_INTRO=m=>openIntro(m||'video');   // the ⓘ menu's "Welcome & tutorial video" calls this
-  if(!seen())setTimeout(()=>{if(!seen())openIntro('welcome')},350);
+  window.PB_OPEN_INTRO=m=>{m=m||'video';if(m==='video'&&!dlg.open)window.PB_EVENT&&PB_EVENT('video-open-help');openIntro(m)};   // the ⓘ menu's "Welcome & tutorial video" calls this
+  if(!seen())setTimeout(()=>{if(!seen()){window.PB_EVENT&&PB_EVENT('welcome-shown');openIntro('welcome')}},350);
+  /* how much of the tutorial video was watched: started, then 25/50/75%, then the end */
+  vid.addEventListener('play',()=>{window.PB_EVENT&&PB_EVENT('video-play')});
+  vid.addEventListener('timeupdate',()=>{const d=vid.duration;if(!d||!isFinite(d)||!window.PB_EVENT)return;const f=vid.currentTime/d;
+    if(f>=.25)PB_EVENT('video-25');if(f>=.5)PB_EVENT('video-50');if(f>=.75)PB_EVENT('video-75')});
+  vid.addEventListener('ended',()=>{window.PB_EVENT&&PB_EVENT('video-complete')});
 })();
 
 /* ---------- What's new, update notices and advance warnings ----------
@@ -5930,11 +5966,13 @@ function practiceStart(){
   if(!lsSet('grocery-planner-v1',JSON.stringify(riveraData()))||!lsSet('cookshire-guide-v1',JSON.stringify(g))){practiceRestore(false);return}
   lsSet('grocery-planner-photos',null);
   PR={on:true,step:0,tab,at:now(),stats:{}};prSave();ssSet(tab);
+  window.PB_EVENT&&PB_EVENT('practice-start');
   location.hash='#/plan';location.reload();
 }
 /* finish or leave: put the person's own data back exactly as it was */
 function practiceRestore(finished){
   window.__csSwap=true;
+  if(!finished&&PR&&PR.on&&PR.view!=='wrap'){const st=STEPS[PR.step]||STEPS[STEPS.length-1];window.PB_EVENT&&PB_EVENT('practice-quit-ch'+((PR.view==='win'?(PR.winCh||0)+1:st.ch)+1))}
   let saved=null;try{saved=JSON.parse(lsGet(PSAVED)||'null')}catch(e){}
   if(saved&&saved.keys){
     Object.keys(saved.keys).forEach(k=>lsSet(k,saved.keys[k]));
@@ -6208,8 +6246,8 @@ function prPath(p){
 function advance(){
   const s=STEPS[PR.step];if(s&&s.after)try{s.after()}catch(e){}
   PR.step++;MODE='';PRE=null;const nx=STEPS[PR.step];
-  if(!nx){showWrap();return}
-  if(nx.ch!==s.ch){showWin(s.ch);return}
+  if(!nx){window.PB_EVENT&&PB_EVENT('practice-complete');showWrap();return}
+  if(nx.ch!==s.ch){window.PB_EVENT&&PB_EVENT('practice-ch'+(s.ch+1)+'-done');showWin(s.ch);return}
   prSave();showStep();
 }
 function check(){
@@ -6258,7 +6296,7 @@ function practiceAgain(){
   /* the Riveras' data again, from the start; the person's own data stays set aside */
   window.__csSwap=true;
   lsSet('grocery-planner-v1',JSON.stringify(riveraData()));
-  PR={on:true,step:0,tab:PR.tab,at:now(),stats:{}};prSave();
+  PR={on:true,step:0,tab:PR.tab,at:now(),stats:{}};prSave();window.PB_EVENT&&PB_EVENT('practice-again');
   location.hash='#/plan';location.reload();
 }
 function askQuit(){
