@@ -1,14 +1,19 @@
 {
   "environment": "development",
-  "appVersion": "1.6.0",
+  "appVersion": "1.7.0",
   "productionVersion": "1.6.0",
   "branch": "dev",
-  "commit": "6ccb086",
-  "builtAt": "2026-12-10 04:58 UTC",
+  "commit": "c5ff2a2",
+  "builtAt": "2026-12-10 05:03 UTC",
   "devUrl": "https://cookshiredev.github.io/",
   "productionUrl": "https://ash-hata.github.io/weekly-grocery-planner/",
   "productionHost": "ash-hata.github.io",
   "changesNotInProduction": [
+    {
+      "commit": "c5ff2a2",
+      "date": "2026-12-09",
+      "subject": "Version 1.7.0 with patch notes"
+    },
     {
       "commit": "6ccb086",
       "date": "2026-12-09",
