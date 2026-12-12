@@ -3,12 +3,17 @@
   "appVersion": "1.7.1",
   "productionVersion": "1.7.1",
   "branch": "dev",
-  "commit": "326c494",
-  "builtAt": "2026-12-12 19:57 UTC",
+  "commit": "6e5886b",
+  "builtAt": "2026-12-12 20:25 UTC",
   "devUrl": "https://cookshiredev.github.io/",
   "productionUrl": "https://ash-hata.github.io/weekly-grocery-planner/",
   "productionHost": "ash-hata.github.io",
   "changesNotInProduction": [
+    {
+      "commit": "6e5886b",
+      "date": "2026-12-12",
+      "subject": "Receipt reader tuned to real receipts (Walmart, Publix, Fresh Value, online orders)"
+    },
     {
       "commit": "326c494",
       "date": "2026-12-12",

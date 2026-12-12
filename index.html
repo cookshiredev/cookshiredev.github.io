@@ -448,7 +448,7 @@ html.phone #pappear p,html.phone #phelp p,html.phone #pdev p{margin:6px 12px 10p
 </script>
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23D9480F'/%3E%3Ctext x='32' y='41' font-family='Arial,sans-serif' font-size='22' font-weight='700' text-anchor='middle' fill='white'%3EDEV%3C/text%3E%3C/svg%3E" type="image/svg+xml">
-<script>window.COOKSHIRE_ENV={"environment": "development", "appVersion": "1.7.1", "productionVersion": "1.7.1", "branch": "dev", "commit": "326c494", "builtAt": "2026-12-12 19:57 UTC", "devUrl": "https://cookshiredev.github.io/", "productionUrl": "https://ash-hata.github.io/weekly-grocery-planner/", "productionHost": "ash-hata.github.io", "changesNotInProduction": [{"commit": "326c494", "date": "2026-12-12", "subject": "Receipts, steps 1-3: price history, receipt reader, matching (no screens yet)"}, {"commit": "14c94c7", "date": "2026-12-12", "subject": "Accessibility: WCAG 2.2 AA everywhere, AAA on the simpler screens"}]};</script>
+<script>window.COOKSHIRE_ENV={"environment": "development", "appVersion": "1.7.1", "productionVersion": "1.7.1", "branch": "dev", "commit": "6e5886b", "builtAt": "2026-12-12 20:25 UTC", "devUrl": "https://cookshiredev.github.io/", "productionUrl": "https://ash-hata.github.io/weekly-grocery-planner/", "productionHost": "ash-hata.github.io", "changesNotInProduction": [{"commit": "6e5886b", "date": "2026-12-12", "subject": "Receipt reader tuned to real receipts (Walmart, Publix, Fresh Value, online orders)"}, {"commit": "326c494", "date": "2026-12-12", "subject": "Receipts, steps 1-3: price history, receipt reader, matching (no screens yet)"}, {"commit": "14c94c7", "date": "2026-12-12", "subject": "Accessibility: WCAG 2.2 AA everywhere, AAA on the simpler screens"}]};</script>
 </head>
 <body>
 
@@ -3770,24 +3770,32 @@ function setCurrentFromReceipt(sid,k,o){
 
 /* ---- reading receipt text ----
    Works on text from any source: on-device recognition, a PDF's own text, a pasted digital receipt, or typed lines.
-   Every line is sorted into item, discount, quantity detail, subtotal, tax, total, payment or other. Nothing is saved here. */
-const RC_CHAINS=[['aldi','Aldi'],['walmart','Walmart'],['wal-mart','Walmart'],['publix','Publix'],['food city','Food City'],['fresh value','Fresh Value'],['kroger','Kroger'],['target','Target'],['winn-dixie','Winn-Dixie'],['winn dixie','Winn-Dixie'],["sam's club",'Sam\'s Club'],['costco','Costco'],['piggly wiggly','Piggly Wiggly'],['dollar general','Dollar General'],['whole foods','Whole Foods'],["trader joe",'Trader Joe\'s'],['lidl','Lidl'],['save a lot','Save A Lot'],['save-a-lot','Save A Lot'],['food lion','Food Lion'],['h-e-b','H-E-B'],['heb ','H-E-B'],['safeway','Safeway'],['meijer','Meijer'],['hy-vee','Hy-Vee'],['wegmans','Wegmans'],['sprouts','Sprouts'],['instacart','Instacart']];
+   Two layouts are understood: register receipts (one line per item, price at the end) and online-order receipts
+   ("1 x $3.31", "1.41 lb x $7.19", "Sale savings: $1.55"). Nothing is saved here. */
+const RC_CHAINS=[['aldi','Aldi'],['walmart','Walmart'],['publix','Publix'],['foodcity','Food City'],['freshvalue','Fresh Value'],['kroger','Kroger'],['target','Target'],['winndixie','Winn-Dixie'],['samsclub','Sam\'s Club'],['costco','Costco'],['pigglywiggly','Piggly Wiggly'],['dollargeneral','Dollar General'],['wholefoods','Whole Foods'],['traderjoe','Trader Joe\'s'],['lidl','Lidl'],['savealot','Save A Lot'],['foodlion','Food Lion'],['heb','H-E-B'],['safeway','Safeway'],['meijer','Meijer'],['hyvee','Hy-Vee'],['wegmans','Wegmans'],['sprouts','Sprouts'],['instacart','Instacart']];
 const RC_MON={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,sept:9,oct:10,nov:11,dec:12};
-const RC_MONEY=/(-?)\$?\s?(\d{1,4}(?:,\d{3})*\.\d{2})(-?)(?:\s*[A-Z]{1,2}\b)?\s*$/;
-const RC_SKIP=/\b(subtotal|sub total|sub-total|total|tax|balance|change due|change|cash|tend(?:er|ered)?|visa|mastercard|master card|debit|credit|amex|discover|ebt|snap|card ?#|acct|account|auth|approval|appr|ref ?#|reference|terminal|term ?#|tran|trans|seq|cashier|operator|served by|lane|register|reg ?#|store ?#|st ?#|loyalty|member|rewards?|points|items sold|# ?items|item count|thank you|thanks|survey|receipt|return policy|returns|tel|phone|www\.|\.com|feedback|validation|aid|tvr|tsi|mode|chip|contactless|tap|signature|pin|verified|tc ?#|op ?#|te ?#|tr ?#)\b/i;
-const RC_DISC=/\b(savings?|you saved|saved|discount|disc|coupon|cpn|promo|instant savings|markdown|mkdn|price cut|bogo|b1g1|buy one get one|bonus buy|digital|clip|club price|sale|special|deal|rollback|mfr|manufacturer)\b/i;
-const RC_ADDR=/^\d{2,6}\s+\w+.*\b(st|street|ave|avenue|rd|road|hwy|highway|blvd|pkwy|parkway|dr|drive|ln|lane|way|pike|plaza|ctr|center)\b\.?\s*$/i,RC_ZIP=/\b[A-Z]{2}\s+\d{5}(?:-\d{4})?\s*$/;
+/* the amount at the end of a line; up to 5 short leftovers after it (tax flags like "t F", "T1FW", or stray marks from a photo) */
+const RC_MONEY=/(-?)[$£]?\s?(\d{1,4}(?:,\d{3})*\.\d{2})(-?)((?:\s*(?![-$]?\d*\.\d{2})\S{1,4}){0,5})\s*$/;
+const RC_SKIP=/\b(change due|change|cash|tender|tendered|credit tend|debit tend|cash tend|visa|mastercard|master card|debit|credit|amex|discover|ebt|snap|card ?#|card|acct|account|auth|approval|appr|ref ?#|reference|terminal|term ?#|trs ?#|tr ?#|te ?#|op ?#|st ?#|tc ?#|tch ?#|inv ?#|seq|sequence|cashier|operator|served by|checked by|basket|lane|register|reg ?#|store ?#|mgr|manager|loyalty|member ?#|rewards? ?#|points|items sold|# ?items|item count|items found|adjustments|thank you|thanks|survey|receipt|return policy|returns|tel|phone|www\.|\.com|feedback|validation|aid|tvr|tsi|mode|network|label|result|tender|entry method|trace|presto|contactless|cntctless|issuer|signature|pin verified|verified by|delivered|placed on|learn more|see more|original charge|charged|authorized|statement|hold|business days|ending in|chip read)\b/i;
+const RC_ADDR=/^\d{2,6}\s+\w+.*\b(st|street|ave|avenue|rd|road|hwy|highway|blvd|pkwy|parkway|dr|drive|ln|lane|way|pike|plaza|ctr|center)\b\.?\s*$/i,RC_ZIP=/\b[A-Z]{2}\s*,?\s+\d{5}(?:-\d{4})?\s*$/i,RC_PHONE=/\b\d{3}[-.\s]\d{3}[-.\s]\d{4}\b/;
+/* discounts that come off the printed price, even when the minus sign is missing */
+const RC_SUB=/\b(promotion|promo|coupon|cpn|discount|disc|bogo|b1g1|digital|instant savings|price cut|mfr|manufacturer|sc savings|card savings)\b/i;
+/* savings printed for information: the printed price already includes them */
+const RC_INFO=/\b(you saved|saved|markdown|[a-z]?arkd[o0]wn|mark down|mkdn|sale savings|savings|club price|member price|special price|rollback|was)\b/i;
+const RC_FEE=/\b(cost plus|bag fee|bag charge|bags?|delivery fee|service fee|driver tip|tip|bottle deposit|deposit|crv|fuel surcharge|small order fee|checkout fee)\b/i;
 const rcMoney=s=>{const m=String(s).match(RC_MONEY);if(!m)return null;const v=+m[2].replace(/,/g,'');return (m[1]||m[3])?-v:v};
+const rcAll=s=>(String(s).match(/-?[$£]?\d{1,4}(?:,\d{3})*\.\d{2}-?/g)||[]).map(x=>{const n=+x.replace(/[^\d.]/g,'');return /-/.test(x)?-n:n});
+const rcLetters=s=>String(s).toLowerCase().replace(/[^a-z]/g,'');
 /* "16OZ" -> "16 oz"; "1GAL" -> "1 gal" so the app's size reader can use it */
 function rcSize(desc){
-  const t=' '+String(desc).toLowerCase().replace(/(\d)(fl ?oz|oz|lbs?|ct|gal|pk|qt|pt|ml|l|dz|doz|count|ea)\b/g,'$1 $2')+' ';
+  const t=' '+String(desc).toLowerCase().replace(/[()~]/g,' ').replace(/(\d)\s*(fl ?oz|oz|lbs?|ct|gal|pk|qt|pt|ml|l|dz|doz|count|ea)\b/g,'$1 $2')+' ';
   const m=t.match(/\b(\d+(?:\.\d+)?\s*(?:x|×)\s*\d+(?:\.\d+)?\s*(?:fl oz|oz|lb|ct|ml|l)|\d+(?:\.\d+)?\s*(?:fl oz|oz|lbs?|ct|gal|pk|qt|pt|ml|l|dz|doz|count))\b/);
-  return m?m[1].replace('dz','dozen').replace(/\bdoz\b/,'dozen'):'';
+  return m?m[1].replace(/\bdz\b|\bdoz\b/,'dozen'):'';
 }
-/* quantity or weight detail: "2 @ 3.49", "2 x 3.49", "2 for 5.00", "1.32 lb @ 2.99 /lb", "QTY 2" */
+/* quantity or weight detail: "2 @ 3.49", "2 x 3.49", "2 for 5.00", "1.32 lb @ 2.99 /lb", "1.41 lb x $7.19", "QTY 2" */
 function rcDetail(s){
-  const t=String(s).toLowerCase().replace(/\$/g,'');
-  let m=t.match(/^\s*(\d+(?:\.\d+)?)\s*(lb|lbs|kg|oz)\s*(?:@|x|at)\s*(\d*\.\d{2})\s*\/\s*(lb|lbs|kg|oz)/);
+  const t=String(s).toLowerCase().replace(/\$/g,'').replace(/(\d)\s*[1i]b\b/g,'$1 lb');
+  let m=t.match(/^\s*(\d+(?:\.\d+)?)\s*(lb|lbs|kg|oz)\s*(?:@|x|at)\s*(\d*\.\d{2})(?:\s*\/\s*(?:lb|lbs|kg|oz))?/);
   if(m)return {weight:+m[1],wunit:m[2].replace('lbs','lb'),unitPrice:+m[3]};
   m=t.match(/^\s*(\d{1,3})\s*(?:@|x|×|at)\s*(\d*\.\d{2})(?:\s*(?:ea|each))?\b/);
   if(m)return {qty:+m[1],unitPrice:+m[2]};
@@ -3802,57 +3810,77 @@ function rcDetailIn(desc){
   const m=String(desc).match(/(\d+(?:\.\d+)?\s*(?:lb|lbs|kg)\s*(?:@|x|at)\s*\$?\d*\.\d{2}\s*\/\s*(?:lb|lbs|kg)|\b\d{1,3}\s*(?:@|×)\s*\$?\d*\.\d{2}(?:\s*(?:ea|each))?)/i);
   return m?{det:rcDetail(m[1]),rest:String(desc).replace(m[1],' ').replace(/\s{2,}/g,' ').trim()}:null;
 }
-/* clean an item description: drop item codes (long digit runs), tax flags, stray symbols */
+/* clean an item description: drop the amount, item codes, tax flags and stray marks */
 function rcDesc(s){
-  return String(s).replace(RC_MONEY,'').replace(/\b\d{5,14}[A-Z]{0,2}\b/g,' ').replace(/[*#]+/g,' ').replace(/\s+[A-Z]\s*$/,'').replace(/\s{2,}/g,' ').trim();
+  return String(s).replace(RC_MONEY,'').replace(/\b\d{5,14}[A-Z]{0,2}\b/g,' ').replace(/[*#|{}\[\]<>]+/g,' ').replace(/\s+[A-Za-z]\s*$/,'').replace(/\s{2,}/g,' ').trim();
 }
 function rcDate(text){
   let m=text.match(/\b(20\d{2})-(\d{2})-(\d{2})\b/);if(m)return `${m[1]}-${m[2]}-${m[3]}`;
   m=text.match(/\b(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})\b/);
   if(m){let y=+m[3];if(y<100)y+=2000;const mo=+m[1],d=+m[2];if(mo>=1&&mo<=12&&d>=1&&d<=31&&y>=2000&&y<2100)return `${y}-${String(mo).padStart(2,'0')}-${String(d).padStart(2,'0')}`}
-  m=text.match(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?\s+(\d{1,2}),?\s+(20\d{2})\b/i);
+  m=text.match(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(20\d{2})\b/i);
   if(m)return `${m[3]}-${String(RC_MON[m[1].toLowerCase()]).padStart(2,'0')}-${String(+m[2]).padStart(2,'0')}`;
   return '';
 }
+/* the store: one of yours first, then a known chain; letters only, so "WAL*MART" and a smudged "FRES/H-VALUE" still match */
 function rcStore(lines){
-  const head=lines.slice(0,8).join(' \n ').toLowerCase(),all=lines.join(' \n ').toLowerCase();
-  const mine=(S.stores||[]).find(st=>{const n=st.name.toLowerCase().replace(/\s*\(.*\)\s*/,'').trim();return n.length>2&&head.includes(n)})||(S.stores||[]).find(st=>{const n=st.name.toLowerCase().replace(/\s*\(.*\)\s*/,'').trim();return n.length>2&&all.includes(n)});
+  const head=rcLetters(lines.slice(0,8).join(' ')),all=rcLetters(lines.join(' '));
+  const nm=st=>rcLetters(st.name.replace(/\(.*\)/,''));
+  const mine=(S.stores||[]).find(st=>nm(st).length>2&&head.includes(nm(st)))||(S.stores||[]).find(st=>nm(st).length>2&&all.includes(nm(st)));
   if(mine)return {name:mine.name,sid:mine.id};
-  const c=RC_CHAINS.find(([w])=>head.includes(w))||RC_CHAINS.find(([w])=>all.includes(w));
-  if(c){const same=(S.stores||[]).find(st=>st.name.toLowerCase().startsWith(c[1].toLowerCase()));return {name:c[1],sid:same?same.id:null}}
+  /* a smudged name with one letter wrong ("PUBIIX") still counts, for names of 5 letters or more */
+  const near=(hay,w)=>{if(w.length<5)return false;for(let L=w.length-1;L<=w.length+1;L++)for(let i=0;i+L<=hay.length;i++){if(lev(hay.slice(i,i+L),w)<=1)return true}return false};
+  const lev=(a,b)=>{const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length]};
+  const c=RC_CHAINS.find(([w])=>head.includes(w))||RC_CHAINS.find(([w])=>all.includes(w))||RC_CHAINS.find(([w])=>near(head,w));
+  if(c){const same=(S.stores||[]).find(st=>rcLetters(st.name).startsWith(rcLetters(c[1])));return {name:c[1],sid:same?same.id:null}}
   return {name:'',sid:null};
 }
-function parseReceipt(text){
-  const raw=String(text||'').replace(/\r/g,'').split('\n').map(l=>l.replace(/\t/g,' ').replace(/\s+/g,' ').trim()).filter(Boolean);
-  const out={store:'',sid:null,date:'',subtotal:null,tax:null,total:null,lines:[],orderDiscounts:[],ignored:[],warnings:[]};
-  const st=rcStore(raw);out.store=st.name;out.sid=st.sid;out.date=rcDate(raw.join('\n'));
+const rcIsOnline=raw=>raw.filter(l=>/\b\d+(?:\.\d+)?\s*(?:lb|[1i]b)?\s*x\s*\$\d/i.test(l)||/\bsale savings\b|\bbuy \d+,? get \d+\b|\bitems subtotal\b|\brefunded \d/i.test(l)).length>=2;
+function rcNew(desc,price,r){return {raw:r,desc,qty:1,weight:null,wunit:'',unitPrice:null,price,paid:price,regular:null,deal:null,saved:0,savedHow:'',size:rcSize(desc)}}
+function rcTotals(out,r,amt){
+  if(/\b(sub ?-?total|order total|merchandise total|items total|items subtotal|net cost)\b/i.test(r)&&amt!=null){if(out.subtotal==null)out.subtotal=Math.abs(amt);return true}
+  if(/\b(sales tax|food tax|tax)\b/i.test(r)&&!/\btaxable\b/i.test(r)&&amt!=null&&!RC_SUB.test(r)){out.tax=Math.round(((out.tax||0)+Math.abs(amt))*100)/100;return true}
+  if(/\b(total|balance|amount due|grand total)\b/i.test(r)&&!/\b(savings|saved|items?|count)\b/i.test(r)&&amt!=null){if(out.total==null)out.total=Math.abs(amt);return true}
+  return false;
+}
+function rcFee(out,r,amt){
+  if(!RC_FEE.test(r)||amt==null||RC_SUB.test(r))return false;
+  const pct=r.match(/cost plus\s*(\d{1,2})\s*%/i);if(pct)out.costPlus=+pct[1];
+  if(!out.fees.some(f=>Math.abs(f.amount-Math.abs(amt))<.005&&rcLetters(f.raw)===rcLetters(r)))out.fees.push({raw:r,amount:Math.abs(amt)});
+  return true;
+}
+/* register receipts */
+function rcRegister(raw,out){
   let last=null,pending=null,afterTotals=false,seenPrice=false;
-  const item=(desc0,price,r)=>{let desc=desc0,inl=rcDetailIn(desc0);if(inl&&inl.det)desc=inl.rest;
-    const it={raw:r,desc,qty:1,weight:null,wunit:'',unitPrice:null,price,paid:price,regular:null,deal:null,saved:0,size:rcSize(desc)};
-    if(inl&&inl.det){Object.assign(it,applyDetail(it,inl.det))}
-    else if(pending){Object.assign(it,applyDetail(it,pending));pending=null}
-    out.lines.push(it);last=it;return it};
   const applyDetail=(it,d)=>{const o={};
     if(d.weight){o.weight=d.weight;o.wunit=d.wunit;o.unitPrice=d.unitPrice;if(it.price==null){o.price=o.paid=Math.round(d.weight*d.unitPrice*100)/100}}
     if(d.qty){o.qty=d.qty;if(d.unitPrice){o.unitPrice=d.unitPrice;if(it.price==null)o.price=o.paid=Math.round(d.qty*d.unitPrice*100)/100}}
     if(d.multi){o.deal='multi';o.multi=d.multi;o.multiPrice=d.multiPrice}
     return o};
+  const item=(desc0,price,r)=>{let desc=desc0;const inl=rcDetailIn(desc0);if(inl&&inl.det)desc=inl.rest;
+    const it=rcNew(desc,price,r);
+    if(inl&&inl.det)Object.assign(it,applyDetail(it,inl.det));
+    else if(pending){Object.assign(it,applyDetail(it,pending));pending=null}
+    out.lines.push(it);last=it;return it};
   for(const r of raw){
     const det=rcDetail(r);let amt=rcMoney(r);
     /* "2 @ 5.49": the only amount is the unit price, not a line total */
-    if(det&&amt!=null&&(det.unitPrice!=null||det.multiPrice!=null)&&(r.match(/\d*\.\d{2}/g)||[]).length===1)amt=null;
-    /* totals and tax */
-    if(/\b(sub ?-?total|order total|merchandise total|items total)\b/i.test(r)&&amt!=null){out.subtotal=Math.abs(amt);afterTotals=true;last=null;continue}
-    if(/\b(sales tax|tax)\b/i.test(r)&&!/\btaxable\b/i.test(r)&&amt!=null&&!RC_DISC.test(r)){out.tax=(out.tax||0)+Math.abs(amt);last=null;continue}
-    if(/\b(total|balance|amount due|grand total)\b/i.test(r)&&!/\b(savings|saved|items?)\b/i.test(r)&&amt!=null){if(out.total==null)out.total=Math.abs(amt);afterTotals=true;last=null;continue}
-    /* discounts: attach to the item right above, otherwise they apply to the whole order */
-    if(RC_DISC.test(r)&&(amt==null||amt<0||/\b(savings?|saved|coupon|cpn|bogo|b1g1|discount|mkdn|markdown|price cut|promo|digital)\b/i.test(r))&&!(det&&det.multi)){
+    if(det&&amt!=null&&(det.unitPrice!=null||det.multiPrice!=null)&&rcAll(r).length===1)amt=null;
+    if(rcTotals(out,r,amt)){afterTotals=true;last=null;continue}
+    if(rcFee(out,r,amt))continue;
+    /* discounts and savings: they belong to the item right above */
+    const sub=RC_SUB.test(r),info=!sub&&RC_INFO.test(r);
+    if((sub||info||(amt!=null&&amt<0&&last&&!afterTotals))&&!(det&&det.multi)){
+      if(afterTotals||!last){out.ignored.push(r);continue}
       const v=amt==null?null:Math.abs(amt);
-      const kind=/\b(bogo|b1g1|buy one get one|bonus buy)\b/i.test(r)?'bogo':/\b\d+\s*(?:\/|for)\s*\$?\d/i.test(r)?'multi':'sale';
-      if(v==null){if(last&&!afterTotals&&kind!=='sale')last.deal=kind;else out.ignored.push(r);continue}
-      if(/\byou saved|total savings|your savings|savings total|saved today\b/i.test(r)&&(afterTotals||!last)){out.ignored.push(r);continue}
-      if(last&&!afterTotals){last.saved=Math.round((last.saved+v)*100)/100;last.regular=last.price;last.paid=Math.round((last.price-last.saved)*100)/100;last.deal=last.deal||kind;continue}
-      out.orderDiscounts.push({raw:r,amount:v});continue;
+      const kind=/\b(bogo|b1g1|buy one get one|buy 1,? get 1|bonus buy)\b/i.test(r)?'bogo':/\b\d+\s*(?:\/|for)\s*\$?\d/i.test(r)?'multi':'sale';
+      if(v==null||last.price==null){if(kind!=='sale')last.deal=kind;out.ignored.push(r);continue}
+      /* a minus sign, or a promotion-type line, means it comes off; plain "you saved" or "markdown" means it already did */
+      const how=(amt<0||sub)?'sub':'info';
+      last.saved=Math.round((last.saved+v)*100)/100;last.savedHow=how;last.deal=last.deal||kind;
+      if(how==='sub'){last.regular=last.price;last.paid=Math.round((last.price-last.saved)*100)/100}
+      else{last.paid=last.price;last.regular=Math.round((last.price+last.saved)*100)/100}
+      continue;
     }
     /* quantity / weight detail lines */
     if(det&&!det.multi&&(amt==null||(det.unitPrice!=null&&Math.abs(Math.abs(amt)-(det.qty||det.weight)*det.unitPrice)<.06&&!/[a-z]{3,}/i.test(r.replace(/\b(lb|lbs|kg|oz|ea|each|qty|at|for)\b/gi,''))))){
@@ -3867,32 +3895,85 @@ function parseReceipt(text){
     }
     if(det&&det.multi&&last&&!afterTotals){Object.assign(last,applyDetail(last,det));continue}
     /* everything that isn't an item */
-    if(RC_SKIP.test(r)||RC_ADDR.test(r)||RC_ZIP.test(r)||/^[\d\s\-:\/#*.]+$/.test(r)||/\b\d{1,2}:\d{2}(:\d{2})?\s*(am|pm)?\b/i.test(r)&&amt==null){out.ignored.push(r);continue}
+    if(RC_SKIP.test(r)||RC_ADDR.test(r)||RC_ZIP.test(r)||RC_PHONE.test(r)||/^[\d\s\-:\/#*.,;|'"`~_=+()]+$/.test(r)||(/\b\d{1,2}:\d{2}(:\d{2})?\s*(am|pm)?\b/i.test(r)&&amt==null)){out.ignored.push(r);continue}
     if(afterTotals){out.ignored.push(r);continue}
-    /* an item line: a description, usually with a price at the end */
     const desc=rcDesc(r);
     if(!/[a-z]{2,}/i.test(desc)){out.ignored.push(r);continue}
-    if(amt!=null&&amt<0){if(last&&!afterTotals){last.saved=Math.round((last.saved+Math.abs(amt))*100)/100;last.regular=last.price;last.paid=Math.round((last.price-last.saved)*100)/100;last.deal=last.deal||'sale'}else out.orderDiscounts.push({raw:r,amount:Math.abs(amt)});continue}
     if(amt==null){/* a name on its own line gets its price from the next detail line; before any price it's the store's heading */if(!seenPrice){out.ignored.push(r);continue}item(desc,null,r);continue}
     seenPrice=true;item(desc,amt,r);
   }
+}
+/* online-order receipts: name (may wrap), "1 x $3.31" or "1.41 lb x $7.19", the price paid, and deal lines */
+function rcOnline(raw,out){
+  let cur=null,skipping=false,afterTotals=false;
+  const close=()=>{if(!cur)return;if(cur.refunded)out.ignored.push(cur.desc+' (refunded, not charged)');else if(cur.desc)out.lines.push(cur);cur=null};
+  for(const r0 of raw){
+    const r=r0.replace(/^[\s✓✔√v\/=\-—–>»·•]+(?=[A-Za-z$\d])/u,'').trim();if(!r)continue;
+    const amt=rcMoney(r),all=rcAll(r),det=rcDetail(r);
+    if(/\bnot charged\b|\badjustments\b/i.test(r)&&!/\$/.test(r)){close();skipping=true;continue}
+    if(/\bitems found\b/i.test(r)){close();skipping=false;continue}
+    if(rcTotals(out,r,amt)){close();afterTotals=true;continue}
+    if(afterTotals){if(!rcFee(out,r,amt))out.ignored.push(r0);continue}
+    if(rcFee(out,r,amt)){close();continue}
+    if(/\brefunded\b/i.test(r)){if(cur)cur.refunded=true;continue}
+    if(skipping){if(/[a-z]{3,}/.test(r)&&!/\$/.test(r)&&!(cur&&!cur.qtySeen)){close();cur=Object.assign(rcNew(r,null,r0),{refunded:true})}else if(cur)cur.desc+=' '+r;continue}
+    /* category headings are in capitals with no price */
+    if(!/[a-z]/.test(r)&&/[A-Z]{3,}/.test(r)&&!all.length){close();continue}
+    if(/\bbuy \d+,? get \d+( free)?\b|\bbogo\b/i.test(r)){if(cur)cur.deal='bogo';continue}
+    const sv=r.match(/\b(?:sale |club |digital )?savings?:?\s*\$?(\d+\.\d{2})/i);
+    if(sv&&cur){cur.saved=Math.round((cur.saved+ +sv[1])*100)/100;cur.savedHow='info';cur.deal=cur.deal||'sale';continue}
+    if(RC_SKIP.test(r)&&!all.length){out.ignored.push(r0);continue}
+    if(det&&cur){Object.assign(cur,det.weight?{weight:det.weight,wunit:det.wunit,unitPrice:det.unitPrice}:det.qty?{qty:det.qty,unitPrice:det.unitPrice??null}:{});cur.qtySeen=true;
+      const rest=det.unitPrice!=null&&all.length&&Math.abs(Math.abs(all[0])-det.unitPrice)<.005?all.slice(1):all;if(rest.length){cur.price=cur.paid=Math.abs(rest.at(-1))}continue}
+    const words=(r.replace(/-?[$£]?\d[\d,]*\.\d{2}-?/g,' ').match(/[A-Za-z]{3,}/g)||[]).filter(w=>!/^(lb|lbs|ea|each)$/i.test(w));
+    if(all.length&&words.length<2){/* price-only line, or a garbled quantity line ending in the price */
+      if(cur){cur.price=cur.paid=Math.abs(all.at(-1));if(all.length>1&&!cur.qtySeen)cur.listPrice=Math.abs(all[0])}continue}
+    /* a name line: starts a new item unless the current one is still waiting for its quantity line */
+    const name=r.replace(/\s*[$£]\s?\d[\d,]*(?:\.\d{2})?\s*$/,'').trim();
+    if(cur&&!cur.qtySeen&&cur.price==null&&!cur.saved&&!cur.deal){cur.desc+=' '+name;cur.size=rcSize(cur.desc);if(all.length)cur.listPrice=Math.abs(all.at(-1));continue}
+    close();cur=rcNew(name,null,r0);cur.size=rcSize(name);if(all.length)cur.listPrice=Math.abs(all.at(-1));
+  }
+  close();
+  /* online receipts show the price after the sale; the sale savings line says how much was taken off */
+  out.lines.forEach(it=>{if(it.price!=null&&it.saved>0){it.paid=it.price;it.regular=Math.round((it.price+it.saved)*100)/100}
+    if(it.deal==='bogo'&&it.qty===1&&it.unitPrice==null&&it.listPrice&&it.price!=null&&Math.abs(it.listPrice-it.price)<.01){it.unitPrice=it.price;it.qty=2}
+    if(it.deal==='bogo'&&it.qty>=1&&it.unitPrice&&it.price!=null){it.regular=Math.round(it.unitPrice*Math.max(it.qty,1)*100)/100;if(it.qty===1&&it.price<it.unitPrice-.01){it.qty=2;it.regular=Math.round(it.unitPrice*2*100)/100}}
+    delete it.qtySeen;delete it.refunded;delete it.listPrice});
+}
+function parseReceipt(text){
+  const raw=String(text||'').replace(/\r/g,'').split('\n').map(l=>l.replace(/\t/g,' ').replace(/\s+/g,' ').trim()).filter(Boolean);
+  const out={store:'',sid:null,date:'',subtotal:null,tax:null,total:null,lines:[],orderDiscounts:[],fees:[],costPlus:null,unpriced:[],ignored:[],warnings:[],layout:''};
+  const st=rcStore(raw);out.store=st.name;out.sid=st.sid;out.date=rcDate(raw.join('\n'));
+  out.layout=rcIsOnline(raw)?'online':'register';
+  (out.layout==='online'?rcOnline:rcRegister)(raw,out);
   /* a BOGO printed as two identical lines and one savings line becomes one line of 2 */
   for(let i=out.lines.length-1;i>0;i--){const a=out.lines[i-1],b=out.lines[i];
     if(b.deal==='bogo'&&!a.deal&&a.desc.toLowerCase()===b.desc.toLowerCase()&&a.price!=null&&b.price!=null&&a.qty===1&&b.qty===1&&!a.weight&&!b.weight){
       a.qty=2;a.regular=Math.round((a.price+b.price)*100)/100;a.price=a.regular;a.saved=b.saved;a.paid=Math.round((a.regular-a.saved)*100)/100;a.deal='bogo';a.unitPrice=b.price;out.lines.splice(i,1)}}
-  /* finish: BOGO and per-package prices */
+  /* lines with no price at all go to "needs a price" */
+  out.unpriced=out.lines.filter(x=>x.price==null);out.lines=out.lines.filter(x=>x.price!=null);
+  out.unpriced.forEach(x=>{if(/[a-z]{3,}.*\s.*[a-z]{3,}/i.test(x.desc))out.warnings.push(`No price found for "${x.desc}".`)});
+  const target=()=>out.subtotal!=null?out.subtotal:out.total!=null&&out.tax!=null?Math.round((out.total-out.tax-out.fees.reduce((a,f)=>a+f.amount,0))*100)/100:null;
+  const sumNow=()=>Math.round((out.lines.reduce((a,x)=>a+(x.paid||0),0)-out.orderDiscounts.reduce((a,x)=>a+x.amount,0))*100)/100;
+  /* if the total doesn't add up, try reading plain "you saved" lines the other way round */
+  const T=target();
+  if(T!=null&&Math.abs(T-sumNow())>.02&&out.lines.some(x=>x.savedHow==='info')){
+    const flip=x=>{if(x.savedHow==='info'){x.regular=x.price;x.paid=Math.round((x.price-x.saved)*100)/100;x.savedHow='sub'}};
+    const back=out.lines.map(x=>({...x}));out.lines.forEach(flip);
+    if(Math.abs(T-sumNow())>.02)out.lines=back;
+  }
+  /* per-package prices */
   out.lines.forEach(it=>{
-    if(it.price==null)out.warnings.push(`No price found for "${it.desc}".`);
-    if(it.deal==='bogo'&&it.saved>0&&it.qty===1&&it.unitPrice==null&&Math.abs(it.saved-it.price)<.02)it.qty=2; /* "1 + 1 free" printed as one line and a matching savings line */
+    if(it.deal==='bogo'&&it.saved>0&&it.qty===1&&it.unitPrice==null&&Math.abs(it.saved-(it.regular??it.price))<.02)it.qty=2;
     const n=it.weight?1:Math.max(1,it.qty);
     it.each=it.paid!=null?Math.round(it.paid/n*100)/100:null;
-    it.eachRegular=it.regular!=null?Math.round((it.unitPrice&&!it.weight?it.unitPrice:it.regular/n)*100)/100:(it.deal?null:it.each);
+    it.eachRegular=it.regular!=null?Math.round((it.unitPrice&&!it.weight&&it.deal!=='bogo'?Math.max(it.unitPrice,it.regular/n):it.regular/n)*100)/100:(it.deal?null:it.each);
   });
-  const sum=Math.round(out.lines.reduce((a,x)=>a+(x.paid||0),0)*100)/100-Math.round(out.orderDiscounts.reduce((a,x)=>a+x.amount,0)*100)/100;
-  out.itemSum=Math.round(sum*100)/100;
-  const target=out.subtotal!=null?out.subtotal:out.total!=null&&out.tax!=null?Math.round((out.total-out.tax)*100)/100:null;
-  out.check=target==null?null:{target,diff:Math.round((target-out.itemSum)*100)/100};
-  if(out.check&&Math.abs(out.check.diff)>.02)out.warnings.push(`The items add up to ${money(out.itemSum)} but the receipt says ${money(target)}. A line may be missing or misread.`);
+  out.itemSum=sumNow();
+  out.check=T==null?null:{target:T,diff:Math.round((T-out.itemSum)*100)/100};
+  if(!out.check&&out.lines.length)out.warnings.push('The receipt\'s total wasn\'t found, so the items couldn\'t be checked against it.');
+  if(out.check&&Math.abs(out.check.diff)>.02)out.warnings.push(`The items add up to ${money(out.itemSum)} but the receipt says ${money(T)}. A line may be missing or misread.`);
+  if(out.costPlus)out.warnings.push(`This store adds ${out.costPlus}% at checkout. Shelf prices are shown; the ${out.costPlus}% isn't included in them.`);
   return out;
 }
 
@@ -3910,8 +3991,14 @@ const RC_ABBR={chkn:'chicken',chk:'chicken',chick:'chicken',ckn:'chicken',chx:'c
   frz:'frozen',fz:'frozen',frzn:'frozen',vg:'vegetable',veg:'vegetable',vegs:'vegetable',veggie:'vegetable',mxd:'mixed',mix:'mix',stfry:'stir fry',stirfry:'stir fry',frs:'fries',fry:'fries',
   chp_:'chip',chps_:'chip',trtla:'tortilla',slsa:'salsa',brth:'broth',stk:'stock',bbq:'bbq',hmus:'hummus',hum:'hummus',tofu:'tofu',ntrl:'natural',org:'',orgn:'',orgnc:'',
   ltc:'lettuce',lett:'lettuce',rom:'romaine',romn:'romaine',crrt:'carrot',crrts:'carrot',car:'carrot',pep:'pepper',ppr:'pepper',bell:'bell',grlc:'garlic',zuch:'zucchini',mush:'mushroom',mshrm:'mushroom',spnch:'spinach',slaw:'coleslaw',lmn:'lemon',lme:'lime'};
+Object.assign(RC_ABBR,{lnch:'lunch',lnchmt:'lunch meat',fil:'fillet',filt:'fillet',fzn:'frozen',apl:'apple',sce:'sauce',bcn:'bacon',gar:'garlic',tend:'tenderloin',wtrmln:'watermelon',chks:'chunks',chnk:'chunks',sdls:'seedless',peppr:'pepper',pepr:'pepper',onio:'onion',onin:'onion','f/r':'fire roasted',trim:'',drmstks:'drumstick',drumsticks:'drumstick',drumstick:'drumstick',mandarins:'mandarin',mndrn:'mandarin',ketchu:'ketchup',ktchp:'ketchup',hotdog:'hot dog',frank:'hot dog',franks:'hot dog'});
+/* extra names for existing ingredients, as receipts and online orders write them (also helps What I already have) */
+[['milk',['whole milk','2% milk','1% milk','skim milk','reduced fat milk','fat free milk','gallon milk']],['bread',['white bread','wheat bread','whole wheat bread']],['pasta',['orzo','rotini','fettuccine','linguine','farfalle','elbow']],
+ ['drums',['chicken drumstick','drumstick','chicken leg']],['wings',['chicken wing','wing']],['potatoes',['yukon gold','yukon gold potato','red potato']],['clems',['mandarin orange','orange mandarin']],
+ ['gbeans',['green bean','string bean']],['porkch',['pork loin chop','boneless pork loin chop','pork loin boneless chop']],['bacon',['applewood bacon']],['onion',['yellow onion','sweet onion','white onion']]]
+ .forEach(([k,a])=>{if(I(k)){ALIAS[k]=(ALIAS[k]||[]).concat(a.filter(x=>!(ALIAS[k]||[]).includes(x)))}});
 /* store-brand words that say nothing about what the item is */
-const RC_BRANDS=new Set(['gv','great','value','mm','members','mark','pub','publix','kro','kroger','fc','foodcity','hm','hytop','ht','clancys','simply','nature','happy','farms','friendly','kirkwood','specially','selected','millville','reggano','fit','active','casa','mamita','bakers','corner','countryside','creamery','appleton','fremont','fish','market','seasons','choice','stonemill','carlini','tuscan','garden','burmans','southern','grove','loven','fresh','marketside','equate','sam','ss','ps','prem','premium','ea','each','lb','lbs','oz','ct','pk','gal','qt','pt','ml','fl','f','n','t','x','b','e']);
+const RC_BRANDS=new Set(['gv','great','value','mm','members','mark','pub','publix','kro','kroger','fc','foodcity','hm','hytop','ht','clancys','simply','nature','happy','farms','friendly','kirkwood','specially','selected','millville','reggano','fit','active','casa','mamita','bakers','corner','countryside','creamery','appleton','fremont','fish','market','seasons','choice','stonemill','carlini','tuscan','garden','burmans','southern','grove','loven','fresh','marketside','equate','sam','ss','ps','prem','premium','om','oscar','mayer','be','birds','eye','pf','prairie','pbx','hunt','hunts','somos','hatfield','welch','welchs','musselman','tostitos','gwaltney','delallo','usda','grade','natural','fancy','imported','chosen','foods','quilted','northern','tastykake','sf','fc','pub','ea','each','lb','lbs','oz','ct','pk','gal','qt','pt','ml','fl','f','n','t','x','b','e']);
 function rcExpand(desc){
   const toks=String(desc).toLowerCase().replace(/(\d)([a-z])/g,'$1 $2').replace(/[^a-z0-9%\/ ]/g,' ').split(/\s+/).filter(Boolean);
   const out=[];toks.forEach(t=>{if(/^\d/.test(t))return;const e=RC_ABBR.hasOwnProperty(t)?RC_ABBR[t]:t;if(e&&!RC_BRANDS.has(t))out.push(e)});
