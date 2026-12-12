@@ -448,7 +448,7 @@ html.phone #pappear p,html.phone #phelp p,html.phone #pdev p{margin:6px 12px 10p
 </script>
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23D9480F'/%3E%3Ctext x='32' y='41' font-family='Arial,sans-serif' font-size='22' font-weight='700' text-anchor='middle' fill='white'%3EDEV%3C/text%3E%3C/svg%3E" type="image/svg+xml">
-<script>window.COOKSHIRE_ENV={"environment": "development", "appVersion": "1.7.1", "productionVersion": "1.7.1", "branch": "dev", "commit": "f5a34cc", "builtAt": "2026-12-12 22:10 UTC", "devUrl": "https://cookshiredev.github.io/", "productionUrl": "https://ash-hata.github.io/weekly-grocery-planner/", "productionHost": "ash-hata.github.io", "changesNotInProduction": [{"commit": "f5a34cc", "date": "2026-12-12", "subject": "Receipts: edit, remove and add lines by hand"}, {"commit": "c2b75b9", "date": "2026-12-12", "subject": "Receipts step 4: Add from a receipt in What I already have"}, {"commit": "a9cf923", "date": "2026-12-12", "subject": "Stores: percentage added at checkout (e.g. Cost Plus 10%)"}, {"commit": "6e5886b", "date": "2026-12-12", "subject": "Receipt reader tuned to real receipts (Walmart, Publix, Fresh Value, online orders)"}, {"commit": "326c494", "date": "2026-12-12", "subject": "Receipts, steps 1-3: price history, receipt reader, matching (no screens yet)"}, {"commit": "14c94c7", "date": "2026-12-12", "subject": "Accessibility: WCAG 2.2 AA everywhere, AAA on the simpler screens"}]};</script>
+<script>window.COOKSHIRE_ENV={"environment": "development", "appVersion": "1.7.1", "productionVersion": "1.7.1", "branch": "dev", "commit": "524a8df", "builtAt": "2026-12-12 22:28 UTC", "devUrl": "https://cookshiredev.github.io/", "productionUrl": "https://ash-hata.github.io/weekly-grocery-planner/", "productionHost": "ash-hata.github.io", "changesNotInProduction": [{"commit": "524a8df", "date": "2026-12-12", "subject": "Receipts: read app \"Your items\" lists, skip Cookshire screenshots, drop overlap"}, {"commit": "f5a34cc", "date": "2026-12-12", "subject": "Receipts: edit, remove and add lines by hand"}, {"commit": "c2b75b9", "date": "2026-12-12", "subject": "Receipts step 4: Add from a receipt in What I already have"}, {"commit": "a9cf923", "date": "2026-12-12", "subject": "Stores: percentage added at checkout (e.g. Cost Plus 10%)"}, {"commit": "6e5886b", "date": "2026-12-12", "subject": "Receipt reader tuned to real receipts (Walmart, Publix, Fresh Value, online orders)"}, {"commit": "326c494", "date": "2026-12-12", "subject": "Receipts, steps 1-3: price history, receipt reader, matching (no screens yet)"}, {"commit": "14c94c7", "date": "2026-12-12", "subject": "Accessibility: WCAG 2.2 AA everywhere, AAA on the simpler screens"}]};</script>
 </head>
 <body>
 
@@ -3870,6 +3870,37 @@ function rcStore(lines){
   return {name:'',sid:null};
 }
 const rcIsOnline=raw=>raw.filter(l=>/\b\d+(?:\.\d+)?\s*(?:lb|[1i]b)?\s*x\s*\$\d/i.test(l)||/\bsale savings\b|\bbuy \d+,? get \d+\b|\bitems subtotal\b|\brefunded \d/i.test(l)).length>=2;
+const RC_ITEM_START=/(?:^|[^\d.$A-Za-z])(\d+(?:\.\d+)?|[Il|T](?=ct))\s?(ct|[l1I|]bs?)(?=\s?[A-Z])/;
+const rcIsItems=raw=>raw.some(l=>/\byour ?items\b|^\W*found \(\d+\)/i.test(l))||(raw.filter(l=>RC_ITEM_START.test(l)).length>=3&&raw.filter(l=>/\$\s?\d[\d.,:-]*\s*\W{0,3}\s*each\b/i.test(l)).length>=2);
+/* "$1018" → 10.18, "$3-87" → 3.87: app screenshots lose the dot often */
+function rcMoneys(line){const out=[];line.replace(/\$\s?(\d{1,4}[.,:\-]\d{2}|\d{3,4})(?![\d%])/g,(m,v)=>{v=v.replace(/[,:\-]/,'.');if(!v.includes('.'))v=v.slice(0,-2)+'.'+v.slice(-2);out.push(Math.round(parseFloat(v)*100)/100)});return out}
+const rcJunkLead=t=>{t=t.replace(/^(?:(?![A-Z][a-z]{2,}|[A-Z]{4,})\S+\s*)+/,'');return /[A-Za-z]{4,}/.test(t)?t:''};
+function rcItems(raw,out){
+  let cur=null,skip=false;
+  const done=()=>{if(!cur)return;const c=cur;cur=null;
+    const desc=c.desc.replace(/\$.*$/,'').replace(/\s[~=_|]+(?=\s)/g,' ').replace(/[^A-Za-z0-9)%.]+$/,'').replace(/\s+/g,' ').trim();if(!desc)return;
+    const paid=c.prices.length?c.prices[0]:null,it=rcNew(desc,paid,c.raw.join(' / '));
+    let reg=c.prices.length>1?c.prices[1]:c.tail;if(reg==null&&c.each!=null&&c.unit==='ct')reg=Math.round(c.each*Math.max(1,Math.round(c.n))*100)/100;if(reg!=null&&paid!=null&&reg>paid+.004){it.regular=reg;it.price=reg;it.saved=Math.round((reg-paid)*100)/100;it.savedHow='sub'}
+    if(c.unit==='ct')it.qty=Math.max(1,Math.round(c.n));else{it.weight=c.n;it.wunit='lb'}
+    if(c.each!=null&&!it.weight)it.unitPrice=c.each;
+    if(it.regular!=null)it.deal=paid===0||Math.abs(paid*2-it.regular)<=.02?'bogo':'sale';
+    out.lines.push(it)};
+  for(const r of raw){
+    if(/^\W*(refunded|not found|out of stock|unavailable|removed)\b/i.test(r)){done();skip=true;continue}
+    if(/^\W*(found|replaced|substituted|replacements?)\b/i.test(r)){done();skip=false;continue}
+    const m=r.match(RC_ITEM_START);
+    if(m){done();if(skip){continue}
+      const rest=r.slice(m.index+m[0].length);
+      cur={n:/^\d/.test(m[1])?+m[1]:1,unit:/ct/.test(m[2])?'ct':'lb',desc:rest.replace(/\$.*$/,''),prices:rcMoneys(rest),tail:null,each:null,unitLine:false,raw:[r]};continue}
+    if(!cur)continue;
+    if(/\$\s?[\d.,:\-]+\s*\W{0,3}\s*each\b|\/\s*[l1I|]b\b/i.test(r)){const ms=rcMoneys(r);if(ms.length){if(/\beach\b/i.test(r))cur.each=ms[0];if(ms.length>1)cur.tail=ms[ms.length-1]}cur.unitLine=true;cur.raw.push(r);continue}
+    if(/weight (increased|decreased)|^\W*\d+:\d{2}\b/i.test(r))continue;
+    if(cur.unitLine)continue;
+    const ms=rcMoneys(r);cur.prices.push(...ms);
+    const t=rcJunkLead(r.replace(/\$.*$/,'').trim());if(t)cur.desc+=' '+t;cur.raw.push(r);
+  }
+  done();
+}
 function rcNew(desc,price,r){return {raw:r,desc,qty:1,weight:null,wunit:'',unitPrice:null,price,paid:price,regular:null,deal:null,saved:0,savedHow:'',size:rcSize(desc)}}
 function rcTotals(out,r,amt){
   if(/\b(sub ?-?total|order total|merchandise total|items total|items subtotal|net cost)\b/i.test(r)&&amt!=null){if(out.subtotal==null)out.subtotal=Math.abs(amt);return true}
@@ -4008,20 +4039,19 @@ function rcAi(raw,out){
     out.lines.push(it);
   }
 }
-function parseReceipt(text){
+function parseReceipt(text,force){
   const raw=String(text||'').replace(/\r/g,'').split('\n').map(l=>l.replace(/\t/g,' ').replace(/\s+/g,' ').trim()).filter(Boolean);
   const out={store:'',sid:null,date:'',subtotal:null,tax:null,total:null,lines:[],orderDiscounts:[],fees:[],costPlus:null,unpriced:[],ignored:[],warnings:[],layout:''};
   const st=rcStore(raw);out.store=st.name;out.sid=st.sid;out.date=rcDate(raw.join('\n'));
-  out.layout=/^receipt\s*$/i.test(raw[0]||'')||raw.slice(0,3).some(l=>/^receipt\s*$/i.test(l))?'ai':rcIsOnline(raw)?'online':'register';
-  (out.layout==='ai'?rcAi:out.layout==='online'?rcOnline:rcRegister)(raw,out);
+  out.layout=force||(/^receipt\s*$/i.test(raw[0]||'')||raw.slice(0,3).some(l=>/^receipt\s*$/i.test(l))?'ai':rcIsItems(raw)?'items':rcIsOnline(raw)?'online':'register');
+  ({ai:rcAi,items:rcItems,online:rcOnline,register:rcRegister}[out.layout]||rcRegister)(raw,out);
   /* a BOGO printed as two identical lines and one savings line becomes one line of 2 */
   for(let i=out.lines.length-1;i>0;i--){const a=out.lines[i-1],b=out.lines[i];
     if(b.deal==='bogo'&&!a.deal&&a.desc.toLowerCase()===b.desc.toLowerCase()&&a.price!=null&&b.price!=null&&a.qty===1&&b.qty===1&&!a.weight&&!b.weight){
       a.qty=2;a.regular=Math.round((a.price+b.price)*100)/100;a.price=a.regular;a.saved=b.saved;a.paid=Math.round((a.regular-a.saved)*100)/100;a.deal='bogo';a.unitPrice=b.price;out.lines.splice(i,1)}}
   /* lines with no price at all go to "needs a price" */
   out.unpriced=out.lines.filter(x=>x.price==null);out.lines=out.lines.filter(x=>x.price!=null);
-  out.unpriced=out.unpriced.filter(x=>!/\b(tax|total|subtotal|you save|savings|balance|change)\b/i.test(x.desc));
-  out.unpriced.forEach(x=>{if(/[a-z]{3,}.*\s.*[a-z]{3,}/i.test(x.desc))out.warnings.push(`No price found for "${x.desc}".`)});
+  out.unpriced=out.unpriced.filter(x=>!/\b(tax|total|subtotal|you save|savings|balance|change|refunded|found|items?|price|each)\b|^\W*\d/i.test(x.desc)&&(x.desc.match(/[A-Za-z]{3,}/g)||[]).length>=2&&(x.desc.replace(/[^A-Za-z]/g,'').length/x.desc.replace(/\s/g,'').length)>.7).slice(0,8);
   const target=()=>out.subtotal!=null?out.subtotal:out.total!=null&&out.tax!=null?Math.round((out.total-out.tax-out.fees.reduce((a,f)=>a+f.amount,0))*100)/100:null;
   const sumNow=()=>Math.round((out.lines.reduce((a,x)=>a+(x.paid||0),0)-out.orderDiscounts.reduce((a,x)=>a+x.amount,0))*100)/100;
   /* if the total doesn't add up, try reading plain "you saved" lines the other way round */
@@ -4217,30 +4247,61 @@ async function rcOcr(cs,say){
   }
   return rcJoin(texts);
 }
+const rcIsApp=t=>/cookshire/i.test(t)&&/meal plan|not matched yet|add from a receipt|no price found|nothing has been saved|items read from|what i already have/i.test(t);
+function rcSame(a,b){
+  if(Math.abs((a.paid??-1)-(b.paid??-1))>.01)return false;
+  const w=x=>new Set((x.desc.toLowerCase().match(/[a-z]{4,}/g)||[]));const A=w(a),B=w(b);if(!A.size||!B.size)return a.desc.toLowerCase()===b.desc.toLowerCase();
+  let n=0;A.forEach(x=>{if(B.has(x))n++});return n/Math.min(A.size,B.size)>=.6;
+}
+/* read each file on its own, then join: a later screenshot that starts with items the one before ended with only adds what's new */
+function rcCombine(parts){
+  const skipped=[],keep=[];
+  parts.forEach(p=>{if(rcIsApp(p.text)){skipped.push({name:p.name,why:'app'});return}keep.push(p)});
+  const joined=keep.map(p=>p.text).join('\n');
+  const all=parseReceipt(joined);
+  const per=keep.map(p=>({p,R:parseReceipt(p.text,all.layout)}));
+  const lines=[],unpriced=[];
+  per.forEach(({p,R},i)=>{
+    if(!R.lines.length&&R.total==null&&R.subtotal==null&&keep.length>1){skipped.push({name:p.name,why:'none'});return}
+    let L=R.lines;
+    if(lines.length){const tail=lines.slice(-15);let from=0;
+      for(let j=0;j<L.length;j++){const k=tail.findIndex((x,ti)=>ti>=from&&rcSame(x,L[j]));if(k<0)break;from=k+1;L=L.slice(0);L[j]=null}
+      L=L.filter(Boolean)}
+    lines.push(...L);
+    R.unpriced.forEach(x=>{if(!unpriced.some(y=>y.desc.toLowerCase()===x.desc.toLowerCase()))unpriced.push(x)});
+  });
+  all.lines=lines;all.unpriced=unpriced.slice(0,8);
+  all.warnings=all.warnings.filter(w=>!/^The items add up to|^The receipt's total wasn't found/.test(w));
+  if(!all.check&&all.lines.length)all.warnings.push('The receipt\'s total wasn\'t found, so the items couldn\'t be checked against it.');
+  rcRedo(all);
+  return {R:all,text:keep.map(p=>p.text).join('\n'),skipped};
+}
 async function rcFiles(files){
   if(RC_BUSY)return;
   const list=[...files].slice(0,8);if(!list.length)return;
   RC_BUSY=true;rcLock(true);
-  const say=t=>rcMsg(t,true);let text='',bad=[];
+  const say=t=>rcMsg(t,true);let text='',bad=[];const parts=[];
   try{
     for(const f of list){
       const nm=(f.name||'').toLowerCase();
-      if(f.type==='application/pdf'||/\.pdf$/.test(nm)){say('Opening the PDF…');text+=await rcPdf(await f.arrayBuffer(),say)+'\n';continue}
+      if(f.type==='application/pdf'||/\.pdf$/.test(nm)){say('Opening the PDF…');const t=await rcPdf(await f.arrayBuffer(),say);parts.push({name:f.name||'PDF',text:t});text+=t+'\n';continue}
       if(/^image\//.test(f.type)||/\.(jpe?g|png|webp|gif|bmp|heic|heif)$/.test(nm)){
         say('Getting the picture ready…');let cs;
         try{cs=await rcPrep(f)}catch(e){bad.push(f.name||'a picture');continue}
         let t=await rcOcr(cs,say),best=rcScore(t);
         for(let i=0;i<cs.alts.length&&best<100;i++){say(`The receipt is tilted, so it's being read another way (${i+2} of ${cs.alts.length+1})…`);
           const t2=await rcOcr([cs.alts[i]],()=>{}),s2=rcScore(t2);if(s2>best){best=s2;t=t2}}
-        text+=t+'\n';cs.concat(cs.alts).forEach(c=>{c.width=c.height=0});continue}
-      if(/^text\//.test(f.type)||/\.txt$/.test(nm)){text+=await f.text()+'\n';continue}
+        parts.push({name:f.name||'picture',text:t});text+=t+'\n';cs.concat(cs.alts).forEach(c=>{c.width=c.height=0});continue}
+      if(/^text\//.test(f.type)||/\.txt$/.test(nm)){const t=await f.text();parts.push({name:f.name||'text',text:t});text+=t+'\n';continue}
       bad.push(f.name||'a file');
     }
   }catch(e){rcMsg('The receipt couldn\'t be read. Check your internet connection (text recognition downloads the first time), or paste the text instead.');RC_BUSY=false;rcLock(false);return}
   finally{$('rcFileIn').value='';$('rcCamIn').value=''}
   RC_BUSY=false;rcLock(false);
   if(!text.trim()){rcMsg(bad.length?`${bad.join(', ')} couldn't be opened. Use a JPG, PNG or WebP picture (take a screenshot of it if needed), or a PDF.`:'No text was found. Try a clearer picture, or paste the text instead.');return}
-  rcShow(text,'picture',bad);
+  const C=rcCombine(parts);
+  if(!C.text.trim()){rcMsg(C.skipped.length&&C.skipped.every(x=>x.why==='app')?'Those look like screenshots of Cookshire itself, not receipts. Choose screenshots or photos of the receipt.':'No receipt was found in those files.');return}
+  rcShow(C.text,'picture',bad,C);
 }
 function rcLock(on){['rcCam','rcPick','rcRead','rcCopy'].forEach(id=>{const b=$(id);if(b)b.disabled=on})}
 /* the list of lines read from a receipt can be fixed by hand: edit a line, remove one that isn't food, or add one that was missed */
@@ -4251,14 +4312,20 @@ function rcRedo(R){
   /* after a change by hand: no-price lines that now have a price join the list, and per-package prices and the total check are worked out again */
   const all=R.lines.concat(R.unpriced);R.lines=all.filter(x=>x.paid!=null);R.unpriced=all.filter(x=>x.paid==null);
   R.lines.forEach(it=>{const n=it.weight?1:Math.max(1,it.qty||1);it.price=it.price??it.paid;
-    it.each=Math.round(it.paid/n*100)/100;it.eachRegular=it.regular!=null?Math.round(it.regular/n*100)/100:(it.deal?null:it.each)});
+    it.each=Math.round(it.paid/n*100)/100;if(it.edited||it.eachRegular===undefined)it.eachRegular=it.regular!=null?Math.round(it.regular/n*100)/100:(it.deal?null:it.each)});
   R.itemSum=Math.round((R.lines.reduce((a,x)=>a+(x.paid||0),0)-R.orderDiscounts.reduce((a,x)=>a+x.amount,0))*100)/100;
   if(R.check){R.check.diff=Math.round((R.check.target-R.itemSum)*100)/100}
   R.warnings=R.warnings.filter(w=>!/^The items add up to|^No price found for/.test(w));
+  if(!R.check&&!R.lines.length)R.warnings=R.warnings.filter(w=>!/^The receipt's total wasn't found/.test(w));
   if(R.check&&Math.abs(R.check.diff)>.02)R.warnings.push(`The items add up to ${money(R.itemSum)} but the receipt says ${money(R.check.target)}. A line may be missing or misread.`);
 }
-function rcShow(text,from,bad){
-  const R=parseReceipt(text);RC_LAST={text,from,R,bad:bad||[]};RC_ED=null;RC_GONE=null;
+function rcShow(text,from,bad,C){
+  const R=C?C.R:parseReceipt(text);
+  if(!C){R.warnings=R.warnings.filter(w=>!/^The items add up to/.test(w));rcRedo(R)}
+  const sk=C?C.skipped:[];
+  if(sk.some(x=>x.why==='app'))R.warnings.unshift(`Skipped ${sk.filter(x=>x.why==='app').length===1?'a screenshot':sk.filter(x=>x.why==='app').length+' screenshots'} of Cookshire itself.`);
+  if(sk.some(x=>x.why==='none'))R.warnings.unshift(`Skipped ${sk.filter(x=>x.why==='none').length===1?'a picture':sk.filter(x=>x.why==='none').length+' pictures'} with no prices on it.`);
+  RC_LAST={text,from,R,bad:bad||[]};RC_ED=null;RC_GONE=null;
   if(!R.lines.length&&!R.unpriced.length){$('rcOut').hidden=true;$('rcOut').innerHTML='';
     rcMsg(`No items with prices were found.${from==='text'?' Paste the whole receipt, or a RECEIPT reply from your AI.':' Try a clearer, flatter picture, or open "Paste the text, or use your AI".'}`);rcRaw(text);return}
   rcMsg('');rcDraw('#rcHead');
@@ -4285,7 +4352,7 @@ function rcDraw(focusSel){
     const m=matchReceiptLine(x.desc,sid),it=m.k&&I(m.k);
     const q=x.weight?`${x.weight} ${x.wunit||'lb'}`:x.qty>1?`${x.qty}`:'1';
     const deal=x.deal==='bogo'?'BOGO':x.deal==='multi'?'Multi-buy':x.deal==='sale'?'Sale':'';
-    return `<tr><td class="d">${esc(x.desc)}${x.raw&&x.raw!==x.desc&&from!=='text'&&!x.edited?`<span class="raw">${esc(x.raw)}</span>`:''}${x.added?' <span class="meta">(added)</span>':x.edited?' <span class="meta">(edited)</span>':''}</td><td class="n q">${esc(q)}</td>
+    return `<tr><td class="d">${esc(x.desc)}${x.raw&&x.raw!==x.desc&&from!=='text'&&!x.edited&&R.layout!=='items'?`<span class="raw">${esc(x.raw)}</span>`:''}${x.added?' <span class="meta">(added)</span>':x.edited?' <span class="meta">(edited)</span>':''}</td><td class="n q">${esc(q)}</td>
       <td class="n p">${x.paid==null?'<span class="rcnop">No price</span>':money(x.paid)}${x.regular?`<br><span class="meta">usually ${money(x.regular)}</span>`:''}${deal?`<br><span class="tag">${deal}</span>`:''}</td>
       <td class="m">${it?`${esc(it.n)}${m.conf==='pick'?'':` <span class="meta">${m.conf==='remembered'?'(remembered)':'(likely)'}</span>`}`:'<span class="meta">Not matched yet</span>'}</td>
       <td class="a"><button class="rcib" id="rce-${i}" data-rc="edit" data-i="${i}" aria-label="Edit ${esc(x.desc)}" title="Edit">${RC_ICON.edit}</button><button class="rcib" id="rcd-${i}" data-rc="del" data-i="${i}" aria-label="Remove ${esc(x.desc)}" title="Remove">${RC_ICON.del}</button></td></tr>`};
@@ -4376,7 +4443,7 @@ discount: <name> | <amount>`;
     else if(b.id==='rcEdit'&&RC_LAST){rcRaw(RC_LAST.text);$('rcMore').open=true;$('rcText').focus();rcMsg('The text is in the box below. Fix it and choose "Read this text". Changes made to single lines will be replaced.')}});
   const sync=()=>{box.hidden=inPractice()};sync();
   window.addEventListener('storage',sync);document.addEventListener('visibilitychange',sync);
-  window.CSReceipt.ui={show:rcShow,files:rcFiles,prep:rcPrep,skew:rcSkew,pdf:rcPdf,request:rcRequest,last:()=>RC_LAST,sync};
+  window.CSReceipt.ui={combine:rcCombine,show:rcShow,files:rcFiles,prep:rcPrep,skew:rcSkew,pdf:rcPdf,request:rcRequest,last:()=>RC_LAST,sync};
 })();
 
 /* ---------- recipe view ---------- */

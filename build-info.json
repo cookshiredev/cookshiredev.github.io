@@ -3,12 +3,17 @@
   "appVersion": "1.7.1",
   "productionVersion": "1.7.1",
   "branch": "dev",
-  "commit": "f5a34cc",
-  "builtAt": "2026-12-12 22:10 UTC",
+  "commit": "524a8df",
+  "builtAt": "2026-12-12 22:28 UTC",
   "devUrl": "https://cookshiredev.github.io/",
   "productionUrl": "https://ash-hata.github.io/weekly-grocery-planner/",
   "productionHost": "ash-hata.github.io",
   "changesNotInProduction": [
+    {
+      "commit": "524a8df",
+      "date": "2026-12-12",
+      "subject": "Receipts: read app \"Your items\" lists, skip Cookshire screenshots, drop overlap"
+    },
     {
       "commit": "f5a34cc",
       "date": "2026-12-12",
