@@ -448,7 +448,7 @@ html.phone #pappear p,html.phone #phelp p,html.phone #pdev p{margin:6px 12px 10p
 </script>
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23D9480F'/%3E%3Ctext x='32' y='41' font-family='Arial,sans-serif' font-size='22' font-weight='700' text-anchor='middle' fill='white'%3EDEV%3C/text%3E%3C/svg%3E" type="image/svg+xml">
-<script>window.COOKSHIRE_ENV={"environment": "development", "appVersion": "1.7.1", "productionVersion": "1.7.1", "branch": "dev", "commit": "bdfc06e", "builtAt": "2026-12-12 22:53 UTC", "devUrl": "https://cookshiredev.github.io/", "productionUrl": "https://ash-hata.github.io/weekly-grocery-planner/", "productionHost": "ash-hata.github.io", "changesNotInProduction": [{"commit": "bdfc06e", "date": "2026-12-12", "subject": "Receipts: choose which ingredient a line counts as"}, {"commit": "524a8df", "date": "2026-12-12", "subject": "Receipts: read app \"Your items\" lists, skip Cookshire screenshots, drop overlap"}, {"commit": "f5a34cc", "date": "2026-12-12", "subject": "Receipts: edit, remove and add lines by hand"}, {"commit": "c2b75b9", "date": "2026-12-12", "subject": "Receipts step 4: Add from a receipt in What I already have"}, {"commit": "a9cf923", "date": "2026-12-12", "subject": "Stores: percentage added at checkout (e.g. Cost Plus 10%)"}, {"commit": "6e5886b", "date": "2026-12-12", "subject": "Receipt reader tuned to real receipts (Walmart, Publix, Fresh Value, online orders)"}, {"commit": "326c494", "date": "2026-12-12", "subject": "Receipts, steps 1-3: price history, receipt reader, matching (no screens yet)"}, {"commit": "14c94c7", "date": "2026-12-12", "subject": "Accessibility: WCAG 2.2 AA everywhere, AAA on the simpler screens"}]};</script>
+<script>window.COOKSHIRE_ENV={"environment": "development", "appVersion": "1.7.1", "productionVersion": "1.7.1", "branch": "dev", "commit": "2b44a38", "builtAt": "2026-12-12 23:18 UTC", "devUrl": "https://cookshiredev.github.io/", "productionUrl": "https://ash-hata.github.io/weekly-grocery-planner/", "productionHost": "ash-hata.github.io", "changesNotInProduction": [{"commit": "2b44a38", "date": "2026-12-12", "subject": "Receipts: add a new ingredient from a receipt line"}, {"commit": "bdfc06e", "date": "2026-12-12", "subject": "Receipts: choose which ingredient a line counts as"}, {"commit": "524a8df", "date": "2026-12-12", "subject": "Receipts: read app \"Your items\" lists, skip Cookshire screenshots, drop overlap"}, {"commit": "f5a34cc", "date": "2026-12-12", "subject": "Receipts: edit, remove and add lines by hand"}, {"commit": "c2b75b9", "date": "2026-12-12", "subject": "Receipts step 4: Add from a receipt in What I already have"}, {"commit": "a9cf923", "date": "2026-12-12", "subject": "Stores: percentage added at checkout (e.g. Cost Plus 10%)"}, {"commit": "6e5886b", "date": "2026-12-12", "subject": "Receipt reader tuned to real receipts (Walmart, Publix, Fresh Value, online orders)"}, {"commit": "326c494", "date": "2026-12-12", "subject": "Receipts, steps 1-3: price history, receipt reader, matching (no screens yet)"}, {"commit": "14c94c7", "date": "2026-12-12", "subject": "Accessibility: WCAG 2.2 AA everywhere, AAA on the simpler screens"}]};</script>
 </head>
 <body>
 
@@ -4331,18 +4331,26 @@ function rcShow(text,from,bad,C){
   rcMsg('');rcDraw('#rcHead');
 }
 /* which ingredient a line counts as: the one picked by hand, or the reader's best guess */
-function rcLineK(x,sid){if(x.kSet)return {k:x.k&&I(x.k)?x.k:null,conf:'set'};return matchReceiptLine(x.desc,sid)}
+function rcLineK(x,sid){if(x.kSet)return {k:x.k&&I(x.k)?x.k:null,nw:x.nw||null,conf:'set'};return matchReceiptLine(x.desc,sid)}
+const rcGuessSec=x=>{const d=(x&&x.desc||'').toLowerCase();return /frozen|ice cream|pizza rolls|bagel bites/.test(d)?'Frozen':/cheese|milk|yogurt|egg|butter|cream/.test(d)?'Dairy & eggs':/bread|bagel|tortilla|bun|roll/.test(d)?'Bread':/chips|crackers|cookies|snack|cheez/.test(d)?'Snacks':/beef|chicken|pork|turkey|ham|sausage|bacon|fish|salmon|tuna/.test(d)?'Meat':/apple|banana|onion|lettuce|tomato|potato|berr|grape|orange|pepper|carrot/.test(d)?'Produce':'Pantry'};
 function rcCountsAs(x){
   const sid=RC_LAST&&RC_LAST.R.sid,cur=x?rcLineK(x,sid):{k:null};
   const best=x?[...new Set((cur.cands||[]).concat(matchItems(rcExpand(x.desc)||x.desc).map(m=>m.k)))].filter(k=>k&&I(k)).slice(0,6):[];
   if(cur.k&&!best.includes(cur.k))best.unshift(cur.k);
+  const pend=[];(RC_LAST?RC_LAST.R.lines.concat(RC_LAST.R.unpriced):[]).forEach(y=>{if(y!==x&&y.kSet&&y.nw&&!pend.some(p=>p.n.toLowerCase()===y.nw.n.toLowerCase()))pend.push(y.nw)});
   const top=new Set(best),others=allI().filter(k=>!top.has(k)).sort((a,b)=>I(a).n.localeCompare(I(b).n));
   return `<label class="fld rcfk"><span class="lbl">Counts as</span><select class="sel txt" id="rcf-k" aria-describedby="rcf-k-h">
     ${best.length?`<optgroup label="Best matches">${best.map(k=>`<option value="${esc(k)}"${k===cur.k?' selected':''}>${esc(I(k).n)}</option>`).join('')}</optgroup>`:''}
     ${x?'':'<option value="?" selected>Match it from the item name</option>'}
     <option value=""${x&&!cur.k?' selected':''}>Not an ingredient (don\'t track)</option>
+    <option value="__new"${x&&x.nw&&x.kSet?' selected':''}>+ Add a new ingredient…</option>
+    ${pend.length?`<optgroup label="New on this receipt">${pend.map(n=>`<option value="__n:${esc(n.n)}">${esc(n.n)}</option>`).join('')}</optgroup>`:''}
     <optgroup label="All ingredients">${others.map(k=>`<option value="${esc(k)}">${esc(I(k).n)}</option>`).join('')}</optgroup></select>
-    <span class="meta" id="rcf-k-h">Pick the ingredient your recipes use for this, or Not an ingredient for things like paper plates</span></label>`;
+    <span class="meta" id="rcf-k-h">Pick the ingredient your recipes use for this, or Not an ingredient for things like paper plates. Not listed? Choose + Add a new ingredient.</span></label>
+    <div class="rcfrow rcnew" id="rcf-new"${x&&x.nw&&x.kSet?'':' hidden'}>
+      <label class="fld"><span class="lbl">New ingredient name</span><input class="txt" id="rcf-nn" autocomplete="off" placeholder="Frozen pizza" value="${esc(x&&x.nw?x.nw.n:'')}"></label>
+      <label class="fld"><span class="lbl">Store section</span><select class="sel txt" id="rcf-ns">${SECS.map(v=>`<option${(x&&x.nw?x.nw.s:rcGuessSec(x))===v?' selected':''}>${esc(v)}</option>`).join('')}</select></label>
+    </div>`;
 }
 function rcRowForm(x,i){
   const id=i==='new'?'new':i,q=x?(x.weight?`${x.weight} ${x.wunit||'lb'}`:String(x.qty||1)):'1';
@@ -4369,7 +4377,7 @@ function rcDraw(focusSel){
     const deal=x.deal==='bogo'?'BOGO':x.deal==='multi'?'Multi-buy':x.deal==='sale'?'Sale':'';
     return `<tr><td class="d">${esc(x.desc)}${x.raw&&x.raw!==x.desc&&from!=='text'&&!x.edited&&R.layout!=='items'?`<span class="raw">${esc(x.raw)}</span>`:''}${x.added?' <span class="meta">(added)</span>':x.edited?' <span class="meta">(edited)</span>':''}</td><td class="n q">${esc(q)}</td>
       <td class="n p">${x.paid==null?'<span class="rcnop">No price</span>':money(x.paid)}${x.regular?`<br><span class="meta">usually ${money(x.regular)}</span>`:''}${deal?`<br><span class="tag">${deal}</span>`:''}</td>
-      <td class="m">${it?`${esc(it.n)}${m.conf==='pick'||m.conf==='set'?'':` <span class="meta">${m.conf==='remembered'?'(remembered)':'(likely)'}</span>`}`:x.kSet?'<span class="meta">Not an ingredient</span>':'<span class="meta">Not matched yet</span>'}</td>
+      <td class="m">${m.nw?`${esc(m.nw.n)} <span class="meta">(new ingredient)</span>`:it?`${esc(it.n)}${m.conf==='pick'||m.conf==='set'?'':` <span class="meta">${m.conf==='remembered'?'(remembered)':'(likely)'}</span>`}`:x.kSet?'<span class="meta">Not an ingredient</span>':'<span class="meta">Not matched yet</span>'}</td>
       <td class="a"><button class="rcib" id="rce-${i}" data-rc="edit" data-i="${i}" aria-label="Edit ${esc(x.desc)}" title="Edit">${RC_ICON.edit}</button><button class="rcib" id="rcd-${i}" data-rc="del" data-i="${i}" aria-label="Remove ${esc(x.desc)}" title="Remove">${RC_ICON.del}</button></td></tr>`};
   const chk=R.check?(Math.abs(R.check.diff)<=.02?`✓ Items add up to the receipt's ${money(R.check.target)}`:''):'';
   const warn=L.bad.map(b=>`${b} couldn't be opened.`).concat(R.warnings);
@@ -4396,11 +4404,17 @@ function rcSaveForm(i){
   if(qv&&!w&&!(qn>0)){$('rcf-q').focus();return err('Quantity should be a number like 2, or a weight like 1.3 lb.')}
   if(paid==null||isNaN(paid)){$('rcf-paid').focus();return err('Type what you paid for this line, like 4.19.')}
   if(isNaN(reg)){$('rcf-reg').focus();return err('Usual price should be a number like 5.49, or leave it empty.')}
+  /* which ingredient: one from the list, a new one (made when the receipt is saved), or left to the reader's guess */
+  const kSel=$('rcf-k');let kv=kSel?kSel.value:'?',nw=null,lock=!!(kSel&&kv!=='?'&&(kSel.dataset.touched||(i!=='new'&&rows[+i].kSet)));
+  if(kv==='__new'){const nn=$('rcf-nn').value.trim().replace(/\s+/g,' ');if(!nn){$('rcf-nn').focus();return err('Type a name for the new ingredient, like Frozen pizza.')}
+    const ex=allI().find(k=>I(k).n.toLowerCase()===nn.toLowerCase());
+    if(ex)kv=ex;else{nw={n:nn.replace(/^./,c=>c.toUpperCase()),s:SECS.includes($('rcf-ns').value)?$('rcf-ns').value:'Pantry'};kv=''}lock=true}
+  else if(kv.startsWith('__n:')){const nm=kv.slice(4),src=rows.find(y=>y.nw&&y.nw.n===nm);nw=src?{...src.nw}:{n:nm,s:'Pantry'};kv='';lock=true}
   const x=i==='new'?rcNew(desc,paid,''):rows[+i];
   x.desc=desc;x.paid=paid;x.price=reg!=null&&reg>paid?reg:paid;x.regular=reg!=null&&reg>paid?reg:null;x.saved=x.regular?Math.round((x.regular-paid)*100)/100:0;x.savedHow=x.regular?'edit':'';
   if(w){x.weight=+w[1];x.wunit=w[2].replace('lbs','lb');x.qty=1}else{x.weight=null;x.qty=qn||1}
   x.deal=deal||(x.regular?'sale':null);x.edited=true;x.unitPrice=null;
-  const kSel=$('rcf-k');if(kSel&&kSel.value!=='?'&&(kSel.dataset.touched||x.kSet)){x.k=kSel.value||null;x.kSet=true}
+  if(lock){x.k=kv||null;x.nw=nw;x.kSet=true}
   if(i==='new'){x.added=true;R.lines.push(x)}
   rcRedo(R);RC_ED=null;
   const k=R.lines.concat(R.unpriced).indexOf(x);rcDraw(`#rce-${k}`);rcMsg(i==='new'?`Added ${desc}.`:`Saved changes to ${desc}.`);
@@ -4438,7 +4452,8 @@ discount: <name> | <amount>`;
   $('rcFileIn').addEventListener('change',e=>rcFiles(e.target.files||[]));
   $('rcRead').addEventListener('click',()=>{const t=$('rcText').value;if(!t.trim()){rcMsg('Paste the receipt text or the RECEIPT reply first.');$('rcText').focus();return}rcShow(t,'text')});
   $('rcCopy').addEventListener('click',()=>copyText(rcRequest(),'Request copied. Paste it into any AI, attach your receipt there, then paste its reply below.',$('rcText'),t=>rcMsg(t)));
-  $('rcOut').addEventListener('change',e=>{if(e.target.id==='rcf-k')e.target.dataset.touched='1'});
+  $('rcOut').addEventListener('change',e=>{if(e.target.id!=='rcf-k')return;e.target.dataset.touched='1';
+    const box=$('rcf-new'),on=e.target.value==='__new';if(box){box.hidden=!on;if(on){const n=$('rcf-nn');if(!n.value)n.focus()}}});
   $('rcOut').addEventListener('keydown',e=>{if(!RC_ED&&RC_ED!==0)return;const f=e.target.closest('.rcform');if(!f)return;
     if(e.key==='Escape'){e.preventDefault();const i=RC_ED;RC_ED=null;rcDraw(i==='new'?'#rcAdd':`#rce-${i}`)}
     else if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();rcSaveForm(RC_ED)}});
@@ -7176,6 +7191,7 @@ svg.inl{vertical-align:-3px;color:var(--herb-ink)}
 .rcft{margin:0;font-weight:600}
 .rcfrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
 .rcfk{grid-column:1/-1}
+.rcnew{padding:10px;border-left:3px solid var(--herb);background:var(--surface-2);border-radius:0 10px 10px 0}
 .rcferr{margin:0;color:var(--warn);font-weight:600}.rcferr:empty{display:none}
 .rclines .raw{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;color:var(--text-muted);display:block;overflow-wrap:anywhere}
 @media(max-width:640px){.rclines thead{position:absolute;left:-9999px}.rclines tr{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:'d p' 'q p' 'm m';gap:2px 12px;padding:8px 0;border-bottom:1px solid var(--border)}.rclines td{border:0;padding:0}.rclines td.d{grid-area:d}.rclines td.q{grid-area:q;text-align:left;color:var(--text-muted)}.rclines td.q::before{content:'Qty '}.rclines td.p{grid-area:p}.rclines td.m{grid-area:m}.rclines tr{grid-template-areas:'d p' 'q p' 'm a'}.rclines td.a{grid-area:a;align-self:end}.rclines tr.rcedit{display:block}}

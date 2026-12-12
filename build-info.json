@@ -3,12 +3,17 @@
   "appVersion": "1.7.1",
   "productionVersion": "1.7.1",
   "branch": "dev",
-  "commit": "bdfc06e",
-  "builtAt": "2026-12-12 22:53 UTC",
+  "commit": "2b44a38",
+  "builtAt": "2026-12-12 23:18 UTC",
   "devUrl": "https://cookshiredev.github.io/",
   "productionUrl": "https://ash-hata.github.io/weekly-grocery-planner/",
   "productionHost": "ash-hata.github.io",
   "changesNotInProduction": [
+    {
+      "commit": "2b44a38",
+      "date": "2026-12-12",
+      "subject": "Receipts: add a new ingredient from a receipt line"
+    },
     {
       "commit": "bdfc06e",
       "date": "2026-12-12",
