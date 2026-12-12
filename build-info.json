@@ -3,12 +3,17 @@
   "appVersion": "1.7.1",
   "productionVersion": "1.7.1",
   "branch": "dev",
-  "commit": "14c94c7",
-  "builtAt": "2026-12-12 19:28 UTC",
+  "commit": "326c494",
+  "builtAt": "2026-12-12 19:57 UTC",
   "devUrl": "https://cookshiredev.github.io/",
   "productionUrl": "https://ash-hata.github.io/weekly-grocery-planner/",
   "productionHost": "ash-hata.github.io",
   "changesNotInProduction": [
+    {
+      "commit": "326c494",
+      "date": "2026-12-12",
+      "subject": "Receipts, steps 1-3: price history, receipt reader, matching (no screens yet)"
+    },
     {
       "commit": "14c94c7",
       "date": "2026-12-12",

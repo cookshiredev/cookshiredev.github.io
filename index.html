@@ -448,7 +448,7 @@ html.phone #pappear p,html.phone #phelp p,html.phone #pdev p{margin:6px 12px 10p
 </script>
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23D9480F'/%3E%3Ctext x='32' y='41' font-family='Arial,sans-serif' font-size='22' font-weight='700' text-anchor='middle' fill='white'%3EDEV%3C/text%3E%3C/svg%3E" type="image/svg+xml">
-<script>window.COOKSHIRE_ENV={"environment": "development", "appVersion": "1.7.1", "productionVersion": "1.7.1", "branch": "dev", "commit": "14c94c7", "builtAt": "2026-12-12 19:28 UTC", "devUrl": "https://cookshiredev.github.io/", "productionUrl": "https://ash-hata.github.io/weekly-grocery-planner/", "productionHost": "ash-hata.github.io", "changesNotInProduction": [{"commit": "14c94c7", "date": "2026-12-12", "subject": "Accessibility: WCAG 2.2 AA everywhere, AAA on the simpler screens"}]};</script>
+<script>window.COOKSHIRE_ENV={"environment": "development", "appVersion": "1.7.1", "productionVersion": "1.7.1", "branch": "dev", "commit": "326c494", "builtAt": "2026-12-12 19:57 UTC", "devUrl": "https://cookshiredev.github.io/", "productionUrl": "https://ash-hata.github.io/weekly-grocery-planner/", "productionHost": "ash-hata.github.io", "changesNotInProduction": [{"commit": "326c494", "date": "2026-12-12", "subject": "Receipts, steps 1-3: price history, receipt reader, matching (no screens yet)"}, {"commit": "14c94c7", "date": "2026-12-12", "subject": "Accessibility: WCAG 2.2 AA everywhere, AAA on the simpler screens"}]};</script>
 </head>
 <body>
 
@@ -1687,7 +1687,7 @@ const LV=[[3,'Avoid completely'],[1,'Not as the main ingredient (fine as a side 
 const DAYN=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 const PORTS=[[1,'Regular'],[1.25,'Hearty'],[1.5,'Extra']];
 const KEY='grocery-planner-v1';
-const sample=()=>({adults:1,kids:1,port:1,target:70,left:true,box:true,have:{},prices:{},cui:[],diet:[],av:{},custom:{recipes:{},items:{}},stores:[],sp:{},spn:{},pm:{},meta:{lastExport:null},zip:'',ps:'',tier:'budget',days:[
+const sample=()=>({adults:1,kids:1,port:1,target:70,left:true,box:true,have:{},prices:{},cui:[],diet:[],av:{},custom:{recipes:{},items:{}},stores:[],sp:{},spn:{},pm:{},meta:{lastExport:null},zip:'',ps:'',tier:'budget',ph:{},rmap:{},receipts:[],days:[
   {c:1,h:1,g:0,b:'pancakes',l:'grilled',d:'tenders'},
   {c:1,h:0,g:0,b:'oatmeal',l:'leftl',d:'friedrice'},
   {c:1,h:0,g:0,b:'oatmeal',l:'leftl',d:'joes'},
@@ -3000,7 +3000,7 @@ $('pcReview').addEventListener('click',e=>{
     names.add(st.name);
     (S.pm[st.id]=S.pm[st.id]||{})[r.k]={product:r.product,size:r.sz?(r.size||r.sz.q+' '+r.sz.u):r.size,brand:r.brand,avail:r.avail,checked:daysAgo(r.checked)!=null?r.checked:null,url:r.url,status:r.status};
     S.sp[st.id]=S.sp[st.id]||{};
-    if(r.unavailable){delete S.sp[st.id][r.k];u++}else{S.sp[st.id][r.k]=r.p;n++}
+    if(r.unavailable){delete S.sp[st.id][r.k];u++}else{S.sp[st.id][r.k]=r.p;n++;phAdd(st.id,r.k,{date:daysAgo(r.checked)!=null?r.checked:today(),paid:r.p,size:r.sz?(r.size||r.sz.q+' '+r.sz.u):r.size,src:'a'})}
   });
   PREVIEW=null;$('pcIn').value='';renderPreview();
   pcMsg(`Imported ${n} price${n===1?'':'s'}${u?` and ${u} unavailable item${u===1?'':'s'}`:''} for ${[...names].join(', ')}.${added?` Added ${added} new store${added===1?'':'s'}.`:''} Pick a store under "Show prices for" to see each price's status and date.`);
@@ -3044,7 +3044,7 @@ document.addEventListener('change',e=>{
   else if(a==='lvl'){S.av[t.dataset.k]=+t.value}
   else if(a==='price'){const v=parseFloat(t.value),k=t.dataset.k,P=PSMODE(S.ps)?(LASTPLAN.by[k]||''):S.ps;
     if(P){S.sp[P]=S.sp[P]||{};S.pm[P]=S.pm[P]||{};
-      if(v>0){const old=S.pm[P][k]||{};S.sp[P][k]=Math.round(v*100)/100;S.pm[P][k]={product:old.product||'',size:old.size||'',brand:old.brand||'',avail:'',checked:today(),url:old.url||'',status:'verified'}}
+      if(v>0){const old=S.pm[P][k]||{};S.sp[P][k]=Math.round(v*100)/100;phAdd(P,k,{date:today(),paid:v,size:old.size||'',src:'y'});S.pm[P][k]={product:old.product||'',size:old.size||'',brand:old.brand||'',avail:'',checked:today(),url:old.url||'',status:'verified'}}
       else{delete S.sp[P][k];delete S.pm[P][k]}}
     else{if(v>0)S.prices[k]=Math.round(v*100)/100;else delete S.prices[k]}}
   else if(t.id==='ps'){S.ps=t.value}
@@ -3726,6 +3726,220 @@ $('shopBar').addEventListener('click',e=>{
   syncPan();WK().shopped=today();renderAll();
   setStatus('ok',`Added ${n} item${n===1?'':'s'} to What I already have. They're used for this week's meals, and marking a meal cooked uses them up.`);
 });
+
+/* ---------- receipts: price history, reading receipt text, matching lines (no screens yet) ----------
+   Price history: S.ph[store][item] = [[date, paid, regular|null, size, source, deal|null, receiptId|null], ...] newest first.
+     source: 'r' receipt, 'a' AI price check, 'y' typed by you. deal: 'sale' | 'bogo' | 'multi'. Prices are per package.
+   S.rmap[store][receipt text] = item key you confirmed, so the same short form is recognized next time.
+   S.receipts = [{id, sid, store, date, total, fp, at, lines:[[text, item|null, qty, paid, regular|null, deal|null, size]]}] newest first. No photos.
+   Nothing here changes the screen; the receipt screens use window.CSReceipt. */
+const PH_KEEP_DAYS=730;
+function phEnsure(){if(!S.ph||typeof S.ph!=='object'||Array.isArray(S.ph))S.ph={};if(!S.rmap||typeof S.rmap!=='object'||Array.isArray(S.rmap))S.rmap={};if(!Array.isArray(S.receipts))S.receipts=[]}
+const isoOK=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d);
+/* add one observed price; newest first; an identical observation (same date, price, source, receipt) is not added twice */
+function phAdd(sid,k,o){
+  phEnsure();if(!sid||!k||!(o&&o.paid>0))return false;
+  const date=isoOK(o.date)?o.date:today(),paid=Math.round(o.paid*100)/100,reg=o.regular>0&&Math.abs(o.regular-paid)>.004?Math.round(o.regular*100)/100:null;
+  const row=[date,paid,reg,String(o.size||''),o.src||'y',o.deal||null,o.rid||null];
+  const L=(S.ph[sid]=S.ph[sid]||{})[k]=(S.ph[sid][k]||[]);
+  /* a price you retype the same day replaces your earlier one */
+  if(row[4]==='y'){for(let i=L.length-1;i>=0;i--)if(L[i][0]===date&&L[i][4]==='y'&&!L[i][6])L.splice(i,1)}
+  if(L.some(r=>r[0]===row[0]&&r[1]===row[1]&&r[4]===row[4]&&(r[6]||null)===row[6]))return false;
+  L.push(row);L.sort((a,b)=>b[0].localeCompare(a[0]));
+  return true;
+}
+/* drop observations older than two years, and empty buckets; receipts too */
+function phTrim(){
+  phEnsure();
+  Object.keys(S.ph).forEach(sid=>{const st=S.ph[sid];if(!st||typeof st!=='object'){delete S.ph[sid];return}
+    Object.keys(st).forEach(k=>{if(!Array.isArray(st[k])){delete st[k];return}st[k]=st[k].filter(r=>Array.isArray(r)&&isoOK(r[0])&&!(daysAgo(r[0])>PH_KEEP_DAYS));if(!st[k].length)delete st[k]});
+    if(!Object.keys(st).length)delete S.ph[sid]});
+  S.receipts=S.receipts.filter(r=>r&&isoOK(r.date)&&!(daysAgo(r.date)>PH_KEEP_DAYS));
+}
+const phList=(sid,k)=>(S.ph&&S.ph[sid]&&S.ph[sid][k])||[];
+/* the store's current price changes only when this observation is at least as new as the saved one; older ones only add history */
+function setCurrentFromReceipt(sid,k,o){
+  const meta=(S.pm[sid]&&S.pm[sid][k])||null,date=isoOK(o.date)?o.date:today();
+  if(meta&&isoOK(meta.checked)&&meta.checked>date)return false;
+  const use=o.regular>0?o.regular:o.paid;if(!(use>0))return false;
+  S.sp[sid]=S.sp[sid]||{};S.pm[sid]=S.pm[sid]||{};
+  S.sp[sid][k]=Math.round(use*100)/100;
+  S.pm[sid][k]={product:o.product||(meta&&meta.product)||'',size:o.size||(meta&&meta.size)||'',brand:(meta&&meta.brand)||'',avail:'',checked:date,url:(meta&&meta.url)||'',status:'verified',src:'receipt',paid:Math.round(o.paid*100)/100,deal:o.deal||null};
+  return true;
+}
+
+/* ---- reading receipt text ----
+   Works on text from any source: on-device recognition, a PDF's own text, a pasted digital receipt, or typed lines.
+   Every line is sorted into item, discount, quantity detail, subtotal, tax, total, payment or other. Nothing is saved here. */
+const RC_CHAINS=[['aldi','Aldi'],['walmart','Walmart'],['wal-mart','Walmart'],['publix','Publix'],['food city','Food City'],['fresh value','Fresh Value'],['kroger','Kroger'],['target','Target'],['winn-dixie','Winn-Dixie'],['winn dixie','Winn-Dixie'],["sam's club",'Sam\'s Club'],['costco','Costco'],['piggly wiggly','Piggly Wiggly'],['dollar general','Dollar General'],['whole foods','Whole Foods'],["trader joe",'Trader Joe\'s'],['lidl','Lidl'],['save a lot','Save A Lot'],['save-a-lot','Save A Lot'],['food lion','Food Lion'],['h-e-b','H-E-B'],['heb ','H-E-B'],['safeway','Safeway'],['meijer','Meijer'],['hy-vee','Hy-Vee'],['wegmans','Wegmans'],['sprouts','Sprouts'],['instacart','Instacart']];
+const RC_MON={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,sept:9,oct:10,nov:11,dec:12};
+const RC_MONEY=/(-?)\$?\s?(\d{1,4}(?:,\d{3})*\.\d{2})(-?)(?:\s*[A-Z]{1,2}\b)?\s*$/;
+const RC_SKIP=/\b(subtotal|sub total|sub-total|total|tax|balance|change due|change|cash|tend(?:er|ered)?|visa|mastercard|master card|debit|credit|amex|discover|ebt|snap|card ?#|acct|account|auth|approval|appr|ref ?#|reference|terminal|term ?#|tran|trans|seq|cashier|operator|served by|lane|register|reg ?#|store ?#|st ?#|loyalty|member|rewards?|points|items sold|# ?items|item count|thank you|thanks|survey|receipt|return policy|returns|tel|phone|www\.|\.com|feedback|validation|aid|tvr|tsi|mode|chip|contactless|tap|signature|pin|verified|tc ?#|op ?#|te ?#|tr ?#)\b/i;
+const RC_DISC=/\b(savings?|you saved|saved|discount|disc|coupon|cpn|promo|instant savings|markdown|mkdn|price cut|bogo|b1g1|buy one get one|bonus buy|digital|clip|club price|sale|special|deal|rollback|mfr|manufacturer)\b/i;
+const RC_ADDR=/^\d{2,6}\s+\w+.*\b(st|street|ave|avenue|rd|road|hwy|highway|blvd|pkwy|parkway|dr|drive|ln|lane|way|pike|plaza|ctr|center)\b\.?\s*$/i,RC_ZIP=/\b[A-Z]{2}\s+\d{5}(?:-\d{4})?\s*$/;
+const rcMoney=s=>{const m=String(s).match(RC_MONEY);if(!m)return null;const v=+m[2].replace(/,/g,'');return (m[1]||m[3])?-v:v};
+/* "16OZ" -> "16 oz"; "1GAL" -> "1 gal" so the app's size reader can use it */
+function rcSize(desc){
+  const t=' '+String(desc).toLowerCase().replace(/(\d)(fl ?oz|oz|lbs?|ct|gal|pk|qt|pt|ml|l|dz|doz|count|ea)\b/g,'$1 $2')+' ';
+  const m=t.match(/\b(\d+(?:\.\d+)?\s*(?:x|×)\s*\d+(?:\.\d+)?\s*(?:fl oz|oz|lb|ct|ml|l)|\d+(?:\.\d+)?\s*(?:fl oz|oz|lbs?|ct|gal|pk|qt|pt|ml|l|dz|doz|count))\b/);
+  return m?m[1].replace('dz','dozen').replace(/\bdoz\b/,'dozen'):'';
+}
+/* quantity or weight detail: "2 @ 3.49", "2 x 3.49", "2 for 5.00", "1.32 lb @ 2.99 /lb", "QTY 2" */
+function rcDetail(s){
+  const t=String(s).toLowerCase().replace(/\$/g,'');
+  let m=t.match(/^\s*(\d+(?:\.\d+)?)\s*(lb|lbs|kg|oz)\s*(?:@|x|at)\s*(\d*\.\d{2})\s*\/\s*(lb|lbs|kg|oz)/);
+  if(m)return {weight:+m[1],wunit:m[2].replace('lbs','lb'),unitPrice:+m[3]};
+  m=t.match(/^\s*(\d{1,3})\s*(?:@|x|×|at)\s*(\d*\.\d{2})(?:\s*(?:ea|each))?\b/);
+  if(m)return {qty:+m[1],unitPrice:+m[2]};
+  m=t.match(/^\s*(\d{1,2})\s*(?:\/|for)\s*(\d*\.\d{2})\b/);
+  if(m)return {multi:+m[1],multiPrice:+m[2]};
+  m=t.match(/^\s*qty\s*:?\s*(\d{1,3})\b/);
+  if(m)return {qty:+m[1]};
+  return null;
+}
+/* a weight or quantity written inside an item line: "BANANAS 2.61 LB @ 0.59/LB 1.54" */
+function rcDetailIn(desc){
+  const m=String(desc).match(/(\d+(?:\.\d+)?\s*(?:lb|lbs|kg)\s*(?:@|x|at)\s*\$?\d*\.\d{2}\s*\/\s*(?:lb|lbs|kg)|\b\d{1,3}\s*(?:@|×)\s*\$?\d*\.\d{2}(?:\s*(?:ea|each))?)/i);
+  return m?{det:rcDetail(m[1]),rest:String(desc).replace(m[1],' ').replace(/\s{2,}/g,' ').trim()}:null;
+}
+/* clean an item description: drop item codes (long digit runs), tax flags, stray symbols */
+function rcDesc(s){
+  return String(s).replace(RC_MONEY,'').replace(/\b\d{5,14}[A-Z]{0,2}\b/g,' ').replace(/[*#]+/g,' ').replace(/\s+[A-Z]\s*$/,'').replace(/\s{2,}/g,' ').trim();
+}
+function rcDate(text){
+  let m=text.match(/\b(20\d{2})-(\d{2})-(\d{2})\b/);if(m)return `${m[1]}-${m[2]}-${m[3]}`;
+  m=text.match(/\b(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})\b/);
+  if(m){let y=+m[3];if(y<100)y+=2000;const mo=+m[1],d=+m[2];if(mo>=1&&mo<=12&&d>=1&&d<=31&&y>=2000&&y<2100)return `${y}-${String(mo).padStart(2,'0')}-${String(d).padStart(2,'0')}`}
+  m=text.match(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?\s+(\d{1,2}),?\s+(20\d{2})\b/i);
+  if(m)return `${m[3]}-${String(RC_MON[m[1].toLowerCase()]).padStart(2,'0')}-${String(+m[2]).padStart(2,'0')}`;
+  return '';
+}
+function rcStore(lines){
+  const head=lines.slice(0,8).join(' \n ').toLowerCase(),all=lines.join(' \n ').toLowerCase();
+  const mine=(S.stores||[]).find(st=>{const n=st.name.toLowerCase().replace(/\s*\(.*\)\s*/,'').trim();return n.length>2&&head.includes(n)})||(S.stores||[]).find(st=>{const n=st.name.toLowerCase().replace(/\s*\(.*\)\s*/,'').trim();return n.length>2&&all.includes(n)});
+  if(mine)return {name:mine.name,sid:mine.id};
+  const c=RC_CHAINS.find(([w])=>head.includes(w))||RC_CHAINS.find(([w])=>all.includes(w));
+  if(c){const same=(S.stores||[]).find(st=>st.name.toLowerCase().startsWith(c[1].toLowerCase()));return {name:c[1],sid:same?same.id:null}}
+  return {name:'',sid:null};
+}
+function parseReceipt(text){
+  const raw=String(text||'').replace(/\r/g,'').split('\n').map(l=>l.replace(/\t/g,' ').replace(/\s+/g,' ').trim()).filter(Boolean);
+  const out={store:'',sid:null,date:'',subtotal:null,tax:null,total:null,lines:[],orderDiscounts:[],ignored:[],warnings:[]};
+  const st=rcStore(raw);out.store=st.name;out.sid=st.sid;out.date=rcDate(raw.join('\n'));
+  let last=null,pending=null,afterTotals=false,seenPrice=false;
+  const item=(desc0,price,r)=>{let desc=desc0,inl=rcDetailIn(desc0);if(inl&&inl.det)desc=inl.rest;
+    const it={raw:r,desc,qty:1,weight:null,wunit:'',unitPrice:null,price,paid:price,regular:null,deal:null,saved:0,size:rcSize(desc)};
+    if(inl&&inl.det){Object.assign(it,applyDetail(it,inl.det))}
+    else if(pending){Object.assign(it,applyDetail(it,pending));pending=null}
+    out.lines.push(it);last=it;return it};
+  const applyDetail=(it,d)=>{const o={};
+    if(d.weight){o.weight=d.weight;o.wunit=d.wunit;o.unitPrice=d.unitPrice;if(it.price==null){o.price=o.paid=Math.round(d.weight*d.unitPrice*100)/100}}
+    if(d.qty){o.qty=d.qty;if(d.unitPrice){o.unitPrice=d.unitPrice;if(it.price==null)o.price=o.paid=Math.round(d.qty*d.unitPrice*100)/100}}
+    if(d.multi){o.deal='multi';o.multi=d.multi;o.multiPrice=d.multiPrice}
+    return o};
+  for(const r of raw){
+    const det=rcDetail(r);let amt=rcMoney(r);
+    /* "2 @ 5.49": the only amount is the unit price, not a line total */
+    if(det&&amt!=null&&(det.unitPrice!=null||det.multiPrice!=null)&&(r.match(/\d*\.\d{2}/g)||[]).length===1)amt=null;
+    /* totals and tax */
+    if(/\b(sub ?-?total|order total|merchandise total|items total)\b/i.test(r)&&amt!=null){out.subtotal=Math.abs(amt);afterTotals=true;last=null;continue}
+    if(/\b(sales tax|tax)\b/i.test(r)&&!/\btaxable\b/i.test(r)&&amt!=null&&!RC_DISC.test(r)){out.tax=(out.tax||0)+Math.abs(amt);last=null;continue}
+    if(/\b(total|balance|amount due|grand total)\b/i.test(r)&&!/\b(savings|saved|items?)\b/i.test(r)&&amt!=null){if(out.total==null)out.total=Math.abs(amt);afterTotals=true;last=null;continue}
+    /* discounts: attach to the item right above, otherwise they apply to the whole order */
+    if(RC_DISC.test(r)&&(amt==null||amt<0||/\b(savings?|saved|coupon|cpn|bogo|b1g1|discount|mkdn|markdown|price cut|promo|digital)\b/i.test(r))&&!(det&&det.multi)){
+      const v=amt==null?null:Math.abs(amt);
+      const kind=/\b(bogo|b1g1|buy one get one|bonus buy)\b/i.test(r)?'bogo':/\b\d+\s*(?:\/|for)\s*\$?\d/i.test(r)?'multi':'sale';
+      if(v==null){if(last&&!afterTotals&&kind!=='sale')last.deal=kind;else out.ignored.push(r);continue}
+      if(/\byou saved|total savings|your savings|savings total|saved today\b/i.test(r)&&(afterTotals||!last)){out.ignored.push(r);continue}
+      if(last&&!afterTotals){last.saved=Math.round((last.saved+v)*100)/100;last.regular=last.price;last.paid=Math.round((last.price-last.saved)*100)/100;last.deal=last.deal||kind;continue}
+      out.orderDiscounts.push({raw:r,amount:v});continue;
+    }
+    /* quantity / weight detail lines */
+    if(det&&!det.multi&&(amt==null||(det.unitPrice!=null&&Math.abs(Math.abs(amt)-(det.qty||det.weight)*det.unitPrice)<.06&&!/[a-z]{3,}/i.test(r.replace(/\b(lb|lbs|kg|oz|ea|each|qty|at|for)\b/gi,''))))){
+      /* does it belong to the item above (printed after it) or the next one (printed before it)? */
+      const tot=det.unitPrice!=null?Math.round((det.qty||det.weight)*det.unitPrice*100)/100:null;
+      const fits=last&&!afterTotals&&last.qty===1&&last.weight==null&&(last.price==null||tot==null||Math.abs(last.price-tot)<.03||(det.unitPrice!=null&&Math.abs(last.price-det.unitPrice)<.03));
+      if(fits){Object.assign(last,applyDetail(last,det));
+        if(amt!=null)last.price=last.paid=Math.abs(amt);
+        else if(tot!=null&&(last.price==null||Math.abs(last.price-det.unitPrice)<.03))last.price=last.paid=tot}
+      else pending=det;
+      continue;
+    }
+    if(det&&det.multi&&last&&!afterTotals){Object.assign(last,applyDetail(last,det));continue}
+    /* everything that isn't an item */
+    if(RC_SKIP.test(r)||RC_ADDR.test(r)||RC_ZIP.test(r)||/^[\d\s\-:\/#*.]+$/.test(r)||/\b\d{1,2}:\d{2}(:\d{2})?\s*(am|pm)?\b/i.test(r)&&amt==null){out.ignored.push(r);continue}
+    if(afterTotals){out.ignored.push(r);continue}
+    /* an item line: a description, usually with a price at the end */
+    const desc=rcDesc(r);
+    if(!/[a-z]{2,}/i.test(desc)){out.ignored.push(r);continue}
+    if(amt!=null&&amt<0){if(last&&!afterTotals){last.saved=Math.round((last.saved+Math.abs(amt))*100)/100;last.regular=last.price;last.paid=Math.round((last.price-last.saved)*100)/100;last.deal=last.deal||'sale'}else out.orderDiscounts.push({raw:r,amount:Math.abs(amt)});continue}
+    if(amt==null){/* a name on its own line gets its price from the next detail line; before any price it's the store's heading */if(!seenPrice){out.ignored.push(r);continue}item(desc,null,r);continue}
+    seenPrice=true;item(desc,amt,r);
+  }
+  /* a BOGO printed as two identical lines and one savings line becomes one line of 2 */
+  for(let i=out.lines.length-1;i>0;i--){const a=out.lines[i-1],b=out.lines[i];
+    if(b.deal==='bogo'&&!a.deal&&a.desc.toLowerCase()===b.desc.toLowerCase()&&a.price!=null&&b.price!=null&&a.qty===1&&b.qty===1&&!a.weight&&!b.weight){
+      a.qty=2;a.regular=Math.round((a.price+b.price)*100)/100;a.price=a.regular;a.saved=b.saved;a.paid=Math.round((a.regular-a.saved)*100)/100;a.deal='bogo';a.unitPrice=b.price;out.lines.splice(i,1)}}
+  /* finish: BOGO and per-package prices */
+  out.lines.forEach(it=>{
+    if(it.price==null)out.warnings.push(`No price found for "${it.desc}".`);
+    if(it.deal==='bogo'&&it.saved>0&&it.qty===1&&it.unitPrice==null&&Math.abs(it.saved-it.price)<.02)it.qty=2; /* "1 + 1 free" printed as one line and a matching savings line */
+    const n=it.weight?1:Math.max(1,it.qty);
+    it.each=it.paid!=null?Math.round(it.paid/n*100)/100:null;
+    it.eachRegular=it.regular!=null?Math.round((it.unitPrice&&!it.weight?it.unitPrice:it.regular/n)*100)/100:(it.deal?null:it.each);
+  });
+  const sum=Math.round(out.lines.reduce((a,x)=>a+(x.paid||0),0)*100)/100-Math.round(out.orderDiscounts.reduce((a,x)=>a+x.amount,0)*100)/100;
+  out.itemSum=Math.round(sum*100)/100;
+  const target=out.subtotal!=null?out.subtotal:out.total!=null&&out.tax!=null?Math.round((out.total-out.tax)*100)/100:null;
+  out.check=target==null?null:{target,diff:Math.round((target-out.itemSum)*100)/100};
+  if(out.check&&Math.abs(out.check.diff)>.02)out.warnings.push(`The items add up to ${money(out.itemSum)} but the receipt says ${money(target)}. A line may be missing or misread.`);
+  return out;
+}
+
+/* ---- matching a receipt line to an ingredient ---- */
+/* common receipt short forms, expanded before the usual word matcher runs */
+const RC_ABBR={chkn:'chicken',chk:'chicken',chick:'chicken',ckn:'chicken',chx:'chicken',brst:'breast',brest:'breast',bnls:'boneless',bnlss:'boneless',sknls:'skinless',skls:'skinless',thgh:'thigh',thghs:'thigh',thi:'thigh',drm:'drumstick',drmstk:'drumstick',drumstk:'drumstick',wng:'wing',wngs:'wing',tndr:'tender',tndrs:'tender',tendr:'tender',
+  grd:'ground',gr:'ground',gnd:'ground',grnd:'ground',bf:'beef',bef:'beef',chk_:'chuck',trky:'turkey',tky:'turkey',trk:'turkey',pk:'pork',prk:'pork',chp:'chop',chps:'chop',saus:'sausage',sau:'sausage',sausg:'sausage',ssg:'sausage',ital:'italian',itl:'italian',smkd:'smoked',smk:'smoked',kielb:'kielbasa',bcn:'bacon',slmn:'salmon',salm:'salmon',tilap:'tilapia',shrmp:'shrimp',shrm:'shrimp',
+  mlk:'milk',whl:'whole',wh:'whole',rf:'reduced fat',ff:'fat free',chs:'cheese',chse:'cheese',chz:'cheese',chdr:'cheddar',ched:'cheddar',mozz:'mozzarella',mozzr:'mozzarella',moz:'mozzarella',shrd:'shredded',shred:'shredded',shd:'shredded',sl:'sliced',slcd:'sliced',slc:'sliced',amer:'american',am:'american',prmsn:'parmesan',parm:'parmesan',
+  ygrt:'yogurt',yog:'yogurt',ygt:'yogurt',grk:'greek',sr:'sour',srcrm:'sour cream',crm:'cream',bttr:'butter',btr:'butter',marg:'margarine',egg:'egg',eggs:'egg',lg:'large',xl:'large',dz:'dozen',doz:'dozen',
+  brd:'bread',bred:'bread',wht:'white',ww:'whole wheat',whtbr:'white bread',bns:'bun',bun:'bun',hmbg:'hamburger',hmbrgr:'hamburger',hb:'hamburger',hd:'hot dog',tort:'tortilla',torts:'tortilla',flr:'flour',crn:'corn',
+  ptato:'potato',pot:'potato',pots:'potato',ptt:'potato',rst:'russet',russ:'russet',swt:'sweet',swtpot:'sweet potato',onn:'onion',onion:'onion',ylw:'yellow',yel:'yellow',bnna:'banana',bnn:'banana',ban:'banana',bana:'banana',appl:'apple',aple:'apple',clem:'clementine',clmntn:'clementine',cuke:'cucumber',cucmbr:'cucumber',cuc:'cucumber',brc:'broccoli',broc:'broccoli',brcli:'broccoli',
+  grn:'green',bns_:'bean',bn:'bean',bean:'bean',blk:'black',pnto:'pinto',kdny:'kidney',rfrd:'refried',chkpea:'chickpea',grbnz:'garbanzo',lntl:'lentil',tom:'tomato',toms:'tomato',tmt:'tomato',dcd:'diced',crshd:'crushed',
+  rce:'rice',lgr:'long grain',lng:'long',jsmn:'jasmine',pst:'pasta',spag:'spaghetti',spgt:'spaghetti',spgti:'spaghetti',pnne:'penne',mac:'macaroni',ndl:'noodle',ndls:'noodle',sce:'sauce',sc:'sauce',sauc:'sauce',mrnra:'marinara',
+  pb:'peanut butter',pntbtr:'peanut butter',pnt:'peanut',jly:'jelly',grp:'grape',syr:'syrup',pncke:'pancake',pnck:'pancake',oat:'oat',oats:'oat',qck:'quick',
+  frz:'frozen',fz:'frozen',frzn:'frozen',vg:'vegetable',veg:'vegetable',vegs:'vegetable',veggie:'vegetable',mxd:'mixed',mix:'mix',stfry:'stir fry',stirfry:'stir fry',frs:'fries',fry:'fries',
+  chp_:'chip',chps_:'chip',trtla:'tortilla',slsa:'salsa',brth:'broth',stk:'stock',bbq:'bbq',hmus:'hummus',hum:'hummus',tofu:'tofu',ntrl:'natural',org:'',orgn:'',orgnc:'',
+  ltc:'lettuce',lett:'lettuce',rom:'romaine',romn:'romaine',crrt:'carrot',crrts:'carrot',car:'carrot',pep:'pepper',ppr:'pepper',bell:'bell',grlc:'garlic',zuch:'zucchini',mush:'mushroom',mshrm:'mushroom',spnch:'spinach',slaw:'coleslaw',lmn:'lemon',lme:'lime'};
+/* store-brand words that say nothing about what the item is */
+const RC_BRANDS=new Set(['gv','great','value','mm','members','mark','pub','publix','kro','kroger','fc','foodcity','hm','hytop','ht','clancys','simply','nature','happy','farms','friendly','kirkwood','specially','selected','millville','reggano','fit','active','casa','mamita','bakers','corner','countryside','creamery','appleton','fremont','fish','market','seasons','choice','stonemill','carlini','tuscan','garden','burmans','southern','grove','loven','fresh','marketside','equate','sam','ss','ps','prem','premium','ea','each','lb','lbs','oz','ct','pk','gal','qt','pt','ml','fl','f','n','t','x','b','e']);
+function rcExpand(desc){
+  const toks=String(desc).toLowerCase().replace(/(\d)([a-z])/g,'$1 $2').replace(/[^a-z0-9%\/ ]/g,' ').split(/\s+/).filter(Boolean);
+  const out=[];toks.forEach(t=>{if(/^\d/.test(t))return;const e=RC_ABBR.hasOwnProperty(t)?RC_ABBR[t]:t;if(e&&!RC_BRANDS.has(t))out.push(e)});
+  return out.join(' ').replace(/\s+/g,' ').trim();
+}
+const rcKey=desc=>String(desc||'').toUpperCase().replace(/\b\d{5,14}\b/g,' ').replace(/[^A-Z0-9%\/. ]/g,' ').replace(/\s+/g,' ').trim();
+/* {k, conf:'remembered'|'likely'|'pick', cands:[keys], text:expanded words} */
+function matchReceiptLine(desc,sid){
+  phEnsure();const key=rcKey(desc);
+  const mine=sid&&S.rmap[sid]&&S.rmap[sid][key];
+  if(mine&&I(mine))return {k:mine,conf:'remembered',cands:[mine],text:key};
+  const other=Object.keys(S.rmap).map(s=>S.rmap[s]&&S.rmap[s][key]).find(k=>k&&I(k));
+  const text=rcExpand(desc);
+  const m=text?matchItems(text):[];
+  if(other)return {k:other,conf:'likely',cands:[other].concat(m.map(x=>x.k).filter(k=>k!==other)).slice(0,5),text};
+  if(!m.length)return {k:null,conf:'pick',cands:[],text};
+  const top=m[0],close=m[1]&&m[1].s>=top.s;
+  /* receipts add words like WHOLE or YELLOW: a full name match with at most one extra word still counts as likely */
+  const sure=!close&&(top.auto||(top.s>=13&&Array.isArray(top.left)&&top.left.length<=1));
+  return {k:sure?top.k:null,conf:sure?'likely':'pick',cands:m.map(x=>x.k).slice(0,5),text};
+}
+/* remember a confirmed match for that store (null forgets it) */
+function rememberMatch(sid,desc,k){phEnsure();if(!sid)return;const key=rcKey(desc);if(!key)return;S.rmap[sid]=S.rmap[sid]||{};if(k)S.rmap[sid][key]=k;else delete S.rmap[sid][key]}
+/* the same receipt twice: same store, date and total */
+const receiptFp=(sid,date,total)=>`${sid||'?'}|${date||'?'}|${total!=null?(+total).toFixed(2):'?'}`;
+const receiptSeen=fp=>(phEnsure(),S.receipts.find(r=>r.fp===fp)||null);
+window.CSReceipt={_state:()=>S,phAdd,phTrim,phList,setCurrentFromReceipt,parse:parseReceipt,match:matchReceiptLine,expand:rcExpand,remember:rememberMatch,fingerprint:receiptFp,seen:receiptSeen,size:rcSize};
+phEnsure();phTrim();
 
 /* ---------- recipe view ---------- */
 const rd=$('recDlg');
