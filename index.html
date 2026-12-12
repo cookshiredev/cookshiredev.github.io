@@ -27,9 +27,9 @@
 <script>try{var t=localStorage.getItem('grocery-planner-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-mode',t)}catch(e){}</script>
 <style>
 /* Design handoff: "Weekly Grocery Planner" (Claude Design). Tokens and components follow its README. */
-:root{--bg:#FBFAF6;--surface:#FFFFFF;--surface-2:#F6F4EE;--receipt:#FFFEFA;--muted-surface:#F1EFE8;--school:#F4F2EC;--border:#E4E0D5;--input-border:#CBC7BA;--input-bg:#FFFFFF;--rule:#D9D5C8;--dot:#DCD8CC;--text:#1E2A20;--text-muted:#5A6457;--text-soft:#4A5447;--herb:#2E6B3A;--on-herb:#FFFFFF;--herb-deep:#245A30;--herb-ink:#1F4D29;--herb-heading:#2E6B3A;--herb-tint:#E3EFDF;--herb-panel:#F4F9F2;--herb-panel-border:#CFE1C9;--meter-track:#3F7A4B;--meter-fill:#CFE8C2;--tomato:#C2452F;--warn:#A3321F;--warn-tint:#FBE7E1;--danger:#B5381F;--cream:#F4EBD3;--focus:#D99A1E;--tag-bg:#EFEBDD;--tag-text:#4A5447;--miss-bg:#FBF1DC;--miss-text:#7A5A12;--miss-border:#C9A24A;--prog:#D99A1E;--shadow:0 10px 30px rgba(40,50,30,.08);--split-border:#A9C6A0;--bar-over:#7A2A1C;--band:#2E6B3A;--band-deep:#245A30;color-scheme:light}
-:root[data-mode=dark]{--bg:#121713;--surface:#1B211C;--surface-2:#222B24;--receipt:#1B211C;--muted-surface:#222B24;--school:#222B24;--border:#2F3A31;--input-border:#3A463C;--input-bg:#151B16;--rule:#3A463C;--dot:#2F3A31;--text:#ECEFE8;--text-muted:#A9B3A6;--text-soft:#C9D2C5;--herb:#7CC08A;--on-herb:#10200F;--herb-deep:#1E3A24;--herb-ink:#8FCB9B;--herb-heading:#8FCB9B;--herb-tint:#22362A;--herb-panel:#1E2A21;--herb-panel-border:#35503C;--meter-track:#2E5A38;--meter-fill:#B9DFA9;--warn:#FF8A72;--warn-tint:#3A1F1A;--danger:#C2452F;--tag-bg:#2C352D;--tag-text:#C9D2C5;--miss-bg:#3A2C14;--miss-text:#F2C77A;--miss-border:#8A6A2A;--prog:#E0A93A;--shadow:0 10px 30px rgba(0,0,0,.35);--split-border:#46684C;--bar-over:#4A1F17;--band:#1F4A29;--band-deep:#183A20;color-scheme:dark}
-@media (prefers-color-scheme:dark){:root:not([data-mode=light]){--bg:#121713;--surface:#1B211C;--surface-2:#222B24;--receipt:#1B211C;--muted-surface:#222B24;--school:#222B24;--border:#2F3A31;--input-border:#3A463C;--input-bg:#151B16;--rule:#3A463C;--dot:#2F3A31;--text:#ECEFE8;--text-muted:#A9B3A6;--text-soft:#C9D2C5;--herb:#7CC08A;--on-herb:#10200F;--herb-deep:#1E3A24;--herb-ink:#8FCB9B;--herb-heading:#8FCB9B;--herb-tint:#22362A;--herb-panel:#1E2A21;--herb-panel-border:#35503C;--meter-track:#2E5A38;--meter-fill:#B9DFA9;--warn:#FF8A72;--warn-tint:#3A1F1A;--danger:#C2452F;--tag-bg:#2C352D;--tag-text:#C9D2C5;--miss-bg:#3A2C14;--miss-text:#F2C77A;--miss-border:#8A6A2A;--prog:#E0A93A;--shadow:0 10px 30px rgba(0,0,0,.35);--split-border:#46684C;--bar-over:#4A1F17;--band:#1F4A29;--band-deep:#183A20;color-scheme:dark}}
+:root{--bg:#FBFAF6;--surface:#FFFFFF;--surface-2:#F6F4EE;--receipt:#FFFEFA;--muted-surface:#F1EFE8;--school:#F4F2EC;--border:#E4E0D5;--input-border:#8C8778;--input-bg:#FFFFFF;--rule:#D9D5C8;--dot:#DCD8CC;--text:#1E2A20;--text-muted:#3F483C;--text-soft:#3F483C;--herb:#245A30;--on-herb:#FFFFFF;--herb-deep:#1F4D29;--herb-ink:#1F4D29;--herb-heading:#245A30;--herb-tint:#F2F7F0;--herb-panel:#F4F9F2;--herb-panel-border:#CFE1C9;--meter-track:#3F7A4B;--meter-fill:#E3F2DC;--tomato:#C2452F;--warn:#8E2A18;--warn-tint:#FBE7E1;--danger:#B5381F;--cream:#F4EBD3;--focus:#1E2A20;--tag-bg:#EFEBDD;--tag-text:#3F483C;--miss-bg:#FBF1DC;--miss-text:#5E440C;--miss-border:#C9A24A;--prog:#D99A1E;--shadow:0 10px 30px rgba(40,50,30,.08);--split-border:#A9C6A0;--bar-over:#7A2A1C;--band:#245A30;--band-deep:#1F4D29;color-scheme:light}
+:root[data-mode=dark]{--bg:#121713;--focus:#F2C14E;--surface:#1B211C;--surface-2:#222B24;--receipt:#1B211C;--muted-surface:#222B24;--school:#222B24;--border:#2F3A31;--input-border:#6B776C;--input-bg:#151B16;--rule:#3A463C;--dot:#2F3A31;--text:#ECEFE8;--text-muted:#BCC5B9;--text-soft:#C9D2C5;--herb:#7CC08A;--on-herb:#10200F;--herb-deep:#1E3A24;--herb-ink:#A3D6AD;--herb-heading:#A3D6AD;--herb-tint:#22362A;--herb-panel:#1E2A21;--herb-panel-border:#35503C;--meter-track:#2E5A38;--meter-fill:#B9DFA9;--warn:#FF9F8A;--warn-tint:#3A1F1A;--danger:#C2452F;--tag-bg:#2C352D;--tag-text:#C9D2C5;--miss-bg:#3A2C14;--miss-text:#F2C77A;--miss-border:#8A6A2A;--prog:#E0A93A;--shadow:0 10px 30px rgba(0,0,0,.35);--split-border:#46684C;--bar-over:#4A1F17;--band:#1F4A29;--band-deep:#183A20;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-mode=light]){--bg:#121713;--focus:#F2C14E;--surface:#1B211C;--surface-2:#222B24;--receipt:#1B211C;--muted-surface:#222B24;--school:#222B24;--border:#2F3A31;--input-border:#6B776C;--input-bg:#151B16;--rule:#3A463C;--dot:#2F3A31;--text:#ECEFE8;--text-muted:#BCC5B9;--text-soft:#C9D2C5;--herb:#7CC08A;--on-herb:#10200F;--herb-deep:#1E3A24;--herb-ink:#A3D6AD;--herb-heading:#A3D6AD;--herb-tint:#22362A;--herb-panel:#1E2A21;--herb-panel-border:#35503C;--meter-track:#2E5A38;--meter-fill:#B9DFA9;--warn:#FF9F8A;--warn-tint:#3A1F1A;--danger:#C2452F;--tag-bg:#2C352D;--tag-text:#C9D2C5;--miss-bg:#3A2C14;--miss-text:#F2C77A;--miss-border:#8A6A2A;--prog:#E0A93A;--shadow:0 10px 30px rgba(0,0,0,.35);--split-border:#46684C;--bar-over:#4A1F17;--band:#1F4A29;--band-deep:#183A20;color-scheme:dark}}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--text);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
@@ -91,7 +91,7 @@ html.phone #pbar{display:flex;position:fixed;top:0;left:0;right:0;height:var(--p
 
 #pbar .pname{flex:1;font-family:Fredoka,system-ui,sans-serif;font-weight:600;font-size:21px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #pbar .ppill{min-height:44px;display:flex;align-items:center;gap:6px;padding:0 12px;border-radius:999px;background:var(--band-deep);color:#fff;border:0;font:inherit;font-size:15px;font-variant-numeric:tabular-nums;cursor:pointer;white-space:nowrap;flex:none}
-#pbar .ppill .pbud{color:#CFE8C2}
+#pbar .ppill .pbud{color:#E3F2DC}
 #pbar.over .ppill{background:#4A1F17}
 #pbar.over .ppill .pbud{color:#FFC9BC}
 #pbar .pib,.pib{width:44px;height:44px;border:0;background:transparent;border-radius:12px;display:flex;align-items:center;justify-content:center;flex:none;color:inherit;cursor:pointer;padding:0}
@@ -99,7 +99,7 @@ html.phone #pbar{display:flex;position:fixed;top:0;left:0;right:0;height:var(--p
 html.phone.psub #pbar .plogo{display:none}
 html.phone.psub #pbar .pback{display:flex;margin-left:-10px}
 #pbar .pmeter{position:absolute;left:0;right:0;bottom:0;height:4px;background:#3F7A4B}
-#pbar .pmeter i{display:block;height:100%;background:#CFE8C2;width:0;transition:width .3s}
+#pbar .pmeter i{display:block;height:100%;background:#E3F2DC;width:0;transition:width .3s}
 #pbar.over .pmeter i{background:#FF8A72}
 #pbar .pmeter b{position:absolute;left:83.3%;top:-2px;width:2px;height:8px;background:#fff}
 
@@ -181,7 +181,7 @@ html.phone #pdays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap
 #pdays button .d{font-size:10px;letter-spacing:1px;color:#8A948A;min-height:12px;line-height:12px}
 #pdays button.off{color:var(--text-muted);background:var(--surface-2)}
 #pdays button[aria-selected=true]{background:var(--herb);border-color:var(--herb);color:var(--on-herb)}
-#pdays button[aria-selected=true] .d{color:#CFE8C2}
+#pdays button[aria-selected=true] .d{color:#E3F2DC}
 html.phone #view-plan #days{gap:10px!important}
 html.phone #view-plan #days>article.day:not(.psel){display:none}
 html.phone #view-plan #days>article.day{border:0;background:transparent;padding:0;box-shadow:none;display:flex;flex-direction:column;gap:10px}
@@ -195,7 +195,7 @@ html.phone #view-plan .mrn .meta{font-size:12px;font-weight:700;letter-spacing:.
 html.phone #view-plan .mrn .b{font-size:17px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 html.phone #view-plan .mrn .openl{display:none}
 html.phone #view-plan .mrn .psrc{font-size:13px;color:var(--text-muted)}
-html.phone #view-plan .mrn .psrc.nm{color:#8A5A0E}
+html.phone #view-plan .mrn .psrc.nm{color:var(--miss-text)}
 :root[data-mode=dark] html.phone #view-plan .mrn .psrc.nm,html.phone[data-mode=dark] #view-plan .mrn .psrc.nm{color:var(--miss-text)}
 html.phone #view-plan .mrec .heart{width:44px;height:44px;flex:none}
 html.phone #view-plan .mrec [data-rx=cook]{width:44px;height:44px;min-height:44px;padding:0;border-radius:12px;border:1.5px solid var(--herb);background:transparent;color:var(--herb);font-size:0;flex:none;display:flex;align-items:center;justify-content:center}
@@ -303,7 +303,7 @@ html.phone #list .row.pedit .ppin{display:flex}
 html.phone #list .row.pedit .pprice{display:none}
 html.phone #list .row .ppin input{width:84px;min-height:40px}
 html.phone #list .pprice{min-height:40px;min-width:64px;border:1px dashed var(--input-border);border-radius:10px;background:transparent;font:inherit;font-weight:700;font-size:15px;color:var(--text);font-variant-numeric:tabular-nums;cursor:pointer;padding:0 8px}
-html.phone #list .pprice.est{border-color:#C9A45C;color:#7A4F0E}
+html.phone #list .pprice.est{border-color:var(--miss-border);color:var(--miss-text)}
 html.phone[data-mode=dark] #list .pprice.est{color:var(--miss-text);border-color:var(--miss-border)}
 html.phone #list .row.phave{opacity:.5}
 html.phone #list .row.phave .rname,html.phone #list .row.phave .pprice{text-decoration:line-through}
@@ -448,7 +448,7 @@ html.phone #pappear p,html.phone #phelp p,html.phone #pdev p{margin:6px 12px 10p
 </script>
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23D9480F'/%3E%3Ctext x='32' y='41' font-family='Arial,sans-serif' font-size='22' font-weight='700' text-anchor='middle' fill='white'%3EDEV%3C/text%3E%3C/svg%3E" type="image/svg+xml">
-<script>window.COOKSHIRE_ENV={"environment": "development", "appVersion": "1.7.1", "productionVersion": "1.7.0", "branch": "dev", "commit": "3c48a85", "builtAt": "2026-12-10 23:24 UTC", "devUrl": "https://cookshiredev.github.io/", "productionUrl": "https://ash-hata.github.io/weekly-grocery-planner/", "productionHost": "ash-hata.github.io", "changesNotInProduction": [{"commit": "3c48a85", "date": "2026-12-10", "subject": "Version 1.7.1 with patch notes"}, {"commit": "93415c5", "date": "2026-12-10", "subject": "Count practice week and tutorial video use (GoatCounter events)"}, {"commit": "ce53235", "date": "2026-12-10", "subject": "Add anonymous visit counts with GoatCounter (live site only)"}]};</script>
+<script>window.COOKSHIRE_ENV={"environment": "development", "appVersion": "1.7.1", "productionVersion": "1.7.1", "branch": "dev", "commit": "14c94c7", "builtAt": "2026-12-12 19:28 UTC", "devUrl": "https://cookshiredev.github.io/", "productionUrl": "https://ash-hata.github.io/weekly-grocery-planner/", "productionHost": "ash-hata.github.io", "changesNotInProduction": [{"commit": "14c94c7", "date": "2026-12-12", "subject": "Accessibility: WCAG 2.2 AA everywhere, AAA on the simpler screens"}]};</script>
 </head>
 <body>
 
@@ -457,18 +457,18 @@ html.phone #pappear p,html.phone #phelp p,html.phone #pdev p{margin:6px 12px 10p
 .topin{max-width:1320px;margin:0 auto;padding:32px 32px 36px;display:flex;flex-wrap:wrap;gap:24px 32px;align-items:flex-end;justify-content:space-between;position:relative}
 .brand{display:flex;gap:16px;align-items:center;flex:1 1 420px}
 .brand h1{font-size:34px;line-height:1.1}
-.brand p{margin:6px 0 0;font-size:16px;color:#E3EFDF}
+.brand p{margin:6px 0 0;font-size:16px;color:#F2F7F0}
 .logo{width:56px;height:56px;flex:none}
 .costcard{flex:0 1 460px;background:var(--band-deep);border-radius:20px;padding:20px 24px}
-.costcard .row1{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:15px;color:#E3EFDF}
+.costcard .row1{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:15px;color:#F2F7F0}
 .big{font-family:Fredoka,Inter,sans-serif;font-size:56px;font-weight:600;line-height:1.05;margin-top:2px;color:#fff}
 .meter{position:relative;height:14px;border-radius:999px;background:#3F7A4B;margin-top:12px}
-.meter i,.mini .mt i{display:block;height:100%;border-radius:999px;background:#CFE8C2;transition:width .35s ease}
+.meter i,.mini .mt i{display:block;height:100%;border-radius:999px;background:#E3F2DC;transition:width .35s ease}
 .meter b{position:absolute;top:-5px;width:3px;height:24px;border-radius:2px;background:#fff}
 body.over .meter{background:#6B2E22}
 body.over .meter i,body.over .mini .mt i{background:#FF8A72}
 .costcard p{margin:12px 0 0;font-size:15px;color:#fff}
-.costcard p.m{margin-top:4px;font-size:14px;color:#E3EFDF}
+.costcard p.m{margin-top:4px;font-size:14px;color:#F2F7F0}
 .themebtn{align-self:flex-start;flex:none;width:44px;height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;cursor:pointer}
 .menu{position:absolute;top:84px;right:32px;z-index:20;width:260px;background:var(--surface);border:1px solid var(--border);border-radius:16px;box-shadow:0 16px 40px rgba(20,40,20,.22);padding:8px;color:var(--text)}
 .menu .mh{font-size:13px;font-weight:700;color:var(--text-muted);padding:6px 10px 4px}
@@ -479,7 +479,7 @@ body.over .meter i,body.over .mini .mt i{background:#FF8A72}
 body.stuck .mini{transform:none}
 body.over .mini{background:#4A1F17}
 .mini .r{display:flex;justify-content:space-between;font-size:15px;max-width:1320px;margin:0 auto}
-.mini .r span:last-child{color:#E3EFDF}
+.mini .r span:last-child{color:#F2F7F0}
 .mini .mt{position:relative;height:6px;border-radius:999px;background:#3F7A4B;margin:8px auto 0;max-width:1320px}
 body.over .mini .mt{background:#6B2E22}
 .mini .mt b{position:absolute;top:-3px;width:2px;height:12px;background:#fff}
@@ -1030,7 +1030,7 @@ dialog::backdrop{background:rgba(22,32,22,.55)}
 @media(max-width:760px){.dfil{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 .dlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));gap:10px}
 .dcard{border:1px solid var(--border);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;background:var(--surface)}
-.dcard h4{margin:0;font:600 17px Inter,sans-serif}
+.dcard h3,.dcard h4{margin:0;font:600 17px Inter,sans-serif}
 .dtop{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .srcname{font-size:13px;font-weight:600;color:var(--text-muted)}
 .okline{color:var(--herb-ink)!important;font-weight:600}
@@ -3272,7 +3272,7 @@ function renderDiscover(){
     const fid=o.catalog?null:o.id,ph=fid&&PHOTOS[fid];
     return `<article class="dcard">${ph?`<img class="dimg" src="${ph}" alt="Your photo of ${esc(o.n)}">`:''}
       <div class="dtop">${o.catalog?`<button class="heart" data-dx="favc" data-c="${esc(o.cid)}" aria-pressed="false" aria-label="Add to favorites: ${esc(o.n)}">${HEART}</button>`:favBtn(o.id)}<span class="pill k-${o.kind}">${KN[o.kind]}</span>${fid&&cookedN(fid)?`<span class="tag">cooked ${cookedN(fid)}×</span>`:''}${o.srcName?`<span class="srcname">${esc(o.srcName)}</span>`:o.kind==='original'?'<span class="srcname">Written for this app</span>':''}</div>
-      <h4>${esc(o.n)}</h4>
+      <h3>${esc(o.n)}</h3>
       <div class="q">${esc([MEALS.find(m=>m[0]===o.meal)[1],cn,pn,o.method,o.total?(o.approx?'about ':'')+o.total+' min':'time not listed',o.serves?(/^[0-9.\-–]+$/.test(String(o.serves))?'serves '+o.serves:'makes '+o.serves):(o.kind==='linked'?'servings on the original':'')].filter(Boolean).join(' · '))}${cost}${o.diet.length?' · '+esc(o.diet.map(d=>(DIETS_D.find(x=>x[0]===d)||['',d])[1]).join(', '))+(o.keys.length?'':' (as stated by the source)'):''}</div>
       ${ov}
       ${o.kind==='original'?(pairOf(o.id)?`<div class="q">Recipe: <a href="${esc(pairOf(o.id).url)}" target="_blank" rel="noopener">${esc(pairOf(o.id).title)} on ${esc(pairOf(o.id).name)} ↗</a> · shopping list is the app's estimate</div>`:'<div class="q"><span class="tag nomatch">No site recipe match</span> shopping list only</div>'):''}
@@ -3542,7 +3542,7 @@ $('panList').addEventListener('click',e=>{
 });
 $('panFind').addEventListener('click',()=>{openDiscover();$('dfHave').checked=true;$('dfBest').checked=true;renderDiscover()});
 $('panCooked').addEventListener('click',()=>{
-  if(!PANARM){PANARM=true;renderPantry();setTimeout(()=>{if(PANARM){PANARM=false;renderPantry()}},6000);return}
+  if(!PANARM){PANARM=true;renderPantry();armUntilAway('#panCooked',()=>{if(PANARM){PANARM=false;renderPantry()}});return}
   PANARM=false;let n=0;
   plannedSlots().forEach(([i,t])=>{if(!isDone(i,t)){cookSlot(i,t);n++}});
   renderAll();panMsg(`Marked ${n} meal${n===1?'':'s'} cooked and took what they used out of What I already have. Check the amounts if you cooked something different.`);
@@ -3571,7 +3571,7 @@ function mealStrip(d,home,di){
   const slots=[['Breakfast','b',d.b],['Lunch','l',home?d.l:null],['Dinner','d',d.d]].filter(([,,id])=>realMeal(id));
   if(!slots.length)return '';
   return `<div class="mstrip">${slots.map(([m,t,id])=>{const n=cookedN(id),now=isDone(di,t);
-    return `<div class="mrec${now?' done':''}">${photoBtn(id)}<button class="mrn" data-rx="open" data-id="${esc(id)}" data-i="${di}" data-t="${t}" aria-label="Open the recipe: ${esc(Rx(id).n)}"><span class="meta">${m}${n?` · cooked ${n}×`:''}${kindOf(id)==='original'?(pairOf(id)?` · recipe on ${esc(pairOf(id).name)}`:' · no site recipe match'):Rx(id).srcName?` · ${esc(Rx(id).srcName)}`:''}</span><span class="b">${esc(Rx(id).n)}</span><span class="openl">Open recipe ›</span></button>
+    return `<div class="mrec${now?' done':''}">${photoBtn(id)}<button class="mrn" data-rx="open" data-id="${esc(id)}" data-i="${di}" data-t="${t}"><span class="meta">${m}${n?` · cooked ${n}×`:''}${kindOf(id)==='original'?(pairOf(id)?` · recipe on ${esc(pairOf(id).name)}`:' · no site recipe match'):Rx(id).srcName?` · ${esc(Rx(id).srcName)}`:''}</span><span class="b">${esc(Rx(id).n)}</span><span class="openl">Open recipe ›</span></button>
       ${favBtn(id)}<button class="btn sm${now?' on':''}" data-rx="cook" data-i="${di}" data-t="${t}" aria-pressed="${now}">${now?'Cooked ✓':'Mark cooked'}</button></div>`}).join('')}</div>`;
 }
 /* reading a photo: shrink it so many fit in browser storage */
@@ -3696,7 +3696,7 @@ $('weekBar').addEventListener('click',e=>{
   const b=e.target.closest('[data-wk]');if(!b)return;const a=b.dataset.wk,w=WK();
   if(a==='set'){w.set=true;w.setOn=today();renderAll();setStatus('ok','This week\'s plan is set. Your grocery list is ready, and you can open any meal to see its recipe.');return}
   if(a==='unset'){w.set=false;renderAll();setStatus('ok','You can change meals again. Set the plan when you\'re done.');return}
-  if(a==='new'){if(!WKNEW){WKNEW=true;renderWeekBar();setTimeout(()=>{if(WKNEW){WKNEW=false;renderWeekBar()}},6000);return}
+  if(a==='new'){if(!WKNEW){WKNEW=true;renderWeekBar();armUntilAway('[data-wk="new"]',()=>{if(WKNEW){WKNEW=false;renderWeekBar()}});return}
     WKNEW=false;S.done={};S.week={set:false,setOn:null,shopped:null};S.kitchen=KIT().filter(x=>!x.k||x.q>1e-6);syncPan();renderAll();
     setStatus('ok','New week started. What you already have was kept; cooked marks were cleared. Plan your meals, then set the plan.');}
 });
@@ -3717,7 +3717,7 @@ function renderShopBar(){
 }
 $('shopBar').addEventListener('click',e=>{
   const b=e.target.closest('[data-shop]');if(!b)return;
-  if(b.dataset.shop==='all'&&!SHOPARM){SHOPARM=true;renderShopBar();setTimeout(()=>{if(SHOPARM){SHOPARM=false;renderShopBar()}},6000);return}
+  if(b.dataset.shop==='all'&&!SHOPARM){SHOPARM=true;renderShopBar();armUntilAway('[data-shop="all"]',()=>{if(SHOPARM){SHOPARM=false;renderShopBar()}});return}
   SHOPARM=false;
   const L=calc().filter(x=>!x.covered&&(b.dataset.shop==='all'||S.have[x.k]));let n=0;
   L.forEach(x=>{const q=boughtQty(x);if(!(q>0))return;
@@ -3759,7 +3759,7 @@ function renderRecipe(){
     ${r.src&&/^https:\/\//.test(r.src)?`<a class="btn pri orig" href="${esc(r.src)}" target="_blank" rel="noopener">View Original Recipe on ${esc(src||'the source')} ↗</a>`:''}
     ${when?`<p class="hint" style="margin:0">${esc(when)}${done?' · cooked ✓':''}</p>`:''}
     <div class="colh"><h3 style="font-size:18px;margin:0">Ingredients</h3>
-      <div class="stepper" aria-label="Servings"><button class="step" data-rv="less" aria-label="Fewer servings">−</button><span class="num">${fmtN(Math.round(serv*2)/2)}</span><button class="step" data-rv="more" aria-label="More servings">+</button><span class="meta">servings</span></div></div>
+      <div class="stepper" role="group" aria-label="Servings"><button class="step" data-rv="less" aria-label="Fewer servings">−</button><span class="num">${fmtN(Math.round(serv*2)/2)}</span><button class="step" data-rv="more" aria-label="More servings">+</button><span class="meta">servings</span></div></div>
     ${lo?`<p class="hint" style="margin:0">The ingredient list is on ${esc(src||'the original page')}. Add the ingredients to put this meal on your grocery list.</p><button class="btn sm" data-act="editRec" data-v="${esc(id)}">Add ingredients</button>`
       :`<ul class="rving">${keys.map(k=>`<li><span class="num b">${esc(fmtAmt(k,r.i[k]*serv))}</span> ${esc(I(k)?I(k).n:k)}${hs.has(k)?' <span class="tag kit">you have it</span>':''}</li>`).join('')}</ul>
       ${kind==='original'||r.estIng?`<p class="hint" style="margin:0"><b>This is the app's estimated shopping list${pr?`, not ${esc(pr.name)}'s exact ingredients`:''}.</b> ${pr?'Amounts may differ from the recipe. ':''}</p>`:''}
@@ -4119,9 +4119,23 @@ function pkChoose(i){
 }
 
 /* ---------- toast for confirmations that happen away from the top of the page ---------- */
+/* a "tap again to confirm" button stays ready until you tap, click or tab somewhere else, or press Escape */
+function armUntilAway(sel,disarm){
+  const off=()=>{document.removeEventListener('pointerdown',pd,true);document.removeEventListener('focusin',fi);document.removeEventListener('keydown',kd)};
+  const pd=e=>{if(!e.target.closest(sel)){off();disarm()}},fi=e=>{if(!e.target.closest(sel)){off();disarm()}},kd=e=>{if(e.key==='Escape'){off();disarm()}};
+  setTimeout(()=>{document.addEventListener('pointerdown',pd,true);document.addEventListener('focusin',fi);document.addEventListener('keydown',kd)},0);
+}
 function toast(html){
   let t=$('toast');if(!t){t=document.createElement('div');t.id='toast';t.className='toast';t.setAttribute('role','status');document.body.appendChild(t)}
-  t.innerHTML=html;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),6000);
+  t.innerHTML=`<div class="tmsg">${html}</div><button type="button" class="tclose" aria-label="Close message"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>`;
+  t.classList.add('on');
+  if(!t._wired){t._wired=true;
+    /* it stays until closed: the X, Escape, a link in it, or a tap or click anywhere else */
+    const hide=()=>t.classList.remove('on');
+    t.addEventListener('click',e=>{if(e.target.closest('.tclose,[data-go],a,button'))setTimeout(hide,0)});
+    document.addEventListener('pointerdown',e=>{if(t.classList.contains('on')&&!t.contains(e.target))hide()},true);
+    document.addEventListener('keydown',e=>{if(e.key==='Escape'&&t.classList.contains('on'))hide()});
+  }
 }
 
 (function(){const sf=document.querySelector('label.showfor');if(sf&&!$('psNote')){const n=document.createElement('p');n.id='psNote';n.className='hint psnote';n.setAttribute('role','status');n.hidden=true;sf.parentNode.insertBefore(n,sf.nextSibling)}})();
@@ -4244,13 +4258,13 @@ var CUR=null,RET='library';
   price.append(pc);
   side.append($('pantryCard'),price);grid.append(q('aside.receipt'),side);views.shopping.append(grid);
   /* Recipe library: browse everything, plus your saved recipes */
-  const dd=$('discDlg');dd.querySelector('.dh2').remove();views.library.append(dd,q('section.card.mine[aria-label="My recipes"]'));
+  const dd=$('discDlg');dd.querySelector('.dh2').remove();dd.removeAttribute('aria-labelledby');dd.setAttribute('aria-label','Browse recipes');views.library.append(dd,q('section.card.mine[aria-label="My recipes"]'));
   /* Import: the add-a-recipe workflow */
   const dg=$('dlg');const dh=dg.querySelector('.dh2');if(dh){const t=$('dlgTitle');t.id='dlgTitle';const sub=document.createElement('div');sub.className='imphead';
     sub.innerHTML='<p class="hint" style="margin:0">Bring in a recipe from text, a file or photo, a link, or by typing it. You review everything before it\'s saved.</p>';
     const x=$('closeDlg');x.innerHTML='Cancel';x.className='btn sm';x.removeAttribute('aria-label');
-    const h3=document.createElement('h3');h3.style.cssText='font-size:20px;margin:0';h3.appendChild(t);
-    const row=document.createElement('div');row.className='colh';row.append(h3,x);sub.prepend(row);dh.replaceWith(sub)}
+    t.style.cssText='font-size:20px;margin:0';
+    const row=document.createElement('div');row.className='colh';row.append(t,x);sub.prepend(row);dh.replaceWith(sub)}
   views.import.append(dg);
   /* Settings: household, food preferences, stores, your data */
   const house=q('section.card.house'),prefs=q('section.card[aria-label="Food preferences"]');prefs.id='prefCard';
@@ -4261,7 +4275,7 @@ var CUR=null,RET='library';
   views.settings.append(house,prefs,stores,$('dataCard'));
   /* Help: the help menu's items as a page (computers; phones keep the ⋯ menu) */
   const HDESC={guides:'Step-by-step instructions, the tutorial video and the practice week.',tips:'Guides that point at the real buttons in the app. Replay any of them.',privacy:'Where your information is kept and what the developer can and can\'t see.',updates:'What\'s new in each version, and what\'s coming.',source:'Copy Cookshire and change it to suit you, with any AI.',bug:'Tell the developer something isn\'t working.'};
-  const hcard=document.createElement('section');hcard.className='card helppage';hcard.setAttribute('aria-label','Help');hcard.id='helpList';
+  const hcard=document.createElement('section');hcard.className='card helppage';hcard.setAttribute('aria-label','Help topics');hcard.id='helpList';
   hcard.innerHTML=[...q('#helpMenu').children].map(n=>n.classList.contains('mh')?`<h3>${n.textContent}</h3>`:n.dataset&&n.dataset.help?`<button type="button" class="hrow" data-help="${n.dataset.help}">${n.querySelector('svg')?n.querySelector('svg').outerHTML:''}<span><b>${n.textContent.trim()}</b><small>${HDESC[n.dataset.help]||''}</small></span></button>`:'').join('')+`<p class="hint" id="helpPageVer"></p>`;
   views.help.append(hcard);
   const cols=q('main.wrap .cols');if(cols){cols.querySelectorAll('style').forEach(st=>document.head.appendChild(st));cols.remove()}
@@ -4353,7 +4367,7 @@ function renderPlanRecipes(){
     return `<article class="card prday"><div class="prdh"><h3>${DAYN[i]}</h3>${ctl}</div>${slot('Breakfast','b')}${slot('Lunch','l')}${slot('Dinner','d')}</article>`;
   }).join('');
   const wb=$('weekBar');
-  $('planRecipes').innerHTML=head+rows+`<div class="${wb.className} prfoot" aria-label="Set or change this week's plan">${wb.innerHTML}</div>`;
+  $('planRecipes').innerHTML=head+rows+`<div class="${wb.className} prfoot" role="group" aria-label="Set or change this week's plan">${wb.innerHTML}</div>`;
 }
 $('planRecipes').addEventListener('click',e=>{
   const w=e.target.closest('.prfoot [data-wk]');if(w){const t=$('weekBar').querySelector(`[data-wk="${w.dataset.wk}"]`);if(t){t.click();renderPlanRecipes()}return}
@@ -4390,7 +4404,7 @@ renderAll(true);
       <button type="button" class="introic introx" id="introClose" aria-label="Close Cookshire information" title="Close"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
     </div>
   </div>
-  <div class="introbody">
+  <div class="introbody" tabindex="0" role="region" aria-labelledby="introTitle">
     <div class="introvid" id="introVidWrap">
       <video id="introVideo" controls preload="metadata" playsinline poster="media/cookshire-tutorial-poster.jpg" aria-label="Cookshire tutorial video, about 2 and a half minutes, with narration">
         <source src="media/cookshire-tutorial.mp4" type="video/mp4">
@@ -4399,6 +4413,7 @@ renderAll(true);
       <button type="button" class="introvx" id="introVidClose" aria-label="Exit the tutorial and close"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg><span>Close</span></button>
       <p class="introfallback" id="introFallback" hidden>The tutorial video couldn't load in this copy of Cookshire. Everything below still applies.</p>
     </div>
+    <details class="introtr" id="introTr"><summary>Read the video transcript</summary><div class="introtrb"><h4>Introduction</h4><p>Use Cookshire to help you budget and plan for your meals weekly.</p><h4>Settings</h4><p>Go to Settings to adjust for your household. Have to cook for 2 adults and 2 kids? Add the family, set your budget, and decide whether you want to use leftovers for lunch or account for lunchboxes for when your kids go to school. Allergic to shellfish or just don&#x27;t like them? Avoid them completely. Don&#x27;t like eggs, but know you&#x27;ll need them in recipes like cake? Then select only to use them when mixed in. Add the grocery stores you shop at, choose to shop at them in-store, with pick-up, or delivery, and add any fees or tips if relevant.</p><h4>Recipes</h4><p>Go to Recipes and select Plan my week to fit my budget to adjust the recommended recipes. Go through the week and select your recipes. Adjust if you need to cook lunch, if you&#x27;re skipping a meal because you&#x27;re eating out, or add extra portions if you&#x27;re having guests over. Satisfied? Choose Set this week&#x27;s plan and your week is set. You can always change the plan if you find a different recipe you want to try.</p><h4>Shopping</h4><p>Go to Shopping to check off your grocery list while you shop. You can manually add in prices, or copy a built-in prompt and paste it into your own preferred AI model to go price check for you. Paste the results, and the prices on the list will be adjusted. The more you update the prices to your favorite stores, the more the app will learn and be able to predict price adjustments.</p><h4>What I already have</h4><p>Already have some ingredients in your fridge or pantry? List them in the What I already have section. Got a pack of five chicken drumsticks? Just write chicken drumsticks, set the quantity to five, then add.</p><h4>Adding your own recipes</h4><p>Found a new recipe you want to add? You can either directly paste the text, upload a file of it, or type it in. You can add links and videos, but that only adds in the link to the recipe and does not actually write out the recipe for you. Add an image so you can know what it looks like, and there you go.</p><h4>Ending</h4><p>Now you&#x27;re ready to plan your week.</p></div></details>
     <div class="introtext">
       <h3>A Few Things to Know Before You Get Started</h3>
       <p><b>No account or sign-up required!</b> Cookshire saves your information locally in your browser, rather than storing it in a central database. This means the developer does not have access to your saved household information, grocery budget, recipes, meal plans, or shopping lists. To see how many people use the app, Cookshire counts anonymous visits with GoatCounter: which section was opened, whether the tutorial video and practice week were used (and how far), the browser and screen size, approximate country, and the website a visitor came from. Nothing you enter or save in Cookshire is included, and no cookies are used.</p>
@@ -4772,7 +4787,17 @@ renderAll(true);
     {id:'backup',title:'Back up or move to another device',minutes:1,steps:[
       'Your information lives only in this browser on this device. It doesn\'t sync.',
       'Go to <b>Settings → Your data</b> and tap <b>Export backup</b> to save a .json file.',
-      'On the other phone, computer or browser, open Cookshire and use <b>Import backup</b> with that file. It asks before replacing anything.']}
+      'On the other phone, computer or browser, open Cookshire and use <b>Import backup</b> with that file. It asks before replacing anything.']},
+    {id:'units',title:'Units and short forms',html:`<p>Cookshire uses these short forms in recipes and on the grocery list.</p><dl class="gloss">
+      <dt>tsp</dt><dd>teaspoon</dd><dt>tbsp</dt><dd>tablespoon (3 teaspoons)</dd><dt>cup</dt><dd>US cup (16 tablespoons)</dd>
+      <dt>oz</dt><dd>ounce, by weight (1/16 of a pound)</dd><dt>fl oz</dt><dd>fluid ounce, by volume</dd><dt>lb</dt><dd>pound (16 ounces)</dd>
+      <dt>pt</dt><dd>pint (2 cups)</dd><dt>qt</dt><dd>quart (2 pints)</dd><dt>gal</dt><dd>gallon (4 quarts)</dd><dt>ml</dt><dd>milliliter</dd>
+      <dt>min</dt><dd>minutes</dd><dt>AI</dt><dd>artificial intelligence: an assistant such as ChatGPT, Claude or Gemini. Cookshire works without one.</dd></dl>`},
+    {id:'access',title:'Accessibility',html:`<p>Cookshire is built to work for as many people as possible, including people who use a keyboard, a screen reader, voice control, zoom or larger text.</p>
+      <p><b>Standard.</b> Cookshire aims to meet the Web Content Accessibility Guidelines (WCAG) 2.2 at level AA on every screen. Help, Import, Settings, the welcome screen and video, and the practice week aim for level AAA. Meal plan, Recipes, Shopping and the Recipe library meet AA and most of AAA; some of their buttons are smaller than the AAA size so a whole week fits on one screen.</p>
+      <p><b>What's included.</b> Everything works with a keyboard, with a clear focus outline. Text meets the AAA contrast level in light and dark mode. Messages stay until you close them. The tutorial video has captions and a written transcript. Animations stop when your device asks for reduced motion. Pages work at 400% zoom without sideways scrolling.</p>
+      <p><b>How it was checked.</b> Automated WCAG checks on every screen, plus keyboard, zoom, text-spacing and contrast testing, in December 2026. It hasn't yet been tested with screen-reader users.</p>
+      <p><b>Found a problem?</b> Use <b>Report a bug</b> in this Help panel and say what got in your way. You write the report in your own words and see all of it before you share it.</p>`}
   ];
   /* developer notes: short, dated, newest first. notices.json → "devNotes" adds more without changing the app. */
   const DEVNOTES=[
@@ -4857,7 +4882,7 @@ Please follow these rules:
     const extra=Array.isArray(cfg().guides)?cfg().guides.filter(g=>g&&g.title):[];
     const guide=(g,i,trusted)=>{
       const list=Array.isArray(g.steps)?g.steps:[];
-      const body=list.length?`<ol>${list.map(x=>`<li>${trusted?x:esc(x)}</li>`).join('')}</ol>`:'';
+      const body=trusted&&g.html?g.html:list.length?`<ol>${list.map(x=>`<li>${trusted?x:esc(x)}</li>`).join('')}</ol>`:'';
       const txt=g.text?`<p>${esc(g.text)}</p>`:'';
       const link=!trusted&&g.link&&/^https:\/\//.test(g.link)?`<p><a href="${esc(g.link)}" target="_blank" rel="noopener">${esc(g.linkLabel||'Open the guide')} ↗</a></p>`:'';
       return `<details class="guide"${i===0&&!trusted?' open':''}><summary>${esc(g.title)}${g.minutes?` <span class="meta">· ${esc(g.minutes)} min</span>`:''}</summary>${txt}${body}${link}</details>`};
@@ -5009,8 +5034,8 @@ Please follow these rules:
   /* ================= app bar ================= */
   const bar=el('div',{id:'pbar',role:'banner'});
   bar.innerHTML=`<button class="pib pback" type="button" aria-label="Back to Settings"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>${LOGO}
-    <span class="pname">Cookshire</span>
-    <button class="ppill" type="button" aria-haspopup="dialog" aria-controls="psheet"><strong class="pcost">$0</strong><span class="pbud">/ $0</span><svg width="14" height="14" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="color:#CFE8C2"/></svg></button>
+    <h1 class="pname">Cookshire</h1>
+    <button class="ppill" type="button" aria-haspopup="dialog" aria-controls="psheet"><span class="sr">This week </span><strong class="pcost">$0</strong><span class="pbud">/ $0</span><span class="sr psr"> budget. Open budget details</span><svg width="14" height="14" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="color:#E3F2DC"/></svg></button>
     <button class="pib pmorebtn" type="button" aria-label="More: help, updates and developer" aria-haspopup="menu" aria-expanded="false" aria-controls="pmore"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2" fill="#fff"/><circle cx="12" cy="12" r="2" fill="#fff"/><circle cx="19" cy="12" r="2" fill="#fff"/></svg></button>
     <div class="pmeter" aria-hidden="true"><i></i><b></b></div>`;
   document.body.insertBefore(bar,document.body.firstChild);
@@ -5096,7 +5121,7 @@ Please follow these rules:
   function fillBar(){
     const m=money(),p=q('.ppill',bar);
     q('.pcost',bar).textContent=fmt2(m.cost);q('.pbud',bar).textContent='/ '+fmt(m.bud);
-    p.setAttribute('aria-label',`This week ${fmt2(m.cost)} of ${fmt(m.bud)} budget${m.over?', over budget':''}. Open budget details`);
+    q('.psr',bar).textContent=` budget${m.over?', over budget':''}. Open budget details`;
     q('.pmeter i',bar).style.width=(m.bud>0?Math.min(100,m.cost/(m.bud*1.2)*100):0)+'%';
     bar.classList.toggle('over',m.over);
     if(!sheet.hidden)fillSheet();
@@ -5116,7 +5141,7 @@ Please follow these rules:
     if(SEL>=arts.length)SEL=0;
     pdays.innerHTML=arts.map((a,i)=>{
       const on=!!(q('input[data-act=cook]',a)||{}).checked,n=qa('.mrec',a).length,d=weekDate(i);
-      return `<button role="tab" type="button" id="pday${i}" aria-controls="days" aria-selected="${i===SEL}" tabindex="${i===SEL?0:-1}" class="${on?'':'off'}" data-pd="${i}" aria-label="${DAYN[i]}, ${d.toLocaleDateString('en-US',{month:'short',day:'numeric'})}: ${on?n+' meal'+(n===1?'':'s'):'not cooking'}"><span class="a">${ABBR[i]}</span><span class="n">${d.getDate()}</span><span class="d" aria-hidden="true">${on?'•'.repeat(Math.min(n,4)):''}</span></button>`}).join('');
+      return `<button role="tab" type="button" id="pday${i}" aria-controls="days" aria-selected="${i===SEL}" tabindex="${i===SEL?0:-1}" class="${on?'':'off'}" data-pd="${i}" aria-label="${ABBR[i]} ${d.getDate()}, ${DAYN[i]} ${d.toLocaleDateString('en-US',{month:'long',day:'numeric'})}: ${on?n+' meal'+(n===1?'':'s'):'not cooking'}"><span class="a">${ABBR[i]}</span> <span class="n">${d.getDate()}</span><span class="d" aria-hidden="true">${on?'•'.repeat(Math.min(n,4)):''}</span></button>`}).join('');
     arts.forEach((a,i)=>{
       a.classList.toggle('psel',i===SEL);
       const h=q('.dayhead',a);if(h&&!q('.pdmeta',h)){const s=el('span',{class:'pdmeta pm-only'});h.querySelector('h3').after(s)}
@@ -5129,7 +5154,7 @@ Please follow these rules:
         if(meta&&!meta.dataset.pd){const parts=meta.textContent.split(' · ');meta.dataset.pd=1;meta.textContent=parts[0];const src=parts.slice(1).join(' · ');
           const s=el('span',{class:'psrc'+(/no site/i.test(src)?' nm':'')},src?src.charAt(0).toUpperCase()+src.slice(1):'');q('.b',mrn).after(s)}
         const ck=q('[data-rx=cook]',r);if(ck){const nm=(q('.b',mrn)||{}).textContent||'meal';const done=ck.getAttribute('aria-pressed')==='true';
-          ck.setAttribute('aria-label',done?`Cooked: ${nm}. Tap to undo`:`Mark ${nm} cooked`);r.classList.toggle('pcooked',done)}
+          ck.setAttribute('aria-label',done?`Cooked: ${nm}. Tap to undo`:`Mark cooked: ${nm}`);r.classList.toggle('pcooked',done)}
         if(!q('.pmore3',r)){const b=el('button',{class:'pib pmore3 pm-only',type:'button','aria-haspopup':'menu','aria-label':'Swap or remove '+((q('.b',mrn)||{}).textContent||'meal'),'data-i':(ck||mrn).dataset.i,'data-t':(ck||mrn).dataset.t},DOTS3V);r.appendChild(b)}
       });
       if(!n&&!q('.pnone',a)){a.appendChild(el('p',{class:'phint pnone pm-only'},on?'No meals planned for this day.':'Not cooking this day.'))}
@@ -5190,7 +5215,7 @@ Please follow these rules:
     dayCards.forEach((d,i)=>{
       const on=!!(q('.prctl input[data-act=cook]',d)||{}).checked,rows=qa('.prrow',d).length;
       d.classList.toggle('poff',!on);d.classList.toggle('popen',ON&&OPEN===i);
-      const ckl=q('.prctl input[data-act=cook]',d);if(ckl){const l=ckl.closest('label');l.classList.add('pcook');l.setAttribute('aria-label','Cooking on '+DAYN[i]);ckl.setAttribute('role','switch')}
+      const ckl=q('.prctl input[data-act=cook]',d);if(ckl){const l=ckl.closest('label');l.classList.add('pcook');ckl.setAttribute('aria-label','Cooking on '+DAYN[i]);ckl.setAttribute('role','switch')}
       const h=q('.prdh',d);let tog=q('.ptog',h);
       if(!tog){tog=el('button',{class:'ptog pm-only',type:'button'});h.insertBefore(tog,h.firstChild)}
       let cost=0;qa('.prrow',d).forEach(r=>{const o=q('select option:checked',r);if(o){const m=o.textContent.match(/\$(\d+(?:\.\d+)?)\/serving/);if(m)cost+=+m[1]}});
@@ -5281,7 +5306,7 @@ Please follow these rules:
       const name=(q('h4',c)||{}).textContent||'',q1=(q('.q',c)||{}).textContent||'',src=(q('.srcname',c)||{}).textContent||'';
       const meal=q1.split(' · ')[0]||'',pm=q1.match(/\$(\d+(?:\.\d+)?)\/serving/),inw=inWeek.has(id),hasAdd=!!q('.addplan',c);
       if(!row){row=el('div',{class:'prow pm-only'});c.insertBefore(row,c.firstChild)}
-      row.innerHTML=`<button type="button" class="po" data-po aria-label="Open the recipe: ${name.replace(/"/g,'&quot;')}"><b>${name.replace(/</g,'&lt;')}</b><span>${[meal,src].filter(Boolean).join(' · ').replace(/</g,'&lt;')}</span></button>${pm?`<span class="pp">$${(+pm[1]).toFixed(2)}/serv</span>`:''}${hasAdd||inw?`<button type="button" class="padb${inw?' in':''}" data-pa aria-expanded="${c.classList.contains('padding')}" aria-label="${inw?'In this week. Add again':'Add to this week'}: ${name.replace(/"/g,'&quot;')}">${inw?'✓':'+'}</button>`:''}`;
+      row.innerHTML=`<button type="button" class="po" data-po><b>${name.replace(/</g,'&lt;')}</b><span>${[meal,src].filter(Boolean).join(' · ').replace(/</g,'&lt;')}</span></button>${pm?`<span class="pp">$${(+pm[1]).toFixed(2)}/serv</span>`:''}${hasAdd||inw?`<button type="button" class="padb${inw?' in':''}" data-pa aria-expanded="${c.classList.contains('padding')}" aria-label="${inw?'In this week. Add again':'Add to this week'}: ${name.replace(/"/g,'&quot;')}">${inw?'✓':'+'}</button>`:''}`;
     });
     syncLibChips();
   }
@@ -5336,8 +5361,7 @@ Please follow these rules:
     const grp=(t,keys)=>`<div class="grp"><h3>${t}</h3><div class="rows">${keys.map(k=>`<button type="button" data-pset="${k}"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">${IC[k==='household'?'house':k]}</svg></span><span class="tx"><b>${TITLES[k]}</b><span>${String(sumText(k)).replace(/</g,'&lt;')}</span></span>${CHEVR}</button>`).join('')}</div></div>`;
     pset.innerHTML=grp('Your household',['household','lunch'])+grp('Food & stores',['food','stores'])+grp('App',['appearance','tips','help','dev','data']);
     const t=curTheme();
-    appear.innerHTML=[['auto','Match device'],['light','Light'],['dark','Dark']].map(([v,l])=>`<button type="button" role="radio" aria-checked="${t===v}" data-pt="${v}">${l}</button>`).join('')+'<p>Match device follows your phone\'s light or dark setting.</p>';
-    appear.setAttribute('role','radiogroup');appear.setAttribute('aria-label','Appearance');
+    appear.innerHTML='<div role="radiogroup" aria-label="Appearance" style="display:contents">'+[['auto','Match device'],['light','Light'],['dark','Dark']].map(([v,l])=>`<button type="button" role="radio" aria-checked="${t===v}" data-pt="${v}">${l}</button>`).join('')+'</div><p>Match device follows your phone\'s light or dark setting.</p>';
     const pv=q('#pver');if(pv)pv.textContent=(q('#helpVer')||{}).textContent||'';
   }
   pset.addEventListener('click',e=>{const b=e.target.closest('[data-pset]');if(b)location.hash='#/settings/'+b.dataset.pset});
@@ -5349,10 +5373,10 @@ Please follow these rules:
     SSUB=nk;applySettingsSub();
   }
   function applySettingsSub(){
-    if(SSUB){setV.dataset.psub=SSUB;setH2.dataset.pt=setH2.dataset.pt||setH2.textContent;setH2.textContent=TITLES[SSUB];
+    if(SSUB){setV.dataset.psub=SSUB;setV.removeAttribute('aria-labelledby');setV.setAttribute('aria-label','Settings, '+TITLES[SSUB]);setH2.dataset.pt=setH2.dataset.pt||setH2.textContent;setH2.textContent=TITLES[SSUB];
       if(SSUB==='food'){const pb=q('#prefBtn');if(pb&&pb.getAttribute('aria-expanded')==='false')pb.click()}
       if(SSUB==='stores'){const sp=q('#storesPanel');if(sp)sp.hidden=false}}
-    else{delete setV.dataset.psub;if(setH2.dataset.pt)setH2.textContent=setH2.dataset.pt;refreshSettings()}
+    else{delete setV.dataset.psub;setV.removeAttribute('aria-label');setV.setAttribute('aria-labelledby','vh-settings');if(setH2.dataset.pt)setH2.textContent=setH2.dataset.pt;refreshSettings()}
     root.classList.toggle('psub',!!SSUB&&CUR==='settings');
   }
   q('.pback',bar).addEventListener('click',()=>{const k=SSUB;location.hash='#/settings';setTimeout(()=>{const b=q(`[data-pset="${k}"]`,pset);if(b)b.focus()},30)});
@@ -5417,7 +5441,7 @@ const vis=el=>!!el&&el.isConnected&&el.getClientRects().length>0&&getComputedSty
 const S=()=>A.S;
 
 /* ---------- styles ---------- */
-const st=document.createElement('style');st.id='csgStyle';st.textContent="/* Cookshire Guide: in-app tips. Colors and type come from the app's own tokens. */\n.csg-card{position:fixed;z-index:60;box-sizing:border-box;width:min(360px,calc(100vw - 24px));background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:18px;box-shadow:0 12px 32px rgba(30,42,32,.2);padding:16px;display:flex;flex-direction:column;gap:8px;font:400 15px/1.5 Inter,system-ui,sans-serif}\n:root[data-mode=dark] .csg-card,html.phone[data-mode=dark] .csg-card{box-shadow:0 12px 32px rgba(0,0,0,.5)}\n.csg-card:focus,.csg-tour:focus,html.phone .csg-card:focus-visible,html.phone .csg-tour:focus-visible,.csg-card:focus-visible,.csg-tour:focus-visible{outline:none}\n.csg-card .csg-ey{margin:0;font:700 12px/1.2 Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--herb-ink)}\n.csg-card .csg-ti{margin:0;font:600 18px/1.25 Fredoka,Inter,system-ui,sans-serif;color:var(--text)}\n.csg-card .csg-bd{margin:0;font-size:14px;color:var(--text-soft)}\n.csg-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:4px}\n.csg-row .csg-sp{flex:1}\n.csg-lnk{background:none;border:0;padding:0 4px;min-height:44px;color:var(--text-muted);font:500 14px Inter,system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}\n.csg-lnk.sm{font-size:13px}\n.csg-arrow{position:absolute;width:14px;height:14px;background:var(--surface);border-left:1px solid var(--border);border-top:1px solid var(--border);transform:rotate(45deg)}\n.csg-arrow.down{transform:rotate(225deg)}\n.csg-arrow.left{transform:rotate(-45deg)}\n.csg-arrow.right{transform:rotate(135deg)}\n.csg-prog{display:flex;gap:6px}.csg-prog i{flex:1;height:4px;border-radius:4px;background:var(--herb-tint)}.csg-prog i.on{background:var(--herb)}\n.csg-head{display:flex;justify-content:space-between;align-items:center;gap:8px}\n.csg-ring{position:fixed;z-index:59;border:3px solid var(--focus);border-radius:14px;pointer-events:none;box-sizing:border-box}\n.csg-scrim{position:fixed;z-index:58;background:transparent}\n.csg-ring.shade{box-shadow:0 0 0 9999px rgba(18,23,19,.55)}\n:root[data-mode=dark] .csg-ring.shade{box-shadow:0 0 0 9999px rgba(0,0,0,.66)}\n.csg-dot{position:fixed;z-index:57;width:30px;height:30px;margin:0;padding:0;border:0;background:none;cursor:pointer;display:flex;align-items:center;justify-content:center}\n.csg-dot::before{content:\"\";position:absolute;inset:0;border-radius:999px;background:var(--focus);opacity:.28;animation:csgPulse 1.8s ease-out infinite}\n.csg-dot::after{content:\"\";width:16px;height:16px;border-radius:999px;background:var(--focus);border:2.5px solid var(--surface);box-sizing:border-box;position:relative}\n@keyframes csgPulse{0%{transform:scale(.55);opacity:.45}70%{transform:scale(1.25);opacity:0}100%{transform:scale(1.25);opacity:0}}\n.csg-dyk{background:var(--herb-panel);border:1px solid var(--herb-panel-border);border-radius:16px;padding:14px 14px 10px 16px;display:flex;flex-direction:column;gap:8px;color:var(--text);margin:4px 0}\n.csg-dyk .csg-dh{display:flex;gap:12px;align-items:flex-start}\n.csg-dyk .csg-ic{flex:none;width:36px;height:36px;border-radius:999px;background:var(--herb-tint);color:var(--herb-ink);display:flex;align-items:center;justify-content:center}\n.csg-dyk .csg-tx{flex:1;display:flex;flex-direction:column;gap:2px}\n.csg-dyk .csg-ti{margin:0;font:600 17px/1.25 Fredoka,Inter,system-ui,sans-serif}\n.csg-dyk .csg-bd{margin:0;font-size:14px;line-height:1.5;color:var(--text-soft)}\n.csg-x{flex:none;min-width:40px;min-height:40px;border:0;background:none;color:var(--text-muted);border-radius:999px;cursor:pointer;display:flex;align-items:center;justify-content:center}\n.csg-tour{position:fixed;z-index:61;left:50%;top:50%;transform:translate(-50%,-50%);width:min(420px,calc(100vw - 40px));box-sizing:border-box;background:var(--surface);color:var(--text);border-radius:24px;box-shadow:0 16px 40px rgba(0,0,0,.25);padding:28px 22px 16px;display:flex;flex-direction:column;gap:12px;align-items:center;text-align:center;font:400 15px/1.5 Inter,system-ui,sans-serif}\n.csg-tour .csg-pic{width:88px;height:88px;border-radius:999px;background:var(--herb-tint);color:var(--herb-ink);display:flex;align-items:center;justify-content:center}\n.csg-tour .csg-ti{margin:0;font:600 24px/1.2 Fredoka,Inter,system-ui,sans-serif}\n.csg-tour .csg-bd{margin:0;color:var(--text-soft)}\n.csg-tour .csg-dots{display:flex;gap:6px;padding:4px 0}.csg-tour .csg-dots i{width:6px;height:6px;border-radius:6px;background:var(--input-border)}.csg-tour .csg-dots i.on{width:22px;background:var(--herb)}\n.csg-tour .csg-two{display:flex;gap:10px;width:100%}.csg-tour .csg-two .btn{flex:1}\n.csg-tour .csg-ey{margin:0;font:700 12px/1.2 Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--herb-ink)}\n.csg-full{position:fixed;inset:0;z-index:58;background:rgba(18,23,19,.58)}\n.csg-note{position:fixed;z-index:62;left:50%;transform:translateX(-50%);bottom:24px;width:min(460px,calc(100vw - 24px));box-sizing:border-box;background:#1D2A1D;color:#fff;border-radius:16px;padding:14px 16px 6px;box-shadow:0 12px 30px rgba(0,0,0,.3);display:flex;flex-direction:column;gap:4px;font:400 14px/1.45 Inter,system-ui,sans-serif}\n.csg-note .csg-nt{margin:0;font-weight:600;font-size:15px}\n.csg-note .csg-nb{margin:0;color:#D6DED3}\n.csg-note .csg-row{margin:0}\n.csg-note .csg-lnk{color:#CFE8C2;font-weight:600;padding:0}\nhtml.phone .csg-card{left:12px;right:12px;width:auto}\nhtml.phone .csg-note{bottom:calc(var(--ptabs,68px) + var(--psafe,0px) + 12px)}\n.csg-live{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}\n#tipsCard{display:flex;flex-direction:column;gap:10px}\n#tipsCard .csg-set{display:flex;align-items:center;gap:12px;min-height:52px}\n#tipsCard .csg-set>span{flex:1;display:flex;flex-direction:column}\n#tipsCard .csg-set b{font-weight:600}\n#tipsCard .csg-set small{color:var(--text-muted);font-size:13px}\n#tipsCard .csg-sw{appearance:none;-webkit-appearance:none;width:48px;height:30px;border-radius:999px;background:var(--input-border);position:relative;cursor:pointer;flex:none;margin:0}\n#tipsCard .csg-sw::after{content:\"\";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:999px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .15s}\n#tipsCard .csg-sw:checked{background:var(--herb)}#tipsCard .csg-sw:checked::after{left:21px}\n#tipsCard .csg-list,#csgPane{display:flex;flex-direction:column;border-top:1px solid var(--border)}\n#tipsCard .csg-li,#csgPane .csg-li{display:flex;align-items:center;gap:10px;min-height:48px;border-bottom:1px solid var(--border)}\n#tipsCard .csg-li span:first-child,#csgPane .csg-li span:first-child{flex:1}\n#tipsCard .csg-tag,#csgPane .csg-tag{font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--tag-bg);color:var(--tag-text);white-space:nowrap}\n.csg-dbgbtn{position:fixed;left:0;top:50%;transform:translateY(-50%);border-radius:0 10px 10px 0 !important;z-index:2147481000;min-height:40px;padding:0 14px;border-radius:999px;border:0;background:#D9480F;color:#fff;font:700 13px Inter,system-ui,sans-serif;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.25)}\n.csg-dbg{position:fixed;left:48px;top:50%;transform:translateY(-50%);z-index:2147481001;width:min(440px,calc(100vw - 24px));max-height:70vh;overflow:auto;background:#fff;color:#1E2A20;border:2px solid #D9480F;border-radius:14px;padding:12px;font:13px/1.4 Inter,system-ui,sans-serif;box-shadow:0 12px 30px rgba(0,0,0,.3)}\nhtml.phone .csg-dbg{left:8px;right:8px;width:auto;top:70px;transform:none;max-height:60vh}\n.csg-dbg h4{margin:4px 0 6px;font-size:14px}\n.csg-dbg table{width:100%;border-collapse:collapse}.csg-dbg td{border-top:1px solid #eee;padding:4px 2px;vertical-align:top}\n.csg-dbg button{font:600 12px Inter,system-ui,sans-serif;padding:4px 8px;border-radius:8px;border:1px solid #ccc;background:#f6f6f6;cursor:pointer;color:#1E2A20}\n.csg-dbg select{font-size:12px}\n.csg-dbg .ok{color:#2E6B3A;font-weight:600}.csg-dbg .no{color:#A3321F}\n@media (prefers-reduced-motion:reduce){.csg-dot::before{animation:none;opacity:.25;transform:none}#tipsCard .csg-sw::after{transition:none}}\n\n/* room to scroll a walkthrough's last control above the docked card */\nhtml.phone.csg-pad body{padding-bottom:300px}\nhtml.phone #tipsTitle{display:none}\n.csg-pacts{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px}\n.csg-pmsg{font-size:14px;color:var(--text-muted)}\n\n/* ---------- practice week ---------- */\n.csp-bar{position:fixed;left:0;right:0;top:0;height:52px;z-index:40;background:#1F4D29;color:#fff;display:flex;align-items:center;gap:14px;padding:0 12px 0 24px;box-sizing:border-box;box-shadow:0 2px 10px rgba(0,0,0,.18)}\nhtml.phone .csp-bar{top:var(--pbar,60px);padding:0 6px 0 14px;gap:8px}\nhtml.csp:not(.phone) body{padding-top:52px}\nhtml.csp:not(.phone) .appnav{top:52px}\nhtml.csp:not(.phone) .receipt{top:68px}\nhtml.phone.csp body{padding-top:calc(var(--pbar,60px) + 52px)}\n.csp-bl{display:flex;align-items:center;gap:16px;flex:1;min-width:0}\nhtml.phone .csp-bl{flex-direction:column;align-items:stretch;gap:5px}\n.csp-bt{display:flex;gap:8px;align-items:baseline;min-width:0;white-space:nowrap;overflow:hidden}\n.csp-bt b{font:600 14px/1.2 Inter,system-ui,sans-serif}\n.csp-bt span{font:500 13px/1.2 Inter,system-ui,sans-serif;color:#CFE3CA;overflow:hidden;text-overflow:ellipsis}\nhtml.phone .csp-bt b{font-size:13px}html.phone .csp-bt span{font-size:12px}\n.csp-seg{display:flex;gap:5px}\n.csp-seg i{width:52px;height:4px;border-radius:4px;background:rgba(255,255,255,.28)}\nhtml.phone .csp-seg i{flex:1;width:auto}\n.csp-seg i.on{background:#F2C14E}.csp-seg i.cur{background:rgba(242,193,78,.55)}\n.csp-who{font:500 13px Inter,system-ui,sans-serif;color:#CFE3CA}\n.csp-quit,.csp-back{background:none;border:0;color:#fff;font:600 13px Inter,system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:0 8px;cursor:pointer;white-space:nowrap}\n.csp-back{background:#F2C14E;color:#1F2A1F;text-decoration:none;border-radius:999px;min-height:34px;padding:0 12px}\n.csp-quit:focus-visible,.csp-back:focus-visible{outline:3px solid #F2C14E;outline-offset:2px}\n.csp-card{z-index:62}\n.csp-wait{font:500 13px Inter,system-ui,sans-serif;color:var(--text-muted)}\n.csp-wait.ok{color:var(--herb-ink,var(--herb));font-weight:700}\n.csp-opts{display:flex;flex-direction:column;gap:8px;margin:2px 0 4px}\n.csp-opt{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;padding:11px 14px;border-radius:14px;border:1px solid var(--input-border,var(--border));background:var(--surface);color:var(--text);cursor:pointer;min-height:44px;font-family:inherit}\n.csp-opt.pri{border:2px solid var(--herb);background:var(--herb-tint)}\n.csp-opt b{font:600 15px/1.25 Inter,system-ui,sans-serif}.csp-opt span{font:400 13px/1.4 Inter,system-ui,sans-serif;color:var(--text-soft,var(--text-muted))}\n.csp-win{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px}\n.csp-check{width:52px;height:52px;border-radius:999px;background:var(--herb);color:#fff;display:flex;align-items:center;justify-content:center}\n.csp-stats{display:flex;gap:8px;width:100%}\n.csp-stats div{flex:1;padding:10px 6px;border-radius:14px;background:var(--herb-tint);display:flex;flex-direction:column;gap:3px}\n.csp-stats b{font:600 20px/1.1 Fredoka,Inter,system-ui,sans-serif;color:var(--herb-ink,var(--herb))}\n.csp-stats span{font:500 12px/1.3 Inter,system-ui,sans-serif;color:var(--text-soft,var(--text-muted))}\n.csp-wide{width:100%;min-height:48px;font-size:15px}\n.csp-wincard{max-width:420px}\n.csp-scrim{position:fixed;inset:0;z-index:70;background:rgba(12,20,12,.55);display:flex;align-items:center;justify-content:center;padding:20px}\n.csp-qcard{position:relative;left:auto!important;right:auto!important;top:auto;bottom:auto!important;max-width:420px;width:100%}\n.csp-wrap{position:fixed;inset:0;z-index:72;background:var(--bg);display:flex;flex-direction:column;overflow:auto}\n.csp-wtop{background:#1F4D29;color:#fff;padding:44px 24px 26px;text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center}\n.csp-wey{margin:0;font:700 12px/1 Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#F2C14E}\n.csp-wtop h2{margin:0;font:600 26px/1.2 Fredoka,Inter,system-ui,sans-serif;color:#fff;outline:none}\n.csp-wbody{width:100%;max-width:520px;margin:0 auto;padding:22px 24px 28px;box-sizing:border-box;display:flex;flex-direction:column;gap:16px;align-items:stretch}\n.csp-wbody ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:16px}\n.csp-wbody li{display:flex;gap:12px;align-items:flex-start}\n.csp-n{flex:none;width:28px;height:28px;border-radius:999px;background:var(--herb);color:#fff;font:600 14px/28px Inter,system-ui,sans-serif;text-align:center}\n.csp-wbody li div{display:flex;flex-direction:column;gap:2px}\n.csp-wbody li b{font:600 15px/1.3 Inter,system-ui,sans-serif;color:var(--text)}\n.csp-wbody li span{font:400 14px/1.4 Inter,system-ui,sans-serif;color:var(--text-soft,var(--text-muted))}\n.csp-wnote{margin:0;font-size:14px;color:var(--text-muted)}\n.csp-wbody .csg-lnk{align-self:center}\n.csp-pane{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:var(--herb-tint);margin-bottom:12px}\n.csp-pane div{flex:1;display:flex;flex-direction:column;gap:2px}.csp-pane span{font-size:14px;color:var(--text-soft,var(--text-muted))}\n@media (prefers-reduced-motion:no-preference){.csp-wincard{animation:cspRise .28s ease-out}@keyframes cspRise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}}\nhtml.phone.csp body{padding-bottom:calc(var(--ptabs,68px) + var(--psafe,0px) + 300px)}\n/* practice cards stand apart from the page in both themes: warm cream with an amber edge */\n.csp-card,.csp-qcard{--surface:#FFF8E6;--surface-2:#FBF1D8;--text:#1E2A20;--text-muted:#5A5440;--text-soft:#4A4636;--border:#E8D6A6;--input-border:#C9B27A;--input-bg:#FFFFFF;--herb:#2E6B3A;--on-herb:#FFFFFF;--herb-ink:#1F4D29;--herb-tint:#E3EFDF;--focus:#B8790F;\n  background:var(--surface);color:var(--text);border:2px solid #D99A1E;box-shadow:0 16px 44px rgba(20,30,20,.32),0 0 0 5px rgba(217,154,30,.16);color-scheme:light}\n.csp-card .csg-ey{color:#8A5A08}\n.csp-card .btn,.csp-qcard .btn{background:#FFFFFF;color:#1E2A20;border-color:#C9B27A}\n.csp-card .btn.pri,.csp-qcard .btn.pri{background:#2E6B3A;border-color:#2E6B3A;color:#FFFFFF}\n.csp-card .csg-arrow{background:#FFF8E6;border-color:#D99A1E}\n:root[data-mode=dark] .csp-card,:root[data-mode=dark] .csp-qcard{box-shadow:0 16px 44px rgba(0,0,0,.6),0 0 0 5px rgba(242,193,78,.22)}\n/* the highlight pulses so it's easy to spot */\n.csg-ring.csp-ring{border-color:#E8A317}\n.csp-dot{position:fixed;z-index:63;width:16px;height:16px;border-radius:50%;background:#E8A317;border:2px solid #FFFFFF;box-shadow:0 1px 4px rgba(0,0,0,.35);pointer-events:none}\n@media (prefers-reduced-motion:no-preference){\n  .csg-ring.csp-ring{animation:cspPulse 1.4s ease-in-out infinite}\n  .csp-dot{animation:cspDot 1.4s ease-in-out infinite}\n  @keyframes cspPulse{0%,100%{box-shadow:0 0 0 0 rgba(232,163,23,.55)}50%{box-shadow:0 0 0 9px rgba(232,163,23,0)}}\n  @keyframes cspDot{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}\n}\n";document.head.appendChild(st);
+const st=document.createElement('style');st.id='csgStyle';st.textContent="/* Cookshire Guide: in-app tips. Colors and type come from the app's own tokens. */\n.csg-card{position:fixed;z-index:60;box-sizing:border-box;width:min(360px,calc(100vw - 24px));background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:18px;box-shadow:0 12px 32px rgba(30,42,32,.2);padding:16px;display:flex;flex-direction:column;gap:8px;font:400 15px/1.5 Inter,system-ui,sans-serif}\n:root[data-mode=dark] .csg-card,html.phone[data-mode=dark] .csg-card{box-shadow:0 12px 32px rgba(0,0,0,.5)}\n.csg-card:focus,.csg-tour:focus,html.phone .csg-card:focus-visible,html.phone .csg-tour:focus-visible,.csg-card:focus-visible,.csg-tour:focus-visible{outline:none}\n.csg-card .csg-ey{margin:0;font:700 12px/1.2 Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--herb-ink)}\n.csg-card .csg-ti{margin:0;font:600 18px/1.25 Fredoka,Inter,system-ui,sans-serif;color:var(--text)}\n.csg-card .csg-bd{margin:0;font-size:14px;color:var(--text-soft)}\n.csg-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:4px}\n.csg-row .csg-sp{flex:1}\n.csg-lnk{background:none;border:0;padding:0 4px;min-height:44px;color:var(--text-muted);font:500 14px Inter,system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}\n.csg-lnk.sm{font-size:13px}\n.csg-arrow{position:absolute;width:14px;height:14px;background:var(--surface);border-left:1px solid var(--border);border-top:1px solid var(--border);transform:rotate(45deg)}\n.csg-arrow.down{transform:rotate(225deg)}\n.csg-arrow.left{transform:rotate(-45deg)}\n.csg-arrow.right{transform:rotate(135deg)}\n.csg-prog{display:flex;gap:6px}.csg-prog i{flex:1;height:4px;border-radius:4px;background:var(--herb-tint)}.csg-prog i.on{background:var(--herb)}\n.csg-head{display:flex;justify-content:space-between;align-items:center;gap:8px}\n.csg-ring{position:fixed;z-index:59;border:3px solid var(--focus);border-radius:14px;pointer-events:none;box-sizing:border-box}\n.csg-scrim{position:fixed;z-index:58;background:transparent}\n.csg-ring.shade{box-shadow:0 0 0 9999px rgba(18,23,19,.55)}\n:root[data-mode=dark] .csg-ring.shade{box-shadow:0 0 0 9999px rgba(0,0,0,.66)}\n.csg-dot{position:fixed;z-index:57;width:30px;height:30px;margin:0;padding:0;border:0;background:none;cursor:pointer;display:flex;align-items:center;justify-content:center}\n.csg-dot::before{content:\"\";position:absolute;inset:0;border-radius:999px;background:var(--focus);opacity:.28;animation:csgPulse 1.8s ease-out infinite}\n.csg-dot::after{content:\"\";width:16px;height:16px;border-radius:999px;background:var(--focus);border:2.5px solid var(--surface);box-sizing:border-box;position:relative}\n@keyframes csgPulse{0%{transform:scale(.55);opacity:.45}70%{transform:scale(1.25);opacity:0}100%{transform:scale(1.25);opacity:0}}\n.csg-dyk{background:var(--herb-panel);border:1px solid var(--herb-panel-border);border-radius:16px;padding:14px 14px 10px 16px;display:flex;flex-direction:column;gap:8px;color:var(--text);margin:4px 0}\n.csg-dyk .csg-dh{display:flex;gap:12px;align-items:flex-start}\n.csg-dyk .csg-ic{flex:none;width:36px;height:36px;border-radius:999px;background:var(--herb-tint);color:var(--herb-ink);display:flex;align-items:center;justify-content:center}\n.csg-dyk .csg-tx{flex:1;display:flex;flex-direction:column;gap:2px}\n.csg-dyk .csg-ti{margin:0;font:600 17px/1.25 Fredoka,Inter,system-ui,sans-serif}\n.csg-dyk .csg-bd{margin:0;font-size:14px;line-height:1.5;color:var(--text-soft)}\n.csg-x{flex:none;min-width:40px;min-height:40px;border:0;background:none;color:var(--text-muted);border-radius:999px;cursor:pointer;display:flex;align-items:center;justify-content:center}\n.csg-tour{position:fixed;z-index:61;left:50%;top:50%;transform:translate(-50%,-50%);width:min(420px,calc(100vw - 40px));box-sizing:border-box;background:var(--surface);color:var(--text);border-radius:24px;box-shadow:0 16px 40px rgba(0,0,0,.25);padding:28px 22px 16px;display:flex;flex-direction:column;gap:12px;align-items:center;text-align:center;font:400 15px/1.5 Inter,system-ui,sans-serif}\n.csg-tour .csg-pic{width:88px;height:88px;border-radius:999px;background:var(--herb-tint);color:var(--herb-ink);display:flex;align-items:center;justify-content:center}\n.csg-tour .csg-ti{margin:0;font:600 24px/1.2 Fredoka,Inter,system-ui,sans-serif}\n.csg-tour .csg-bd{margin:0;color:var(--text-soft)}\n.csg-tour .csg-dots{display:flex;gap:6px;padding:4px 0}.csg-tour .csg-dots i{width:6px;height:6px;border-radius:6px;background:var(--input-border)}.csg-tour .csg-dots i.on{width:22px;background:var(--herb)}\n.csg-tour .csg-two{display:flex;gap:10px;width:100%}.csg-tour .csg-two .btn{flex:1}\n.csg-tour .csg-ey{margin:0;font:700 12px/1.2 Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--herb-ink)}\n.csg-full{position:fixed;inset:0;z-index:58;background:rgba(18,23,19,.58)}\n.csg-note{position:fixed;z-index:62;left:50%;transform:translateX(-50%);bottom:24px;width:min(460px,calc(100vw - 24px));box-sizing:border-box;background:#1D2A1D;color:#fff;border-radius:16px;padding:14px 16px 6px;box-shadow:0 12px 30px rgba(0,0,0,.3);display:flex;flex-direction:column;gap:4px;font:400 14px/1.45 Inter,system-ui,sans-serif}\n.csg-note .csg-nt{margin:0;font-weight:600;font-size:15px}\n.csg-note .csg-nb{margin:0;color:#D6DED3}\n.csg-note .csg-row{margin:0}\n.csg-note .csg-lnk{color:#E3F2DC;font-weight:600;padding:0}\nhtml.phone .csg-card{left:12px;right:12px;width:auto}\nhtml.phone .csg-note{bottom:calc(var(--ptabs,68px) + var(--psafe,0px) + 12px)}\n.csg-live{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}\n#tipsCard{display:flex;flex-direction:column;gap:10px}\n#tipsCard .csg-set{display:flex;align-items:center;gap:12px;min-height:52px}\n#tipsCard .csg-set>span{flex:1;display:flex;flex-direction:column}\n#tipsCard .csg-set b{font-weight:600}\n#tipsCard .csg-set small{color:var(--text-muted);font-size:13px}\n#tipsCard .csg-sw{appearance:none;-webkit-appearance:none;width:48px;height:30px;border-radius:999px;background:var(--input-border);position:relative;cursor:pointer;flex:none;margin:0}\n#tipsCard .csg-sw::after{content:\"\";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:999px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .15s}\n#tipsCard .csg-sw:checked{background:var(--herb)}#tipsCard .csg-sw:checked::after{left:21px}\n#tipsCard .csg-list,#csgPane{display:flex;flex-direction:column;border-top:1px solid var(--border)}\n#tipsCard .csg-li,#csgPane .csg-li{display:flex;align-items:center;gap:10px;min-height:48px;border-bottom:1px solid var(--border)}\n#tipsCard .csg-li span:first-child,#csgPane .csg-li span:first-child{flex:1}\n#tipsCard .csg-tag,#csgPane .csg-tag{font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--tag-bg);color:var(--tag-text);white-space:nowrap}\n.csg-dbgbtn{position:fixed;left:0;top:50%;transform:translateY(-50%);border-radius:0 10px 10px 0 !important;z-index:2147481000;min-height:40px;padding:0 14px;border-radius:999px;border:0;background:#D9480F;color:#fff;font:700 13px Inter,system-ui,sans-serif;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.25)}\n.csg-dbg{position:fixed;left:48px;top:50%;transform:translateY(-50%);z-index:2147481001;width:min(440px,calc(100vw - 24px));max-height:70vh;overflow:auto;background:#fff;color:#1E2A20;border:2px solid #D9480F;border-radius:14px;padding:12px;font:13px/1.4 Inter,system-ui,sans-serif;box-shadow:0 12px 30px rgba(0,0,0,.3)}\nhtml.phone .csg-dbg{left:8px;right:8px;width:auto;top:70px;transform:none;max-height:60vh}\n.csg-dbg h4{margin:4px 0 6px;font-size:14px}\n.csg-dbg table{width:100%;border-collapse:collapse}.csg-dbg td{border-top:1px solid #eee;padding:4px 2px;vertical-align:top}\n.csg-dbg button{font:600 12px Inter,system-ui,sans-serif;padding:4px 8px;border-radius:8px;border:1px solid #ccc;background:#f6f6f6;cursor:pointer;color:#1E2A20}\n.csg-dbg select{font-size:12px}\n.csg-dbg .ok{color:#2E6B3A;font-weight:600}.csg-dbg .no{color:#A3321F}\n@media (prefers-reduced-motion:reduce){.csg-dot::before{animation:none;opacity:.25;transform:none}#tipsCard .csg-sw::after{transition:none}}\n\n/* room to scroll a walkthrough's last control above the docked card */\nhtml.phone.csg-pad body{padding-bottom:300px}\nhtml.phone #tipsTitle{display:none}\n.csg-pacts{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px}\n.csg-pmsg{font-size:14px;color:var(--text-muted)}\n\n/* ---------- practice week ---------- */\n.csp-bar{position:fixed;left:0;right:0;top:0;height:52px;z-index:40;background:#1F4D29;color:#fff;display:flex;align-items:center;gap:14px;padding:0 12px 0 24px;box-sizing:border-box;box-shadow:0 2px 10px rgba(0,0,0,.18)}\nhtml.phone .csp-bar{top:var(--pbar,60px);padding:0 6px 0 14px;gap:8px}\nhtml.csp:not(.phone) body{padding-top:52px}\nhtml.csp:not(.phone) .appnav{top:52px}\nhtml.csp:not(.phone) .receipt{top:68px}\nhtml.phone.csp body{padding-top:calc(var(--pbar,60px) + 52px)}\n.csp-bl{display:flex;align-items:center;gap:16px;flex:1;min-width:0}\nhtml.phone .csp-bl{flex-direction:column;align-items:stretch;gap:5px}\n.csp-bt{display:flex;gap:8px;align-items:baseline;min-width:0;white-space:nowrap;overflow:hidden}\n.csp-bt b{font:600 14px/1.2 Inter,system-ui,sans-serif}\n.csp-bt span{font:500 13px/1.2 Inter,system-ui,sans-serif;color:#CFE3CA;overflow:hidden;text-overflow:ellipsis}\nhtml.phone .csp-bt b{font-size:13px}html.phone .csp-bt span{font-size:12px}\n.csp-seg{display:flex;gap:5px}\n.csp-seg i{width:52px;height:4px;border-radius:4px;background:rgba(255,255,255,.28)}\nhtml.phone .csp-seg i{flex:1;width:auto}\n.csp-seg i.on{background:#F2C14E}.csp-seg i.cur{background:rgba(242,193,78,.55)}\n.csp-who{font:500 13px Inter,system-ui,sans-serif;color:#CFE3CA}\n.csp-quit,.csp-back{background:none;border:0;color:#fff;font:600 13px Inter,system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:0 8px;cursor:pointer;white-space:nowrap}\n.csp-back{background:#F2C14E;color:#1F2A1F;text-decoration:none;border-radius:999px;min-height:34px;padding:0 12px}\n.csp-quit:focus-visible,.csp-back:focus-visible{outline:3px solid #F2C14E;outline-offset:2px}\n.csp-card{z-index:62}\n.csp-wait{font:500 13px Inter,system-ui,sans-serif;color:var(--text-muted)}\n.csp-wait.ok{color:var(--herb-ink,var(--herb));font-weight:700}\n.csp-opts{display:flex;flex-direction:column;gap:8px;margin:2px 0 4px}\n.csp-opt{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;padding:11px 14px;border-radius:14px;border:1px solid var(--input-border,var(--border));background:var(--surface);color:var(--text);cursor:pointer;min-height:44px;font-family:inherit}\n.csp-opt.pri{border:2px solid var(--herb);background:var(--herb-tint)}\n.csp-opt b{font:600 15px/1.25 Inter,system-ui,sans-serif}.csp-opt span{font:400 13px/1.4 Inter,system-ui,sans-serif;color:var(--text-soft,var(--text-muted))}\n.csp-win{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px}\n.csp-check{width:52px;height:52px;border-radius:999px;background:var(--herb);color:#fff;display:flex;align-items:center;justify-content:center}\n.csp-stats{display:flex;gap:8px;width:100%}\n.csp-stats div{flex:1;padding:10px 6px;border-radius:14px;background:var(--herb-tint);display:flex;flex-direction:column;gap:3px}\n.csp-stats b{font:600 20px/1.1 Fredoka,Inter,system-ui,sans-serif;color:var(--herb-ink,var(--herb))}\n.csp-stats span{font:500 12px/1.3 Inter,system-ui,sans-serif;color:var(--text-soft,var(--text-muted))}\n.csp-wide{width:100%;min-height:48px;font-size:15px}\n.csp-wincard{max-width:420px}\n.csp-scrim{position:fixed;inset:0;z-index:70;background:rgba(12,20,12,.55);display:flex;align-items:center;justify-content:center;padding:20px}\n.csp-qcard{position:relative;left:auto!important;right:auto!important;top:auto;bottom:auto!important;max-width:420px;width:100%}\n.csp-wrap{position:fixed;inset:0;z-index:72;background:var(--bg);display:flex;flex-direction:column;overflow:auto}\n.csp-wtop{background:#1F4D29;color:#fff;padding:44px 24px 26px;text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center}\n.csp-wey{margin:0;font:700 12px/1 Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#F2C14E}\n.csp-wtop h2{margin:0;font:600 26px/1.2 Fredoka,Inter,system-ui,sans-serif;color:#fff;outline:none}\n.csp-wbody{width:100%;max-width:520px;margin:0 auto;padding:22px 24px 28px;box-sizing:border-box;display:flex;flex-direction:column;gap:16px;align-items:stretch}\n.csp-wbody ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:16px}\n.csp-wbody li{display:flex;gap:12px;align-items:flex-start}\n.csp-n{flex:none;width:28px;height:28px;border-radius:999px;background:var(--herb);color:#fff;font:600 14px/28px Inter,system-ui,sans-serif;text-align:center}\n.csp-wbody li div{display:flex;flex-direction:column;gap:2px}\n.csp-wbody li b{font:600 15px/1.3 Inter,system-ui,sans-serif;color:var(--text)}\n.csp-wbody li span{font:400 14px/1.4 Inter,system-ui,sans-serif;color:var(--text-soft,var(--text-muted))}\n.csp-wnote{margin:0;font-size:14px;color:var(--text-muted)}\n.csp-wbody .csg-lnk{align-self:center}\n.csp-pane{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:var(--herb-tint);margin-bottom:12px}\n.csp-pane div{flex:1;display:flex;flex-direction:column;gap:2px}.csp-pane span{font-size:14px;color:var(--text-soft,var(--text-muted))}\n@media (prefers-reduced-motion:no-preference){.csp-wincard{animation:cspRise .28s ease-out}@keyframes cspRise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}}\nhtml.phone.csp body{padding-bottom:calc(var(--ptabs,68px) + var(--psafe,0px) + 300px)}\n/* practice cards stand apart from the page in both themes: warm cream with an amber edge */\n.csp-card,.csp-qcard{--surface:#FFF8E6;--surface-2:#FBF1D8;--text:#1E2A20;--text-muted:#5A5440;--text-soft:#4A4636;--border:#E8D6A6;--input-border:#C9B27A;--input-bg:#FFFFFF;--herb:#2E6B3A;--on-herb:#FFFFFF;--herb-ink:#1F4D29;--herb-tint:#F2F7F0;--focus:#B8790F;\n  background:var(--surface);color:var(--text);border:2px solid #D99A1E;box-shadow:0 16px 44px rgba(20,30,20,.32),0 0 0 5px rgba(217,154,30,.16);color-scheme:light}\n.csp-card .csg-ey{color:#8A5A08}\n.csp-card .btn,.csp-qcard .btn{background:#FFFFFF;color:#1E2A20;border-color:#C9B27A}\n.csp-card .btn.pri,.csp-qcard .btn.pri{background:#2E6B3A;border-color:#2E6B3A;color:#FFFFFF}\n.csp-card .csg-arrow{background:#FFF8E6;border-color:#D99A1E}\n:root[data-mode=dark] .csp-card,:root[data-mode=dark] .csp-qcard{box-shadow:0 16px 44px rgba(0,0,0,.6),0 0 0 5px rgba(242,193,78,.22)}\n/* the highlight pulses so it's easy to spot */\n.csg-ring.csp-ring{border-color:#E8A317}\n.csp-dot{position:fixed;z-index:63;width:16px;height:16px;border-radius:50%;background:#E8A317;border:2px solid #FFFFFF;box-shadow:0 1px 4px rgba(0,0,0,.35);pointer-events:none}\n@media (prefers-reduced-motion:no-preference){\n  .csg-ring.csp-ring{animation:cspPulse 1.4s ease-in-out infinite}\n  .csp-dot{animation:cspDot 1.4s ease-in-out infinite}\n  @keyframes cspPulse{0%,100%{box-shadow:0 0 0 0 rgba(232,163,23,.55)}50%{box-shadow:0 0 0 9px rgba(232,163,23,0)}}\n  @keyframes cspDot{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}\n}\n";document.head.appendChild(st);
 const live=document.createElement('div');live.className='csg-live';live.setAttribute('aria-live','polite');document.body.appendChild(live);
 const say=t=>{live.textContent='';setTimeout(()=>{live.textContent=t},50)};
 
@@ -5785,7 +5809,9 @@ function cookedNote(doneKey){
   n.innerHTML=`<p class="csg-nt">Cooked ${esc(rx?rx.n:'your meal')}</p><p class="csg-nb">${esc(body)}</p><div class="csg-row">${btn('csg-lnk','Undo','undo')}${used.length?btn('csg-lnk',"Meals for what's left",'left'):btn('csg-lnk','Go to Shopping','shop')}<span class="csg-sp"></span>${btn('csg-lnk','Close','close')}</div>`;
   document.body.appendChild(n);
   const k=doneKey,day=+k.slice(0,-1),slot=k.slice(-1);
-  const kill=()=>{n.remove();clearTimeout(n._t)};n._t=setTimeout(kill,14000);
+  const away=e=>{if(!n.contains(e.target))kill()},esc2=e=>{if(e.key==='Escape')kill()};
+  const kill=()=>{n.remove();document.removeEventListener('pointerdown',away,true);document.removeEventListener('keydown',esc2)};
+  setTimeout(()=>{document.addEventListener('pointerdown',away,true);document.addEventListener('keydown',esc2)},0);
   n.addEventListener('click',e=>{const b=e.target.closest('[data-csg]');if(!b)return;const a=b.dataset.csg;kill();
     if(a==='undo'){const u=$(`[data-rx="cook"][data-i="${day}"][data-t="${slot}"]`);if(u)u.click()}
     if(a==='left'){A.go('library');setTimeout(()=>{const h=$('#dfHave');if(h&&!h.checked){h.checked=true;h.dispatchEvent(new Event('change',{bubbles:true}))}},300)}
@@ -6365,6 +6391,50 @@ remember();setTimeout(tick,800);
 
 </script>
 <!-- /Cookshire Guide -->
+<style id="a11y">
+/* Accessibility (WCAG 2.2). Loaded last so it wins over earlier rules. */
+/* focus ring: dark on light pages, amber-light in dark mode, white on the green and near-black bars (1.4.11, 2.4.13) */
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.toast,.csg-note{--focus:#F2C14E}
+header.top,#pbar{--focus:#FFFFFF}
+/* the chosen option in a switch gets a green outline, not only a lighter background (1.4.11) */
+.segb[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--herb),0 1px 2px rgba(0,0,0,.12)}
+/* tabbing on a phone never lands behind the top bar or the bottom tabs (2.4.11, 2.4.12) */
+html.phone{scroll-padding-top:76px;scroll-padding-bottom:calc(var(--ptabs) + 76px)}
+/* names wrap instead of being cut off with "..." when text spacing is increased (1.4.12) */
+.pname,html.phone .navlink span,html.phone #view-plan .mrn .b,html.phone #list .row .q,html.phone #dfList .prow .po b,html.phone #dfList .prow .po span,html.phone #pset .rows .tx span,.csp-bt span{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+h1.pname,html.phone #pbar h1.pname{margin:0;line-height:1.15;white-space:normal;overflow:visible;text-overflow:clip}
+/* items you already have stay readable (1.4.3) */
+html.phone #list .row.phave{opacity:1}
+html.phone #list .row.phave .rname,html.phone #list .row.phave .pprice{color:var(--text-muted)}
+/* messages: close button */
+.toast{display:flex;align-items:flex-start;gap:8px;padding-right:6px;width:max-content;max-width:min(560px,calc(100vw - 32px))}
+.toast .tmsg{flex:1;padding-top:2px}
+.toast .tclose{flex:none;width:44px;height:44px;margin:-10px -2px -10px 0;border:0;border-radius:10px;background:transparent;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.toast .tclose:hover{background:rgba(255,255,255,.12)}
+/* the practice week button's second line */
+#introPractice small{opacity:1;color:#F2F7F0}
+:root[data-mode=dark] #introPractice small{color:#10200F}
+@media (prefers-color-scheme:dark){:root:not([data-mode=light]) #introPractice small{color:#10200F}}
+/* 44 px touch targets on Help, Import, Settings, the welcome screen and the practice week */
+#view-import .btn,#view-settings .btn,#view-help .btn,#helpDlg .btn,#dlg .btn,.introdlg .btn,.introdlg .linkbtn,.helptabs button,#view-settings .filebtn{min-height:44px}
+#view-settings summary,#helpDlg summary,.introdlg summary{min-height:44px;padding-block:10px;box-sizing:border-box}
+#helpDlg label.ck{min-height:44px;display:flex;align-items:center;gap:8px}
+.introdlg .linkbtn{display:inline-flex;align-items:center}
+/* comfortable line length in Help (AAA 1.4.8) */
+#helpPane p,#helpPane li,.helppage p{max-width:72ch}
+.gloss{display:grid;grid-template-columns:max-content 1fr;gap:6px 16px;margin:8px 0 0}
+.gloss dt{font-weight:700}
+.gloss dd{margin:0}
+/* video transcript */
+.introtr{flex:none;border:1px solid var(--border);border-radius:12px;background:var(--surface)}
+.introtr summary{min-height:44px;display:flex;align-items:center;padding:0 14px;font-weight:600;cursor:pointer}
+.introtrb{padding:0 16px 14px;max-width:72ch}
+.introtrb h4{margin:12px 0 4px;font-size:15px}
+.introtrb p{margin:0;line-height:1.6}
+.introdlg.welcome .introtr{display:none}
+.introbody:focus-visible{outline-offset:-3px}
+</style>
 <!-- ===== development copy only: added by tools/build-dev.py, never in production ===== -->
 <style>
 #csdev-frame{position:fixed;inset:0;border:4px solid #D9480F;pointer-events:none;z-index:2147482000}
