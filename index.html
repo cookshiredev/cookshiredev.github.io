@@ -448,7 +448,7 @@ html.phone #pappear p,html.phone #phelp p,html.phone #pdev p{margin:6px 12px 10p
 </script>
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23D9480F'/%3E%3Ctext x='32' y='41' font-family='Arial,sans-serif' font-size='22' font-weight='700' text-anchor='middle' fill='white'%3EDEV%3C/text%3E%3C/svg%3E" type="image/svg+xml">
-<script>window.COOKSHIRE_ENV={"environment": "development", "appVersion": "1.7.1", "productionVersion": "1.7.1", "branch": "dev", "commit": "c2b75b9", "builtAt": "2026-12-12 20:56 UTC", "devUrl": "https://cookshiredev.github.io/", "productionUrl": "https://ash-hata.github.io/weekly-grocery-planner/", "productionHost": "ash-hata.github.io", "changesNotInProduction": [{"commit": "c2b75b9", "date": "2026-12-12", "subject": "Receipts step 4: Add from a receipt in What I already have"}, {"commit": "a9cf923", "date": "2026-12-12", "subject": "Stores: percentage added at checkout (e.g. Cost Plus 10%)"}, {"commit": "6e5886b", "date": "2026-12-12", "subject": "Receipt reader tuned to real receipts (Walmart, Publix, Fresh Value, online orders)"}, {"commit": "326c494", "date": "2026-12-12", "subject": "Receipts, steps 1-3: price history, receipt reader, matching (no screens yet)"}, {"commit": "14c94c7", "date": "2026-12-12", "subject": "Accessibility: WCAG 2.2 AA everywhere, AAA on the simpler screens"}]};</script>
+<script>window.COOKSHIRE_ENV={"environment": "development", "appVersion": "1.7.1", "productionVersion": "1.7.1", "branch": "dev", "commit": "f5a34cc", "builtAt": "2026-12-12 22:10 UTC", "devUrl": "https://cookshiredev.github.io/", "productionUrl": "https://ash-hata.github.io/weekly-grocery-planner/", "productionHost": "ash-hata.github.io", "changesNotInProduction": [{"commit": "f5a34cc", "date": "2026-12-12", "subject": "Receipts: edit, remove and add lines by hand"}, {"commit": "c2b75b9", "date": "2026-12-12", "subject": "Receipts step 4: Add from a receipt in What I already have"}, {"commit": "a9cf923", "date": "2026-12-12", "subject": "Stores: percentage added at checkout (e.g. Cost Plus 10%)"}, {"commit": "6e5886b", "date": "2026-12-12", "subject": "Receipt reader tuned to real receipts (Walmart, Publix, Fresh Value, online orders)"}, {"commit": "326c494", "date": "2026-12-12", "subject": "Receipts, steps 1-3: price history, receipt reader, matching (no screens yet)"}, {"commit": "14c94c7", "date": "2026-12-12", "subject": "Accessibility: WCAG 2.2 AA everywhere, AAA on the simpler screens"}]};</script>
 </head>
 <body>
 
@@ -4243,29 +4243,85 @@ async function rcFiles(files){
   rcShow(text,'picture',bad);
 }
 function rcLock(on){['rcCam','rcPick','rcRead','rcCopy'].forEach(id=>{const b=$(id);if(b)b.disabled=on})}
+/* the list of lines read from a receipt can be fixed by hand: edit a line, remove one that isn't food, or add one that was missed */
+const RC_ICON={edit:'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M4 20h4L19 9l-4-4L4 16z M13.5 6.5l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>',
+  del:'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M4 7h16 M9 7V4.5h6V7 M6.5 7l1 13h9l1-13 M10.5 11v5.5 M13.5 11v5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'};
+let RC_ED=null,RC_GONE=null;  /* the line being edited ('new' for an added one); the last removed line, for Undo */
+function rcRedo(R){
+  /* after a change by hand: no-price lines that now have a price join the list, and per-package prices and the total check are worked out again */
+  const all=R.lines.concat(R.unpriced);R.lines=all.filter(x=>x.paid!=null);R.unpriced=all.filter(x=>x.paid==null);
+  R.lines.forEach(it=>{const n=it.weight?1:Math.max(1,it.qty||1);it.price=it.price??it.paid;
+    it.each=Math.round(it.paid/n*100)/100;it.eachRegular=it.regular!=null?Math.round(it.regular/n*100)/100:(it.deal?null:it.each)});
+  R.itemSum=Math.round((R.lines.reduce((a,x)=>a+(x.paid||0),0)-R.orderDiscounts.reduce((a,x)=>a+x.amount,0))*100)/100;
+  if(R.check){R.check.diff=Math.round((R.check.target-R.itemSum)*100)/100}
+  R.warnings=R.warnings.filter(w=>!/^The items add up to|^No price found for/.test(w));
+  if(R.check&&Math.abs(R.check.diff)>.02)R.warnings.push(`The items add up to ${money(R.itemSum)} but the receipt says ${money(R.check.target)}. A line may be missing or misread.`);
+}
 function rcShow(text,from,bad){
-  const R=parseReceipt(text);RC_LAST={text,from,R};
-  const how=from==='text'?'':' Check it against your receipt: pictures can be misread.';
+  const R=parseReceipt(text);RC_LAST={text,from,R,bad:bad||[]};RC_ED=null;RC_GONE=null;
   if(!R.lines.length&&!R.unpriced.length){$('rcOut').hidden=true;$('rcOut').innerHTML='';
     rcMsg(`No items with prices were found.${from==='text'?' Paste the whole receipt, or a RECEIPT reply from your AI.':' Try a clearer, flatter picture, or open "Paste the text, or use your AI".'}`);rcRaw(text);return}
-  const sid=R.sid,st=sid&&(S.stores||[]).find(x=>x.id===sid);
-  const rows=R.lines.map(x=>{const m=matchReceiptLine(x.desc,sid),it=m.k&&I(m.k);
+  rcMsg('');rcDraw('#rcHead');
+}
+function rcRowForm(x,i){
+  const id=i==='new'?'new':i,q=x?(x.weight?`${x.weight} ${x.wunit||'lb'}`:String(x.qty||1)):'1';
+  const f=(k,lbl,v,attrs,hint)=>`<label class="fld"><span class="lbl">${lbl}</span><input class="txt" id="rcf-${k}" value="${esc(v??'')}" ${attrs||''}${hint?` aria-describedby="rcf-${k}-h"`:''}>${hint?`<span class="meta" id="rcf-${k}-h">${hint}</span>`:''}</label>`;
+  return `<tr class="rcedit"><td colspan="5"><div class="rcform" role="group" aria-labelledby="rcf-t">
+    <p class="rcft" id="rcf-t">${i==='new'?'Add an item':'Edit '+esc(x.desc)}</p>
+    ${f('desc','Item name',x?x.desc:'','autocomplete="off"')}
+    <div class="rcfrow">${f('q','Quantity or weight',q,'inputmode="decimal" autocomplete="off"','Like 2, or 1.3 lb')}
+    ${f('paid','Paid for this line ($)',x&&x.paid!=null?x.paid.toFixed(2):'','inputmode="decimal" autocomplete="off"','After any savings')}
+    ${f('reg','Usual price ($), optional',x&&x.regular!=null?x.regular.toFixed(2):'','inputmode="decimal" autocomplete="off"','Before savings')}
+    <label class="fld"><span class="lbl">Deal</span><select class="txt" id="rcf-deal">${[['','None'],['sale','Sale'],['bogo','BOGO'],['multi','Multi-buy']].map(([v,t])=>`<option value="${v}"${(x&&x.deal||'')===v?' selected':''}>${t}</option>`).join('')}</select></label></div>
+    <p class="rcferr" id="rcf-err" role="alert"></p>
+    <div class="acts"><button class="btn pri" data-rc="save" data-i="${id}">Save</button><button class="btn" data-rc="cancel" data-i="${id}">Cancel</button></div>
+  </div></td></tr>`;
+}
+function rcDraw(focusSel){
+  const L=RC_LAST;if(!L)return;const R=L.R,from=L.from,sid=R.sid,st=sid&&(S.stores||[]).find(x=>x.id===sid);
+  const rows=R.lines.concat(R.unpriced);
+  const tr=(x,i)=>{
+    if(RC_ED===i)return rcRowForm(x,i);
+    const m=matchReceiptLine(x.desc,sid),it=m.k&&I(m.k);
     const q=x.weight?`${x.weight} ${x.wunit||'lb'}`:x.qty>1?`${x.qty}`:'1';
     const deal=x.deal==='bogo'?'BOGO':x.deal==='multi'?'Multi-buy':x.deal==='sale'?'Sale':'';
-    return `<tr><td class="d">${esc(x.desc)}${x.raw&&x.raw!==x.desc&&from!=='text'?`<span class="raw">${esc(x.raw)}</span>`:''}</td><td class="n q">${esc(q)}</td>
-      <td class="n p">${money(x.paid||0)}${x.regular?`<br><span class="meta">usually ${money(x.regular)}</span>`:''}${deal?`<br><span class="tag">${deal}</span>`:''}</td>
-      <td class="m">${it?`${esc(it.n)}${m.conf==='pick'?'':` <span class="meta">${m.conf==='remembered'?'(remembered)':'(likely)'}</span>`}`:'<span class="meta">Not matched yet</span>'}</td></tr>`}).join('');
+    return `<tr><td class="d">${esc(x.desc)}${x.raw&&x.raw!==x.desc&&from!=='text'&&!x.edited?`<span class="raw">${esc(x.raw)}</span>`:''}${x.added?' <span class="meta">(added)</span>':x.edited?' <span class="meta">(edited)</span>':''}</td><td class="n q">${esc(q)}</td>
+      <td class="n p">${x.paid==null?'<span class="rcnop">No price</span>':money(x.paid)}${x.regular?`<br><span class="meta">usually ${money(x.regular)}</span>`:''}${deal?`<br><span class="tag">${deal}</span>`:''}</td>
+      <td class="m">${it?`${esc(it.n)}${m.conf==='pick'?'':` <span class="meta">${m.conf==='remembered'?'(remembered)':'(likely)'}</span>`}`:'<span class="meta">Not matched yet</span>'}</td>
+      <td class="a"><button class="rcib" id="rce-${i}" data-rc="edit" data-i="${i}" aria-label="Edit ${esc(x.desc)}" title="Edit">${RC_ICON.edit}</button><button class="rcib" id="rcd-${i}" data-rc="del" data-i="${i}" aria-label="Remove ${esc(x.desc)}" title="Remove">${RC_ICON.del}</button></td></tr>`};
   const chk=R.check?(Math.abs(R.check.diff)<=.02?`✓ Items add up to the receipt's ${money(R.check.target)}`:''):'';
-  const warn=(bad||[]).map(b=>`${b} couldn't be opened.`).concat(R.warnings);
-  $('rcOut').innerHTML=`<h4 tabindex="-1" id="rcHead">${R.lines.length} item${R.lines.length===1?'':'s'} read${R.store?` from ${esc(st?st.name+(st.area?' · '+st.area:''):R.store)}`:''}</h4>
+  const warn=L.bad.map(b=>`${b} couldn't be opened.`).concat(R.warnings);
+  const n=R.lines.length;
+  $('rcOut').innerHTML=`<h4 tabindex="-1" id="rcHead">${n} item${n===1?'':'s'} read${R.store?` from ${esc(st?st.name+(st.area?' · '+st.area:''):R.store)}`:''}</h4>
     <p class="hint" style="margin:0">${R.date?esc(fmtDay(R.date)):'Date not found'}${R.total!=null?` · total ${money(R.total)}`:''}${chk?` · <span style="color:var(--herb-ink);font-weight:600">${chk}</span>`:''}${!sid?' · Store not one of yours yet':''}</p>
     ${warn.length?`<ul class="rcwarn">${warn.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>`:''}
-    <table class="rclines"><caption class="sr">Lines read from the receipt</caption><thead><tr><th scope="col">On the receipt</th><th scope="col" class="n">Qty</th><th scope="col" class="n">Paid</th><th scope="col">Ingredient</th></tr></thead><tbody>${rows}</tbody></table>
-    ${R.unpriced.length?`<p class="hint" style="margin:0">No price found for: ${R.unpriced.map(x=>esc(x.desc)).join(', ')}</p>`:''}
+    <p class="hint" style="margin:0">Use ${RC_ICON.edit.replace('width="20" height="20"','width="16" height="16" class="inl"')} to fix a line and ${RC_ICON.del.replace('width="20" height="20"','width="16" height="16" class="inl"')} to remove anything that isn't groceries you want to track.</p>
+    ${RC_GONE?`<p class="rcundo" role="status">Removed ${esc(RC_GONE.x.desc)}. <button class="btn sm" data-rc="undo" id="rcUndo">Undo</button></p>`:''}
+    <table class="rclines"><caption class="sr">Lines read from the receipt</caption><thead><tr><th scope="col">On the receipt</th><th scope="col" class="n">Qty</th><th scope="col" class="n">Paid</th><th scope="col">Ingredient</th><th scope="col"><span class="sr">Edit or remove</span></th></tr></thead>
+    <tbody>${rows.map(tr).join('')}${RC_ED==='new'?rcRowForm(null,'new'):''}</tbody></table>
+    ${RC_ED==='new'?'':`<div class="acts"><button class="btn" data-rc="add" id="rcAdd">+ Add a missed item</button></div>`}
     <p class="hint" style="margin:0"><b>Nothing has been saved.</b> Choosing what to save from a receipt is coming next.</p>
-    <div class="acts"><button class="btn" id="rcEdit">Fix the text and read again</button><button class="btn" id="rcClear">Clear</button></div>`;
-  $('rcOut').hidden=false;rcMsg('');
-  const h=$('rcHead');if(h)h.focus({preventScroll:false});
+    <div class="acts"><button class="btn" id="rcEdit">Start over from the text</button><button class="btn" id="rcClear">Clear</button></div>`;
+  $('rcOut').hidden=false;
+  const h=focusSel&&$('rcOut').querySelector(focusSel);if(h)h.focus({preventScroll:false});
+}
+function rcNum(v){v=String(v||'').replace(/[$,\s]/g,'');if(v==='')return null;const n=+v;return isFinite(n)&&n>=0&&n<10000?Math.round(n*100)/100:NaN}
+function rcSaveForm(i){
+  const R=RC_LAST.R,rows=R.lines.concat(R.unpriced),err=t=>{const e=$('rcf-err');e.textContent=t;return false};
+  const desc=$('rcf-desc').value.trim(),qv=$('rcf-q').value.trim().toLowerCase(),paid=rcNum($('rcf-paid').value),reg=rcNum($('rcf-reg').value),deal=$('rcf-deal').value||null;
+  if(!desc){$('rcf-desc').focus();return err('Type the item name.')}
+  const w=qv.match(/^(\d+(?:\.\d+)?)\s*(lb|lbs|kg|oz)$/),qn=/^\d{1,2}$/.test(qv)?+qv:null;
+  if(qv&&!w&&!(qn>0)){$('rcf-q').focus();return err('Quantity should be a number like 2, or a weight like 1.3 lb.')}
+  if(paid==null||isNaN(paid)){$('rcf-paid').focus();return err('Type what you paid for this line, like 4.19.')}
+  if(isNaN(reg)){$('rcf-reg').focus();return err('Usual price should be a number like 5.49, or leave it empty.')}
+  const x=i==='new'?rcNew(desc,paid,''):rows[+i];
+  x.desc=desc;x.paid=paid;x.price=reg!=null&&reg>paid?reg:paid;x.regular=reg!=null&&reg>paid?reg:null;x.saved=x.regular?Math.round((x.regular-paid)*100)/100:0;x.savedHow=x.regular?'edit':'';
+  if(w){x.weight=+w[1];x.wunit=w[2].replace('lbs','lb');x.qty=1}else{x.weight=null;x.qty=qn||1}
+  x.deal=deal||(x.regular?'sale':null);x.edited=true;x.unitPrice=null;
+  if(i==='new'){x.added=true;R.lines.push(x)}
+  rcRedo(R);RC_ED=null;
+  const k=R.lines.concat(R.unpriced).indexOf(x);rcDraw(`#rce-${k}`);rcMsg(i==='new'?`Added ${desc}.`:`Saved changes to ${desc}.`);
+  return true;
 }
 function rcRaw(text){const t=$('rcText');if(t){t.value=text.trim()}}
 function rcRequest(){
@@ -4299,9 +4355,25 @@ discount: <name> | <amount>`;
   $('rcFileIn').addEventListener('change',e=>rcFiles(e.target.files||[]));
   $('rcRead').addEventListener('click',()=>{const t=$('rcText').value;if(!t.trim()){rcMsg('Paste the receipt text or the RECEIPT reply first.');$('rcText').focus();return}rcShow(t,'text')});
   $('rcCopy').addEventListener('click',()=>copyText(rcRequest(),'Request copied. Paste it into any AI, attach your receipt there, then paste its reply below.',$('rcText'),t=>rcMsg(t)));
+  $('rcOut').addEventListener('keydown',e=>{if(!RC_ED&&RC_ED!==0)return;const f=e.target.closest('.rcform');if(!f)return;
+    if(e.key==='Escape'){e.preventDefault();const i=RC_ED;RC_ED=null;rcDraw(i==='new'?'#rcAdd':`#rce-${i}`)}
+    else if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();rcSaveForm(RC_ED)}});
   $('rcOut').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+    const act=b.dataset.rc,i=b.dataset.i,R=RC_LAST&&RC_LAST.R;
+    if(act&&R){const rows=R.lines.concat(R.unpriced);
+      if(act==='edit'){RC_ED=+i;rcDraw('#rcf-desc');return}
+      if(act==='add'){RC_ED='new';rcDraw('#rcf-desc');return}
+      if(act==='cancel'){RC_ED=null;rcDraw(i==='new'?'#rcAdd':`#rce-${i}`);return}
+      if(act==='save'){rcSaveForm(i==='new'?'new':+i);return}
+      if(act==='del'){const x=rows[+i],inL=R.lines.indexOf(x);
+        if(inL>=0)R.lines.splice(inL,1);else R.unpriced.splice(R.unpriced.indexOf(x),1);
+        RC_GONE={x,inL:inL>=0,at:inL>=0?inL:R.unpriced.length};RC_ED=null;rcRedo(R);
+        const left=R.lines.concat(R.unpriced).length;rcDraw(left?`#rce-${Math.min(+i,left-1)}`:'#rcAdd');rcMsg(`Removed ${x.desc}.`);return}
+      if(act==='undo'&&RC_GONE){const g=RC_GONE;(g.inL?R.lines:R.unpriced).splice(g.at,0,g.x);RC_GONE=null;rcRedo(R);
+        const k=R.lines.concat(R.unpriced).indexOf(g.x);rcDraw(`#rce-${k}`);rcMsg(`Put back ${g.x.desc}.`);return}
+    }
     if(b.id==='rcClear'){RC_LAST=null;$('rcOut').hidden=true;$('rcOut').innerHTML='';$('rcText').value='';rcMsg('Cleared. Nothing was saved.');$('rcPick').focus()}
-    else if(b.id==='rcEdit'&&RC_LAST){rcRaw(RC_LAST.text);$('rcMore').open=true;$('rcText').focus()}});
+    else if(b.id==='rcEdit'&&RC_LAST){rcRaw(RC_LAST.text);$('rcMore').open=true;$('rcText').focus();rcMsg('The text is in the box below. Fix it and choose "Read this text". Changes made to single lines will be replaced.')}});
   const sync=()=>{box.hidden=inPractice()};sync();
   window.addEventListener('storage',sync);document.addEventListener('visibilitychange',sync);
   window.CSReceipt.ui={show:rcShow,files:rcFiles,prep:rcPrep,skew:rcSkew,pdf:rcPdf,request:rcRequest,last:()=>RC_LAST,sync};
@@ -7008,8 +7080,20 @@ html.phone #list .row.phave .rname,html.phone #list .row.phave .pprice{color:var
 .rclines th{text-align:left;font-weight:600;color:var(--text-muted);font-size:13px;padding:4px 6px;border-bottom:1px solid var(--border)}
 .rclines td{padding:6px;border-bottom:1px solid var(--border);vertical-align:top}
 .rclines td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.rclines td.a{white-space:nowrap;text-align:right;width:1%}
+.rcib{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border:1px solid transparent;border-radius:10px;background:none;color:var(--herb-ink);cursor:pointer}
+.rcib:hover{background:var(--surface);border-color:var(--border)}
+.rcib[data-rc=del]{color:var(--warn)}
+svg.inl{vertical-align:-3px;color:var(--herb-ink)}
+.rcnop{color:var(--warn);font-weight:600}
+.rcundo{margin:0;display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:15px}
+.rcedit td{padding:10px 0!important}
+.rcform{display:flex;flex-direction:column;gap:10px;padding:12px;border:1px solid var(--border);border-radius:12px;background:var(--surface)}
+.rcft{margin:0;font-weight:600}
+.rcfrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.rcferr{margin:0;color:var(--warn);font-weight:600}.rcferr:empty{display:none}
 .rclines .raw{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;color:var(--text-muted);display:block;overflow-wrap:anywhere}
-@media(max-width:640px){.rclines thead{position:absolute;left:-9999px}.rclines tr{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:'d p' 'q p' 'm m';gap:2px 12px;padding:8px 0;border-bottom:1px solid var(--border)}.rclines td{border:0;padding:0}.rclines td.d{grid-area:d}.rclines td.q{grid-area:q;text-align:left;color:var(--text-muted)}.rclines td.q::before{content:'Qty '}.rclines td.p{grid-area:p}.rclines td.m{grid-area:m}}
+@media(max-width:640px){.rclines thead{position:absolute;left:-9999px}.rclines tr{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:'d p' 'q p' 'm m';gap:2px 12px;padding:8px 0;border-bottom:1px solid var(--border)}.rclines td{border:0;padding:0}.rclines td.d{grid-area:d}.rclines td.q{grid-area:q;text-align:left;color:var(--text-muted)}.rclines td.q::before{content:'Qty '}.rclines td.p{grid-area:p}.rclines td.m{grid-area:m}.rclines tr{grid-template-areas:'d p' 'q p' 'm a'}.rclines td.a{grid-area:a;align-self:end}.rclines tr.rcedit{display:block}}
 /* store: percentage added at checkout */
 .stmk{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:14px;color:var(--text-muted);white-space:nowrap}
 .stmk input{width:72px;min-height:44px}
