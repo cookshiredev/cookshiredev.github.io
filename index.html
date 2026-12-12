@@ -448,7 +448,7 @@ html.phone #pappear p,html.phone #phelp p,html.phone #pdev p{margin:6px 12px 10p
 </script>
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23D9480F'/%3E%3Ctext x='32' y='41' font-family='Arial,sans-serif' font-size='22' font-weight='700' text-anchor='middle' fill='white'%3EDEV%3C/text%3E%3C/svg%3E" type="image/svg+xml">
-<script>window.COOKSHIRE_ENV={"environment": "development", "appVersion": "1.7.1", "productionVersion": "1.7.1", "branch": "dev", "commit": "a9cf923", "builtAt": "2026-12-12 20:31 UTC", "devUrl": "https://cookshiredev.github.io/", "productionUrl": "https://ash-hata.github.io/weekly-grocery-planner/", "productionHost": "ash-hata.github.io", "changesNotInProduction": [{"commit": "a9cf923", "date": "2026-12-12", "subject": "Stores: percentage added at checkout (e.g. Cost Plus 10%)"}, {"commit": "6e5886b", "date": "2026-12-12", "subject": "Receipt reader tuned to real receipts (Walmart, Publix, Fresh Value, online orders)"}, {"commit": "326c494", "date": "2026-12-12", "subject": "Receipts, steps 1-3: price history, receipt reader, matching (no screens yet)"}, {"commit": "14c94c7", "date": "2026-12-12", "subject": "Accessibility: WCAG 2.2 AA everywhere, AAA on the simpler screens"}]};</script>
+<script>window.COOKSHIRE_ENV={"environment": "development", "appVersion": "1.7.1", "productionVersion": "1.7.1", "branch": "dev", "commit": "c2b75b9", "builtAt": "2026-12-12 20:56 UTC", "devUrl": "https://cookshiredev.github.io/", "productionUrl": "https://ash-hata.github.io/weekly-grocery-planner/", "productionHost": "ash-hata.github.io", "changesNotInProduction": [{"commit": "c2b75b9", "date": "2026-12-12", "subject": "Receipts step 4: Add from a receipt in What I already have"}, {"commit": "a9cf923", "date": "2026-12-12", "subject": "Stores: percentage added at checkout (e.g. Cost Plus 10%)"}, {"commit": "6e5886b", "date": "2026-12-12", "subject": "Receipt reader tuned to real receipts (Walmart, Publix, Fresh Value, online orders)"}, {"commit": "326c494", "date": "2026-12-12", "subject": "Receipts, steps 1-3: price history, receipt reader, matching (no screens yet)"}, {"commit": "14c94c7", "date": "2026-12-12", "subject": "Accessibility: WCAG 2.2 AA everywhere, AAA on the simpler screens"}]};</script>
 </head>
 <body>
 
@@ -773,6 +773,32 @@ html.phone .navlink[data-view="help"]{display:none!important}
     </div>
     <datalist id="panNames"></datalist>
     <div class="panprev" id="panPrev" hidden></div>
+    <details class="rcbox" id="rcBox">
+      <summary><span>Add from a receipt</span><span class="meta">Photo, screenshot, PDF or text</span></summary>
+      <div class="rcbody">
+        <p class="hint" style="margin:0">Turn a grocery receipt into prices and kitchen items. You'll check every line before anything is saved.</p>
+        <ul class="rctips">
+          <li><b>Accepted:</b> photos and screenshots (JPG, PNG or WebP), PDF receipts from online orders, or receipt text you copy.</li>
+          <li><b>For a clear read:</b> lay the receipt flat in good light and get the store name, date and total in the picture. For a long app receipt, take a screenshot of each part and choose them all.</li>
+          <li><b>Private:</b> the receipt is read on this device. It isn't sent anywhere, and the picture isn't kept after reading.</li>
+        </ul>
+        <div class="acts"><button class="btn pri" id="rcCam" hidden>Take a photo</button><button class="btn" id="rcPick">Choose receipt files</button></div>
+        <input type="file" id="rcCamIn" accept="image/*" capture="environment" hidden tabindex="-1" aria-hidden="true">
+        <input type="file" id="rcFileIn" accept="image/*,.pdf,application/pdf" multiple hidden tabindex="-1" aria-hidden="true">
+        <details class="rcmore" id="rcMore">
+          <summary>Paste the text, or use your AI</summary>
+          <div class="rcbody">
+            <p class="hint" style="margin:0"><b>Emailed or online receipt:</b> copy its text and paste it below.</p>
+            <p class="hint" style="margin:0"><b>Hard-to-read photo:</b> copy the request, give it to any AI along with your receipt, and paste back its reply (it starts with RECEIPT). Cookshire itself never sends your receipt.</p>
+            <div class="acts"><button class="btn" id="rcCopy">Copy request for your AI</button></div>
+            <label class="fld"><span class="lbl">Receipt text or RECEIPT reply</span><textarea id="rcText" style="min-height:120px" placeholder="RECEIPT&#10;store: Publix&#10;date: 2026-12-05&#10;total: 42.18&#10;PUB WHL MLK GAL | 1 | 4.19 |  |  | 1 gal"></textarea></label>
+            <div class="acts"><button class="btn pri" id="rcRead">Read this text</button></div>
+          </div>
+        </details>
+        <p class="hint rcmsg" id="rcMsg" role="status" style="margin:0"></p>
+        <div class="rcout" id="rcOut" hidden></div>
+      </div>
+    </details>
     <p class="hint" id="panMsg" role="status" style="margin:0;color:var(--herb-ink);font-weight:600"></p>
     <div id="panList"></div>
     <div class="acts"><button class="btn" id="panFind" hidden>Find recipes that use what I have</button><button class="btn" id="panCooked" hidden></button></div>
@@ -3489,6 +3515,7 @@ $('panAdd').addEventListener('click',addKitchen);
 var PANARM=false;
 const panMsg=t=>{$('panMsg').textContent=t};
 function renderPantry(){
+  if(window.CSReceipt&&CSReceipt.ui)CSReceipt.ui.sync();
   const dl=$('panNames');
   if(!dl.dataset.n||+dl.dataset.n!==allI().length){
     const names=new Set();allI().forEach(k=>{names.add(I(k).n);(ALIAS[k]||[]).forEach(a=>{if(a.length>3)names.add(a.replace(/^./,c=>c.toUpperCase()))})});
@@ -3784,10 +3811,10 @@ const RC_MONEY=/(-?)[$£]?\s?(\d{1,4}(?:,\d{3})*\.\d{2})(-?)((?:\s*(?![-$]?\d*\.
 const RC_SKIP=/\b(change due|change|cash|tender|tendered|credit tend|debit tend|cash tend|visa|mastercard|master card|debit|credit|amex|discover|ebt|snap|card ?#|card|acct|account|auth|approval|appr|ref ?#|reference|terminal|term ?#|trs ?#|tr ?#|te ?#|op ?#|st ?#|tc ?#|tch ?#|inv ?#|seq|sequence|cashier|operator|served by|checked by|basket|lane|register|reg ?#|store ?#|mgr|manager|loyalty|member ?#|rewards? ?#|points|items sold|# ?items|item count|items found|adjustments|thank you|thanks|survey|receipt|return policy|returns|tel|phone|www\.|\.com|feedback|validation|aid|tvr|tsi|mode|network|label|result|tender|entry method|trace|presto|contactless|cntctless|issuer|signature|pin verified|verified by|delivered|placed on|learn more|see more|original charge|charged|authorized|statement|hold|business days|ending in|chip read)\b/i;
 const RC_ADDR=/^\d{2,6}\s+\w+.*\b(st|street|ave|avenue|rd|road|hwy|highway|blvd|pkwy|parkway|dr|drive|ln|lane|way|pike|plaza|ctr|center)\b\.?\s*$/i,RC_ZIP=/\b[A-Z]{2}\s*,?\s+\d{5}(?:-\d{4})?\s*$/i,RC_PHONE=/\b\d{3}[-.\s]\d{3}[-.\s]\d{4}\b/;
 /* discounts that come off the printed price, even when the minus sign is missing */
-const RC_SUB=/\b(promotion|promo|coupon|cpn|discount|disc|bogo|b1g1|digital|instant savings|price cut|mfr|manufacturer|sc savings|card savings)\b/i;
+const RC_SUB=/\b(promotion|[a-z]?romotion|promo|coupon|cpn|discount|disc|bogo|b1g1|digital|instant savings|price cut|mfr|manufacturer|sc savings|card savings)\b/i;
 /* savings printed for information: the printed price already includes them */
 const RC_INFO=/\b(you saved|saved|markdown|[a-z]?arkd[o0]wn|mark down|mkdn|sale savings|savings|club price|member price|special price|rollback|was)\b/i;
-const RC_FEE=/\b(cost plus|bag fee|bag charge|bags?|delivery fee|service fee|driver tip|tip|bottle deposit|deposit|crv|fuel surcharge|small order fee|checkout fee)\b/i;
+const RC_FEE=/\b(cost plus|bag fee|bag charge|delivery fee|service fee|driver tip|tip|bottle deposit|deposit|crv|fuel surcharge|small order fee|checkout fee)\b/i;
 const rcMoney=s=>{const m=String(s).match(RC_MONEY);if(!m)return null;const v=+m[2].replace(/,/g,'');return (m[1]||m[3])?-v:v};
 const rcAll=s=>(String(s).match(/-?[$£]?\d{1,4}(?:,\d{3})*\.\d{2}-?/g)||[]).map(x=>{const n=+x.replace(/[^\d.]/g,'');return /-/.test(x)?-n:n});
 const rcLetters=s=>String(s).toLowerCase().replace(/[^a-z]/g,'');
@@ -3812,7 +3839,7 @@ function rcDetail(s){
 }
 /* a weight or quantity written inside an item line: "BANANAS 2.61 LB @ 0.59/LB 1.54" */
 function rcDetailIn(desc){
-  const m=String(desc).match(/(\d+(?:\.\d+)?\s*(?:lb|lbs|kg)\s*(?:@|x|at)\s*\$?\d*\.\d{2}\s*\/\s*(?:lb|lbs|kg)|\b\d{1,3}\s*(?:@|×)\s*\$?\d*\.\d{2}(?:\s*(?:ea|each))?)/i);
+  const m=String(desc).match(/(\d+(?:\.\d+)?\s*(?:lb|lbs|kg)\s*(?:@|x|at)\s*\$?\d*\.\d{2}\s*\/\s*(?:lb|lbs|kg)|\b\d{1,3}\s*(?:@|×)\s*\$?\d*\.\d{2}(?:\s*(?:ea|each))?|\bqty\s*:?\s*\d{1,3}\b)/i);
   return m?{det:rcDetail(m[1]),rest:String(desc).replace(m[1],' ').replace(/\s{2,}/g,' ').trim()}:null;
 }
 /* clean an item description: drop the amount, item codes, tax flags and stray marks */
@@ -3821,7 +3848,7 @@ function rcDesc(s){
 }
 function rcDate(text){
   let m=text.match(/\b(20\d{2})-(\d{2})-(\d{2})\b/);if(m)return `${m[1]}-${m[2]}-${m[3]}`;
-  m=text.match(/\b(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})\b/);
+  m=text.match(/\b(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})\b/)||text.match(/\b(\d{1,2})\/(\d{1,2})\s(\d{2})\s+\d{1,2}:\d{2}/);
   if(m){let y=+m[3];if(y<100)y+=2000;const mo=+m[1],d=+m[2];if(mo>=1&&mo<=12&&d>=1&&d<=31&&y>=2000&&y<2100)return `${y}-${String(mo).padStart(2,'0')}-${String(d).padStart(2,'0')}`}
   m=text.match(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(20\d{2})\b/i);
   if(m)return `${m[3]}-${String(RC_MON[m[1].toLowerCase()]).padStart(2,'0')}-${String(+m[2]).padStart(2,'0')}`;
@@ -3834,8 +3861,10 @@ function rcStore(lines){
   const mine=(S.stores||[]).find(st=>nm(st).length>2&&head.includes(nm(st)))||(S.stores||[]).find(st=>nm(st).length>2&&all.includes(nm(st)));
   if(mine)return {name:mine.name,sid:mine.id};
   /* a smudged name with one letter wrong ("PUBIIX") still counts, for names of 5 letters or more */
-  const near=(hay,w)=>{if(w.length<5)return false;for(let L=w.length-1;L<=w.length+1;L++)for(let i=0;i+L<=hay.length;i++){if(lev(hay.slice(i,i+L),w)<=1)return true}return false};
+  const near=(hay,w)=>{if(w.length<5)return false;const k=w.length>=10?2:1;for(let L=w.length-k;L<=w.length+k;L++)for(let i=0;i+L<=hay.length;i++){if(lev(hay.slice(i,i+L),w)<=k)return true}return false};
   const lev=(a,b)=>{const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length]};
+  const mineNear=(S.stores||[]).find(st=>near(head,nm(st)));
+  if(mineNear)return {name:mineNear.name,sid:mineNear.id};
   const c=RC_CHAINS.find(([w])=>head.includes(w))||RC_CHAINS.find(([w])=>all.includes(w))||RC_CHAINS.find(([w])=>near(head,w));
   if(c){const same=(S.stores||[]).find(st=>rcLetters(st.name).startsWith(rcLetters(c[1])));return {name:c[1],sid:same?same.id:null}}
   return {name:'',sid:null};
@@ -3849,7 +3878,7 @@ function rcTotals(out,r,amt){
   return false;
 }
 function rcFee(out,r,amt){
-  if(!RC_FEE.test(r)||amt==null||RC_SUB.test(r))return false;
+  if(!(RC_FEE.test(r)||/^\W*(\d+\s*(?:x\s*)?)?(?:paper |plastic |reusable |checkout |grocery )?bags?\b(?!\s+[a-z]{3,})/i.test(r))||amt==null||RC_SUB.test(r))return false;
   const pct=r.match(/cost plus\s*(\d{1,2})\s*%/i);if(pct)out.costPlus=+pct[1];
   if(!out.fees.some(f=>Math.abs(f.amount-Math.abs(amt))<.005&&rcLetters(f.raw)===rcLetters(r)))out.fees.push({raw:r,amount:Math.abs(amt)});
   return true;
@@ -3945,18 +3974,53 @@ function rcOnline(raw,out){
     if(it.deal==='bogo'&&it.qty>=1&&it.unitPrice&&it.price!=null){it.regular=Math.round(it.unitPrice*Math.max(it.qty,1)*100)/100;if(it.qty===1&&it.price<it.unitPrice-.01){it.qty=2;it.regular=Math.round(it.unitPrice*2*100)/100}}
     delete it.qtySeen;delete it.refunded;delete it.listPrice});
 }
+/* a RECEIPT block pasted back from an AI:
+   RECEIPT / store: / date: / subtotal: / tax: / total: / adds at checkout: 10%
+   item as printed | qty or weight | paid for the line | regular before savings | sale, bogo or multi-buy | size
+   discount: name | amount */
+function rcAi(raw,out){
+  const num=v=>{const m=String(v||'').replace(/,/g,'').match(/-?\$?\s*(\d+(?:\.\d+)?)/);return m?Math.round(parseFloat(m[1])*100)/100:null};
+  let on=false;
+  for(const r of raw){
+    if(/^receipt\s*$/i.test(r)){on=true;continue}
+    if(!on)continue;
+    const kv=r.match(/^(store|date|subtotal|tax|total|adds at checkout|cost plus|discount)\s*:\s*(.*)$/i);
+    if(kv){const k=kv[1].toLowerCase(),v=kv[2].trim();
+      if(k==='store'){const st=rcStore([v]);out.store=st.name||v;out.sid=st.sid}
+      else if(k==='date'){out.date=rcDate(v)||out.date}
+      else if(k==='subtotal'){const n=num(v);if(n!=null)out.subtotal=n}
+      else if(k==='tax'){const n=num(v);if(n!=null)out.tax=n}
+      else if(k==='total'){const n=num(v);if(n!=null)out.total=n}
+      else if(k==='discount'){const [nm,amt]=v.split('|').map(x=>x.trim());const n=num(amt);if(n>0)out.orderDiscounts.push({desc:nm||'Discount',amount:n})}
+      else{const n=num(v);if(n>0&&n<=50){out.costPlus=n}}
+      continue}
+    if(!r.includes('|')){out.ignored.push(r);continue}
+    const f=r.split('|').map(x=>x.trim());
+    const desc=f[0];if(!desc||!/[a-z]{2,}/i.test(desc)){out.ignored.push(r);continue}
+    const paid=num(f[2]),reg=num(f[3]);
+    const it=rcNew(desc,paid,r);
+    const q=String(f[1]||'').toLowerCase(),w=q.match(/(\d+(?:\.\d+)?)\s*(lb|lbs|kg|oz)\b/);
+    if(w){it.weight=+w[1];it.wunit=w[2].replace('lbs','lb')}else{const n=parseInt(q,10);if(n>0&&n<100)it.qty=n}
+    if(paid!=null&&reg!=null&&reg>paid+.004){it.regular=reg;it.saved=Math.round((reg-paid)*100)/100;it.savedHow='ai'}
+    const d=String(f[4]||'').toLowerCase();
+    it.deal=/bogo|buy \d+,? ?get|get \d+ free/.test(d)?'bogo':/multi|\d+\s*(for|\/)\s*\$?\d/.test(d)?'multi':/sale|clearance|markdown|price cut|savings/.test(d)||it.saved>0?'sale':null;
+    if(f[5])it.size=rcSize(desc+' '+f[5]);
+    out.lines.push(it);
+  }
+}
 function parseReceipt(text){
   const raw=String(text||'').replace(/\r/g,'').split('\n').map(l=>l.replace(/\t/g,' ').replace(/\s+/g,' ').trim()).filter(Boolean);
   const out={store:'',sid:null,date:'',subtotal:null,tax:null,total:null,lines:[],orderDiscounts:[],fees:[],costPlus:null,unpriced:[],ignored:[],warnings:[],layout:''};
   const st=rcStore(raw);out.store=st.name;out.sid=st.sid;out.date=rcDate(raw.join('\n'));
-  out.layout=rcIsOnline(raw)?'online':'register';
-  (out.layout==='online'?rcOnline:rcRegister)(raw,out);
+  out.layout=/^receipt\s*$/i.test(raw[0]||'')||raw.slice(0,3).some(l=>/^receipt\s*$/i.test(l))?'ai':rcIsOnline(raw)?'online':'register';
+  (out.layout==='ai'?rcAi:out.layout==='online'?rcOnline:rcRegister)(raw,out);
   /* a BOGO printed as two identical lines and one savings line becomes one line of 2 */
   for(let i=out.lines.length-1;i>0;i--){const a=out.lines[i-1],b=out.lines[i];
     if(b.deal==='bogo'&&!a.deal&&a.desc.toLowerCase()===b.desc.toLowerCase()&&a.price!=null&&b.price!=null&&a.qty===1&&b.qty===1&&!a.weight&&!b.weight){
       a.qty=2;a.regular=Math.round((a.price+b.price)*100)/100;a.price=a.regular;a.saved=b.saved;a.paid=Math.round((a.regular-a.saved)*100)/100;a.deal='bogo';a.unitPrice=b.price;out.lines.splice(i,1)}}
   /* lines with no price at all go to "needs a price" */
   out.unpriced=out.lines.filter(x=>x.price==null);out.lines=out.lines.filter(x=>x.price!=null);
+  out.unpriced=out.unpriced.filter(x=>!/\b(tax|total|subtotal|you save|savings|balance|change)\b/i.test(x.desc));
   out.unpriced.forEach(x=>{if(/[a-z]{3,}.*\s.*[a-z]{3,}/i.test(x.desc))out.warnings.push(`No price found for "${x.desc}".`)});
   const target=()=>out.subtotal!=null?out.subtotal:out.total!=null&&out.tax!=null?Math.round((out.total-out.tax-out.fees.reduce((a,f)=>a+f.amount,0))*100)/100:null;
   const sumNow=()=>Math.round((out.lines.reduce((a,x)=>a+(x.paid||0),0)-out.orderDiscounts.reduce((a,x)=>a+x.amount,0))*100)/100;
@@ -3967,6 +4031,9 @@ function parseReceipt(text){
     const back=out.lines.map(x=>({...x}));out.lines.forEach(flip);
     if(Math.abs(T-sumNow())>.02)out.lines=back;
   }
+  /* savings bigger than the price were misread: keep the price, drop the saving */
+  out.lines.forEach(it=>{if(it.paid!=null&&it.paid<0){it.paid=it.price;it.regular=null;it.saved=0;it.savedHow='';if(it.deal==='sale')it.deal=null;it.misread=true}});
+  if(out.lines.some(x=>x.misread))out.warnings.push('Some savings didn\'t make sense next to their price, so they were left out. Check the prices marked on your receipt.');
   /* per-package prices */
   out.lines.forEach(it=>{
     if(it.deal==='bogo'&&it.saved>0&&it.qty===1&&it.unitPrice==null&&Math.abs(it.saved-(it.regular??it.price))<.02)it.qty=2;
@@ -3978,6 +4045,7 @@ function parseReceipt(text){
   out.check=T==null?null:{target:T,diff:Math.round((T-out.itemSum)*100)/100};
   if(!out.check&&out.lines.length)out.warnings.push('The receipt\'s total wasn\'t found, so the items couldn\'t be checked against it.');
   if(out.check&&Math.abs(out.check.diff)>.02)out.warnings.push(`The items add up to ${money(out.itemSum)} but the receipt says ${money(T)}. A line may be missing or misread.`);
+  if(raw.some(l=>/\b(see|view|show) (more|all) items\b/i.test(l)))out.warnings.unshift('This screenshot doesn\'t show every item ("See more items"). Open the full list and add screenshots of the rest.');
   if(out.costPlus)out.warnings.push(`This store adds ${out.costPlus}% at checkout. Shelf prices are shown; the ${out.costPlus}% isn't included in them.`);
   return out;
 }
@@ -4032,6 +4100,212 @@ const receiptFp=(sid,date,total)=>`${sid||'?'}|${date||'?'}|${total!=null?(+tota
 const receiptSeen=fp=>(phEnsure(),S.receipts.find(r=>r.fp===fp)||null);
 window.CSReceipt={_state:()=>S,phAdd,phTrim,phList,setCurrentFromReceipt,parse:parseReceipt,match:matchReceiptLine,expand:rcExpand,remember:rememberMatch,fingerprint:receiptFp,seen:receiptSeen,size:rcSize};
 phEnsure();phTrim();
+
+/* ---------- receipts: reading (Shopping → What I already have) ----------
+   Everything is read on this device. Pictures are cleaned up on a canvas (bigger, gray, more contrast, straightened)
+   and read by Tesseract; PDFs use pdf.js. Files and pictures are dropped as soon as the text is out. */
+let RC_LAST=null,RC_BUSY=false;
+const inPractice=()=>{try{return !!localStorage.getItem('cookshire-practice-v1')}catch(e){return false}};
+const rcMsg=(t,busy)=>{const m=$('rcMsg');if(m)m.textContent=t||'';const o=$('rcBox');if(o)o.setAttribute('aria-busy',busy?'true':'false')};
+/* gray, stretched contrast, light background */
+function rcClean(c){
+  const g=c.getContext('2d',{willReadFrequently:true}),d=g.getImageData(0,0,c.width,c.height),a=d.data,n=a.length/4,h=new Uint32Array(256);let sum=0;
+  for(let i=0;i<a.length;i+=4){const v=(a[i]*299+a[i+1]*587+a[i+2]*114)/1000|0;a[i]=v;h[v]++;sum+=v}
+  const inv=sum/n<110;let lo=0,hi=255,acc=0;
+  for(let v=0;v<256;v++){acc+=h[v];if(acc>n*.01){lo=v;break}}acc=0;
+  for(let v=255;v>=0;v--){acc+=h[v];if(acc>n*.01){hi=v;break}}
+  const sc=hi>lo?255/(hi-lo):1;
+  for(let i=0;i<a.length;i+=4){let v=Math.max(0,Math.min(255,(a[i]-lo)*sc))|0;if(inv)v=255-v;a[i]=a[i+1]=a[i+2]=v}
+  g.putImageData(d,0,0);return c;
+}
+/* how far the text leans: find the ink (darker than its surroundings), turn it in small steps, and keep the angle where the rows of text line up best */
+function rcSkew(c){
+  const W=Math.min(800,c.width),sc=W/c.width,H=Math.round(c.height*sc);if(H<80)return 0;
+  const sm=document.createElement('canvas');sm.width=W;sm.height=H;const g=sm.getContext('2d',{willReadFrequently:true});g.drawImage(c,0,0,W,H);
+  const a=g.getImageData(0,0,W,H).data,v=new Float32Array(W*H),ii=new Float64Array((W+1)*(H+1));
+  for(let i=0;i<W*H;i++)v[i]=a[i*4];
+  for(let y=0;y<H;y++){let row=0;for(let x=0;x<W;x++){row+=v[y*W+x];ii[(y+1)*(W+1)+x+1]=ii[y*(W+1)+x+1]+row}}
+  const R=15,px=[],py=[],x0=W*.15|0,x1=W*.85|0;
+  for(let y=0;y<H;y+=1)for(let x=x0;x<x1;x++){
+    const ya=Math.max(0,y-R),yb=Math.min(H,y+R+1),xa=Math.max(0,x-R),xb=Math.min(W,x+R+1);
+    const m=(ii[yb*(W+1)+xb]-ii[ya*(W+1)+xb]-ii[yb*(W+1)+xa]+ii[ya*(W+1)+xa])/((yb-ya)*(xb-xa));
+    if(v[y*W+x]<m-15){px.push(x-W/2);py.push(y-H/2)}}
+  if(px.length<300)return 0;
+  const N=Math.ceil(Math.hypot(W,H))+2,hist=new Float64Array(N);
+  const score=deg=>{const t=deg*Math.PI/180,sn=Math.sin(t),cs=Math.cos(t);hist.fill(0);
+    for(let i=0;i<px.length;i++){const yy=(px[i]*sn+py[i]*cs+N/2)|0;if(yy>=0&&yy<N)hist[yy]++}
+    let s=0;for(let i=1;i<N;i++){const d=hist[i]-hist[i-1];s+=d*d}return s};
+  let best=0,bs=score(0);
+  for(let d=-8;d<=8.01;d+=.5){const s=score(d);if(s>bs*1.02){bs=s;best=d}}
+  for(const d of [best-.25,best+.25]){const s=score(d);if(s>bs){bs=s;best=d}}
+  return Math.abs(best)<.75?0:best;
+}
+/* where to cut a long picture: the emptiest row near the target, so no line of text is cut in half */
+function rcCutAt(bmp,w,target,span){
+  const y0=Math.max(0,target-span),h=Math.min(span*2,bmp.height-y0),cw=Math.min(400,w),c=document.createElement('canvas');c.width=cw;c.height=h;
+  const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(bmp,0,y0,w,h,0,0,cw,h);const a=g.getImageData(0,0,cw,h).data;
+  let lo=255,hi=0;for(let i=0;i<a.length;i+=16){const v=a[i];if(v<lo)lo=v;if(v>hi)hi=v}const mid=(lo+hi)/2;
+  let best=target,bv=1e9;
+  for(let y=0;y<h;y++){let n=0;for(let x=0;x<cw;x++){const v=a[(y*cw+x)*4];if(Math.abs(v-hi)>Math.abs(v-lo)||v<mid)n++}
+    const s=n*1000+Math.abs(y0+y-target);if(s<bv){bv=s;best=y0+y}}
+  return best;
+}
+/* one picture → one or more cleaned canvases ready to read (long screenshots are read in overlapping parts) */
+async function rcPrep(file){
+  let bmp;try{bmp=await createImageBitmap(file)}catch(e){throw new Error('img')}
+  const w=bmp.width,h=bmp.height;
+  let s=w<1300?2:1;if(w*s>2600)s=2600/w;if(h*s>2600&&h<w*2.2)s=Math.min(s,2600/h);
+  const partH=Math.max(800,Math.round(3200/s)),parts=[];
+  for(let y=0;y<h;){if(h-y<=partH){parts.push([y,h-y]);break}
+    const cut=rcCutAt(bmp,w,y+partH-Math.round(partH*.12),Math.round(partH*.1));parts.push([y,Math.max(1,cut-y)]);y=Math.max(cut,y+1)}
+  const out=[];
+  for(const [y,ph] of parts){
+    const c=document.createElement('canvas');c.width=Math.round(w*s);c.height=Math.round(ph*s);
+    const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.imageSmoothingQuality='high';
+    g.drawImage(bmp,0,y,w,ph,0,0,c.width,c.height);rcClean(c);out.push(c);
+  }
+  if(bmp.close)bmp.close();
+  out.alts=[];out.deg=0;
+  /* a single picture that leans: the straightened one is read first; as taken, and turned a little further, are tried too,
+     because crumpled receipts curve and the best angle isn't always the measured one */
+  if(out.length===1){const c=out[0],k=document.createElement('canvas'),top=Math.round(c.height*.15);k.width=c.width;k.height=Math.round(c.height*.7);
+    k.getContext('2d').drawImage(c,0,top,c.width,k.height,0,0,c.width,k.height);const d=rcSkew(k);k.width=k.height=0;
+    if(d){out.deg=d;out[0]=rcTurn(c,d);out.alts=[c,rcTurn(c,d+Math.sign(d)*1.5)]}}
+  return out;
+}
+function rcTurn(c,deg){const r=document.createElement('canvas'),rad=deg*Math.PI/180,cw=c.width,ch=c.height;
+  r.width=Math.round(Math.abs(cw*Math.cos(rad))+Math.abs(ch*Math.sin(rad)));r.height=Math.round(Math.abs(cw*Math.sin(rad))+Math.abs(ch*Math.cos(rad)));
+  const rg=r.getContext('2d');rg.fillStyle='#fff';rg.fillRect(0,0,r.width,r.height);rg.translate(r.width/2,r.height/2);rg.rotate(rad);rg.drawImage(c,-cw/2,-ch/2);return r}
+/* how good a reading is: items that add up beat everything; then priced lines, a date and a store */
+function rcScore(t){const R=parseReceipt(t);return (R.check&&Math.abs(R.check.diff)<=.02?100:0)+R.lines.length*3-R.unpriced.length+(R.date?3:0)+(R.store?3:0)}
+/* join the parts of a long screenshot, dropping lines read twice where the parts overlap */
+function rcJoin(texts){
+  const norm=l=>l.toLowerCase().replace(/[^a-z0-9]/g,'');
+  let lines=[];
+  texts.forEach((t,i)=>{let L=String(t).split('\n');
+    if(i&&lines.length){const tail=lines.slice(-5).map(norm).filter(Boolean);let k=0;
+      while(k<Math.min(5,L.length)&&(!norm(L[k])||tail.includes(norm(L[k]))))k++;L=L.slice(k)}
+    lines=lines.concat(L)});
+  return lines.join('\n');
+}
+/* PDF text, keeping words on the same printed line together */
+async function rcPdf(buf,say){
+  const pdfjs=await loadPdfJs();
+  const doc=await pdfjs.getDocument({data:new Uint8Array(buf)}).promise;
+  const n=Math.min(doc.numPages,6);let text='';
+  for(let i=1;i<=n;i++){say(`Reading page ${i} of ${n}…`);
+    const pg=await doc.getPage(i),tc=await pg.getTextContent(),rows=[];
+    tc.items.forEach(it=>{if(!it.str||!it.str.trim()||!it.transform)return;const y=it.transform[5],x=it.transform[4];
+      let r=rows.find(r=>Math.abs(r.y-y)<=Math.max(2,(it.height||8)*.4));if(!r)rows.push(r={y,its:[]});r.its.push({x,s:it.str})});
+    rows.sort((a,b)=>b.y-a.y).forEach(r=>{text+=r.its.sort((a,b)=>a.x-b.x).map(o=>o.s.trim()).join('  ')+'\n'});
+  }
+  if(text.replace(/\s/g,'').length>=40)return text;
+  /* a scanned PDF: draw the pages and read them like photos */
+  const cs=[];
+  for(let i=1;i<=Math.min(doc.numPages,4);i++){const pg=await doc.getPage(i),vp=pg.getViewport({scale:2}),c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;
+    await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;rcClean(c);cs.push(c)}
+  return rcOcr(cs,say);
+}
+async function rcOcr(cs,say){
+  if(!window.Tesseract)await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js');
+  const texts=[];let lastPct=-1;
+  for(let i=0;i<cs.length;i++){
+    const r=await window.Tesseract.recognize(cs[i],'eng',{logger:m=>{
+      if(m.status==='recognizing text'){const p=Math.floor((m.progress||0)*4)*25;if(p!==lastPct){lastPct=p;say(cs.length>1?`Reading part ${i+1} of ${cs.length}… ${p}%`:`Reading the receipt… ${p}%`)}}
+      else if(/load|initializ/.test(m.status||'')&&lastPct<0)say('Getting text recognition ready (the first time takes a little longer)…')}});
+    texts.push(r.data&&r.data.text||'');lastPct=-1;
+  }
+  return rcJoin(texts);
+}
+async function rcFiles(files){
+  if(RC_BUSY)return;
+  const list=[...files].slice(0,8);if(!list.length)return;
+  RC_BUSY=true;rcLock(true);
+  const say=t=>rcMsg(t,true);let text='',bad=[];
+  try{
+    for(const f of list){
+      const nm=(f.name||'').toLowerCase();
+      if(f.type==='application/pdf'||/\.pdf$/.test(nm)){say('Opening the PDF…');text+=await rcPdf(await f.arrayBuffer(),say)+'\n';continue}
+      if(/^image\//.test(f.type)||/\.(jpe?g|png|webp|gif|bmp|heic|heif)$/.test(nm)){
+        say('Getting the picture ready…');let cs;
+        try{cs=await rcPrep(f)}catch(e){bad.push(f.name||'a picture');continue}
+        let t=await rcOcr(cs,say),best=rcScore(t);
+        for(let i=0;i<cs.alts.length&&best<100;i++){say(`The receipt is tilted, so it's being read another way (${i+2} of ${cs.alts.length+1})…`);
+          const t2=await rcOcr([cs.alts[i]],()=>{}),s2=rcScore(t2);if(s2>best){best=s2;t=t2}}
+        text+=t+'\n';cs.concat(cs.alts).forEach(c=>{c.width=c.height=0});continue}
+      if(/^text\//.test(f.type)||/\.txt$/.test(nm)){text+=await f.text()+'\n';continue}
+      bad.push(f.name||'a file');
+    }
+  }catch(e){rcMsg('The receipt couldn\'t be read. Check your internet connection (text recognition downloads the first time), or paste the text instead.');RC_BUSY=false;rcLock(false);return}
+  finally{$('rcFileIn').value='';$('rcCamIn').value=''}
+  RC_BUSY=false;rcLock(false);
+  if(!text.trim()){rcMsg(bad.length?`${bad.join(', ')} couldn't be opened. Use a JPG, PNG or WebP picture (take a screenshot of it if needed), or a PDF.`:'No text was found. Try a clearer picture, or paste the text instead.');return}
+  rcShow(text,'picture',bad);
+}
+function rcLock(on){['rcCam','rcPick','rcRead','rcCopy'].forEach(id=>{const b=$(id);if(b)b.disabled=on})}
+function rcShow(text,from,bad){
+  const R=parseReceipt(text);RC_LAST={text,from,R};
+  const how=from==='text'?'':' Check it against your receipt: pictures can be misread.';
+  if(!R.lines.length&&!R.unpriced.length){$('rcOut').hidden=true;$('rcOut').innerHTML='';
+    rcMsg(`No items with prices were found.${from==='text'?' Paste the whole receipt, or a RECEIPT reply from your AI.':' Try a clearer, flatter picture, or open "Paste the text, or use your AI".'}`);rcRaw(text);return}
+  const sid=R.sid,st=sid&&(S.stores||[]).find(x=>x.id===sid);
+  const rows=R.lines.map(x=>{const m=matchReceiptLine(x.desc,sid),it=m.k&&I(m.k);
+    const q=x.weight?`${x.weight} ${x.wunit||'lb'}`:x.qty>1?`${x.qty}`:'1';
+    const deal=x.deal==='bogo'?'BOGO':x.deal==='multi'?'Multi-buy':x.deal==='sale'?'Sale':'';
+    return `<tr><td class="d">${esc(x.desc)}${x.raw&&x.raw!==x.desc&&from!=='text'?`<span class="raw">${esc(x.raw)}</span>`:''}</td><td class="n q">${esc(q)}</td>
+      <td class="n p">${money(x.paid||0)}${x.regular?`<br><span class="meta">usually ${money(x.regular)}</span>`:''}${deal?`<br><span class="tag">${deal}</span>`:''}</td>
+      <td class="m">${it?`${esc(it.n)}${m.conf==='pick'?'':` <span class="meta">${m.conf==='remembered'?'(remembered)':'(likely)'}</span>`}`:'<span class="meta">Not matched yet</span>'}</td></tr>`}).join('');
+  const chk=R.check?(Math.abs(R.check.diff)<=.02?`✓ Items add up to the receipt's ${money(R.check.target)}`:''):'';
+  const warn=(bad||[]).map(b=>`${b} couldn't be opened.`).concat(R.warnings);
+  $('rcOut').innerHTML=`<h4 tabindex="-1" id="rcHead">${R.lines.length} item${R.lines.length===1?'':'s'} read${R.store?` from ${esc(st?st.name+(st.area?' · '+st.area:''):R.store)}`:''}</h4>
+    <p class="hint" style="margin:0">${R.date?esc(fmtDay(R.date)):'Date not found'}${R.total!=null?` · total ${money(R.total)}`:''}${chk?` · <span style="color:var(--herb-ink);font-weight:600">${chk}</span>`:''}${!sid?' · Store not one of yours yet':''}</p>
+    ${warn.length?`<ul class="rcwarn">${warn.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>`:''}
+    <table class="rclines"><caption class="sr">Lines read from the receipt</caption><thead><tr><th scope="col">On the receipt</th><th scope="col" class="n">Qty</th><th scope="col" class="n">Paid</th><th scope="col">Ingredient</th></tr></thead><tbody>${rows}</tbody></table>
+    ${R.unpriced.length?`<p class="hint" style="margin:0">No price found for: ${R.unpriced.map(x=>esc(x.desc)).join(', ')}</p>`:''}
+    <p class="hint" style="margin:0"><b>Nothing has been saved.</b> Choosing what to save from a receipt is coming next.</p>
+    <div class="acts"><button class="btn" id="rcEdit">Fix the text and read again</button><button class="btn" id="rcClear">Clear</button></div>`;
+  $('rcOut').hidden=false;rcMsg('');
+  const h=$('rcHead');if(h)h.focus({preventScroll:false});
+}
+function rcRaw(text){const t=$('rcText');if(t){t.value=text.trim()}}
+function rcRequest(){
+  return `Please read the grocery receipt I've attached and reply with one block in exactly this format, so I can paste it into my grocery app.
+
+Rules:
+- Copy each item name exactly as printed, one line per item.
+- Only write what you can read. If a price is unclear, leave it blank instead of guessing.
+- "paid" is what the line cost after any sale or coupon. "regular" is the price before savings, only if the receipt shows it.
+- Leave out tax, bag fees, deposits and payment lines. Put whole-order coupons on "discount:" lines.
+- If the store adds a percentage at checkout (like "Cost Plus 10%"), put it on the "adds at checkout:" line.
+${S.stores&&S.stores.length?`- My stores are: ${S.stores.map(st=>st.name).join(', ')}. Use one of these names if it matches.\n`:''}
+RECEIPT
+store: <store name>
+date: <YYYY-MM-DD>
+subtotal: <number>
+tax: <number>
+total: <number>
+adds at checkout: <percent, or leave this line out>
+<item as printed> | <quantity, or weight like 1.32 lb> | <paid> | <regular> | <sale, bogo, multi-buy, or blank> | <size if shown>
+discount: <name> | <amount>`;
+}
+(function rcSetup(){
+  const box=$('rcBox');if(!box)return;
+  const touch=window.matchMedia&&matchMedia('(pointer:coarse)').matches;
+  $('rcCam').hidden=!touch;
+  if(touch){$('rcPick').textContent='Choose screenshots or files'}
+  $('rcCam').addEventListener('click',()=>$('rcCamIn').click());
+  $('rcPick').addEventListener('click',()=>$('rcFileIn').click());
+  $('rcCamIn').addEventListener('change',e=>rcFiles(e.target.files||[]));
+  $('rcFileIn').addEventListener('change',e=>rcFiles(e.target.files||[]));
+  $('rcRead').addEventListener('click',()=>{const t=$('rcText').value;if(!t.trim()){rcMsg('Paste the receipt text or the RECEIPT reply first.');$('rcText').focus();return}rcShow(t,'text')});
+  $('rcCopy').addEventListener('click',()=>copyText(rcRequest(),'Request copied. Paste it into any AI, attach your receipt there, then paste its reply below.',$('rcText'),t=>rcMsg(t)));
+  $('rcOut').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.id==='rcClear'){RC_LAST=null;$('rcOut').hidden=true;$('rcOut').innerHTML='';$('rcText').value='';rcMsg('Cleared. Nothing was saved.');$('rcPick').focus()}
+    else if(b.id==='rcEdit'&&RC_LAST){rcRaw(RC_LAST.text);$('rcMore').open=true;$('rcText').focus()}});
+  const sync=()=>{box.hidden=inPractice()};sync();
+  window.addEventListener('storage',sync);document.addEventListener('visibilitychange',sync);
+  window.CSReceipt.ui={show:rcShow,files:rcFiles,prep:rcPrep,skew:rcSkew,pdf:rcPdf,request:rcRequest,last:()=>RC_LAST,sync};
+})();
 
 /* ---------- recipe view ---------- */
 const rd=$('recDlg');
@@ -6718,6 +6992,24 @@ html.phone #list .row.phave .rname,html.phone #list .row.phave .pprice{color:var
 .toast .tmsg{flex:1;padding-top:2px}
 .toast .tclose{flex:none;width:44px;height:44px;margin:-10px -2px -10px 0;border:0;border-radius:10px;background:transparent;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
 .toast .tclose:hover{background:rgba(255,255,255,.12)}
+/* receipts, in What I already have */
+.rcbox{border:1px solid var(--border);border-radius:12px;background:var(--surface-2)}
+.rcbox>summary,.rcmore>summary{cursor:pointer;min-height:44px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:8px 14px;font-weight:600;color:var(--herb-ink);list-style-position:inside}
+.rcbox>summary .meta{font-weight:500}
+.rcbody{display:flex;flex-direction:column;gap:10px;padding:0 14px 14px}
+.rcmore{border-top:1px solid var(--border);margin:0 -14px}
+.rcmore>summary{font-size:15px}
+.rctips{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px;font-size:15px;line-height:1.5;color:var(--text-muted)}
+.rcmsg:empty{display:none}
+.rcout{display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--border);padding-top:12px}
+.rcout h4{margin:0;font-size:17px}
+.rcwarn{margin:0;padding-left:20px;color:var(--warn);font-size:15px;line-height:1.5}
+.rclines{width:100%;border-collapse:collapse;font-size:15px}
+.rclines th{text-align:left;font-weight:600;color:var(--text-muted);font-size:13px;padding:4px 6px;border-bottom:1px solid var(--border)}
+.rclines td{padding:6px;border-bottom:1px solid var(--border);vertical-align:top}
+.rclines td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.rclines .raw{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;color:var(--text-muted);display:block;overflow-wrap:anywhere}
+@media(max-width:640px){.rclines thead{position:absolute;left:-9999px}.rclines tr{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:'d p' 'q p' 'm m';gap:2px 12px;padding:8px 0;border-bottom:1px solid var(--border)}.rclines td{border:0;padding:0}.rclines td.d{grid-area:d}.rclines td.q{grid-area:q;text-align:left;color:var(--text-muted)}.rclines td.q::before{content:'Qty '}.rclines td.p{grid-area:p}.rclines td.m{grid-area:m}}
 /* store: percentage added at checkout */
 .stmk{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:14px;color:var(--text-muted);white-space:nowrap}
 .stmk input{width:72px;min-height:44px}

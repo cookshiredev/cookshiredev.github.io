@@ -3,12 +3,17 @@
   "appVersion": "1.7.1",
   "productionVersion": "1.7.1",
   "branch": "dev",
-  "commit": "a9cf923",
-  "builtAt": "2026-12-12 20:31 UTC",
+  "commit": "c2b75b9",
+  "builtAt": "2026-12-12 20:56 UTC",
   "devUrl": "https://cookshiredev.github.io/",
   "productionUrl": "https://ash-hata.github.io/weekly-grocery-planner/",
   "productionHost": "ash-hata.github.io",
   "changesNotInProduction": [
+    {
+      "commit": "c2b75b9",
+      "date": "2026-12-12",
+      "subject": "Receipts step 4: Add from a receipt in What I already have"
+    },
     {
       "commit": "a9cf923",
       "date": "2026-12-12",
