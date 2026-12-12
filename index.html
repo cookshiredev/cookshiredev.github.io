@@ -448,7 +448,7 @@ html.phone #pappear p,html.phone #phelp p,html.phone #pdev p{margin:6px 12px 10p
 </script>
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23D9480F'/%3E%3Ctext x='32' y='41' font-family='Arial,sans-serif' font-size='22' font-weight='700' text-anchor='middle' fill='white'%3EDEV%3C/text%3E%3C/svg%3E" type="image/svg+xml">
-<script>window.COOKSHIRE_ENV={"environment": "development", "appVersion": "1.7.1", "productionVersion": "1.7.1", "branch": "dev", "commit": "6e5886b", "builtAt": "2026-12-12 20:25 UTC", "devUrl": "https://cookshiredev.github.io/", "productionUrl": "https://ash-hata.github.io/weekly-grocery-planner/", "productionHost": "ash-hata.github.io", "changesNotInProduction": [{"commit": "6e5886b", "date": "2026-12-12", "subject": "Receipt reader tuned to real receipts (Walmart, Publix, Fresh Value, online orders)"}, {"commit": "326c494", "date": "2026-12-12", "subject": "Receipts, steps 1-3: price history, receipt reader, matching (no screens yet)"}, {"commit": "14c94c7", "date": "2026-12-12", "subject": "Accessibility: WCAG 2.2 AA everywhere, AAA on the simpler screens"}]};</script>
+<script>window.COOKSHIRE_ENV={"environment": "development", "appVersion": "1.7.1", "productionVersion": "1.7.1", "branch": "dev", "commit": "a9cf923", "builtAt": "2026-12-12 20:31 UTC", "devUrl": "https://cookshiredev.github.io/", "productionUrl": "https://ash-hata.github.io/weekly-grocery-planner/", "productionHost": "ash-hata.github.io", "changesNotInProduction": [{"commit": "a9cf923", "date": "2026-12-12", "subject": "Stores: percentage added at checkout (e.g. Cost Plus 10%)"}, {"commit": "6e5886b", "date": "2026-12-12", "subject": "Receipt reader tuned to real receipts (Walmart, Publix, Fresh Value, online orders)"}, {"commit": "326c494", "date": "2026-12-12", "subject": "Receipts, steps 1-3: price history, receipt reader, matching (no screens yet)"}, {"commit": "14c94c7", "date": "2026-12-12", "subject": "Accessibility: WCAG 2.2 AA everywhere, AAA on the simpler screens"}]};</script>
 </head>
 <body>
 
@@ -1849,6 +1849,8 @@ const daysAgo=iso=>{if(!iso||!/^\d{4}-\d{2}-\d{2}$/.test(iso))return null;const 
 const fmtDay=iso=>{if(!iso)return 'date unknown';const [y,m,d]=iso.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-US',{month:'short',day:'numeric',year:(y!==new Date().getFullYear()?'numeric':undefined)})};
 const STATUS={verified:['Verified','Confirmed against a store listing or by you'],ai:['AI-researched','Reported by an AI with a source link; not confirmed by the app'],estimated:['Estimated','Approximate; no reliable current check'],unavailable:['Unavailable','No reliable price could be found']};
 const pmeta=(sid,k)=>(S.pm[sid]&&S.pm[sid][k])||null;
+/* some stores add a percentage at the register (Fresh Value's "Cost Plus 10%"): shelf prices are saved as-is, checkout prices include it */
+const storeMk=sid=>{const st=(S.stores||[]).find(x=>x.id===sid);const m=st&&+st.markup;return m>0&&m<=50?1+m/100:1};
 /* everything known about one store's price for one item */
 function sinfo(sid,k){
   const meta=pmeta(sid,k)||{};const v=S.sp[sid]&&S.sp[sid][k];
@@ -1856,18 +1858,19 @@ function sinfo(sid,k){
   if(typeof v!=='number')return null;
   const size=parseSize(meta.size)||parseSize(meta.product),app=appStd(k);
   const comparable=!!(size&&app&&size.dim===app.dim&&size.std>0);
-  const up=size&&size.std>0?v/size.std:null;
-  const eq=comparable?up*app.std:v;
+  const mk=storeMk(sid),pc=Math.round(v*mk*100)/100;
+  const up=size&&size.std>0?pc/size.std:null;
+  const eq=comparable?up*app.std:pc;
   const age=daysAgo(meta.checked);
-  return {sid,k,p:v,status:meta.status||'estimated',meta,size,app,comparable,up,eq,age,stale:age==null||age>STALE_DAYS};
+  return {sid,k,p:v,pc,mk,status:meta.status||'estimated',meta,size,app,comparable,up,eq,age,stale:age==null||age>STALE_DAYS};
 }
 /* cost of one grocery line at a store, honoring that store's package size */
 function lineAt(sid,x){
   const si=sinfo(sid,x.k);
   if(!si||si.p==null)return {si,priced:false,unavailable:!!si,cost:x.pk*est(x.k),wk:x.wkEst};
   if(si.comparable){const needStd=x.need/x.it.z*si.app.std,pk=Math.max(1,Math.ceil(needStd/si.size.std-1e-6));
-    return {si,priced:true,pk,cost:pk*si.p,wk:keeps(x.it)?needStd*si.up:pk*si.p,pkLabel:si.meta.size||si.size.q+' '+si.size.u}}
-  return {si,priced:true,pk:x.pk,cost:x.pk*si.p,wk:keeps(x.it)?x.need/x.it.z*si.p:x.pk*si.p};
+    return {si,priced:true,pk,cost:pk*si.pc,wk:keeps(x.it)?needStd*si.up:pk*si.pc,pkLabel:si.meta.size||si.size.q+' '+si.size.u}}
+  return {si,priced:true,pk:x.pk,cost:x.pk*si.pc,wk:keeps(x.it)?x.need/x.it.z*si.pc:x.pk*si.pc};
 }
 /* does the product look like the same thing as the list item? (simple word check, flagged not blocked) */
 const STOP=new Set(['and','or','the','of','with','a','an','frozen','fresh','shredded','sliced','long','grain','white','large','mini','original','pack','family']);
@@ -2120,7 +2123,8 @@ function renderList(){
   const totalPriced=S.stores.reduce((a,st)=>a+Object.keys(S.sp[st.id]||{}).length,0);
   $('storeCount').textContent=S.stores.length?`${S.stores.length} store${S.stores.length>1?'s':''} · ${totalPriced} prices entered`:'Add your stores';
   $('storeRows').innerHTML=S.stores.map(st=>{const infos=L.map(x=>sinfo(st.id,x.k)),n=infos.filter(s=>s&&s.p!=null).length,old=infos.filter(s=>s&&s.p!=null&&s.stale).length,pc=L.length?Math.round(n/L.length*100):0;
-    return `<div class="srow"><div style="flex:1;min-width:0"><div class="b">${esc(st.name)}${st.area?' · '+esc(st.area):''}</div>${st.addr?`<div class="meta">${esc(st.addr)}</div>`:''}<div class="meta">${modeN[st.mode]||'Pickup'} · ${st.fee?money(+st.fee)+' fee':'no fee'}</div>
+    return `<div class="srow"><div style="flex:1;min-width:0"><div class="b">${esc(st.name)}${st.area?' · '+esc(st.area):''}</div>${st.addr?`<div class="meta">${esc(st.addr)}</div>`:''}<div class="meta">${modeN[st.mode]||'Pickup'} · ${st.fee?money(+st.fee)+' fee':'no fee'}${+st.markup>0?` · adds ${+st.markup}% at checkout`:''}</div>
+      <label class="stmk"><span>Adds at checkout</span><input class="txt num" type="number" min="0" max="50" step="1" inputmode="decimal" data-act="stMk" data-v="${esc(st.id)}" value="${+st.markup||0}" aria-label="Percent ${esc(st.name)} adds at checkout"><span aria-hidden="true">%</span></label>
       <div class="prog"><span class="meta num">${n} of ${L.length} prices entered${old?` · ${old} old`:''}</span><span class="bar"><i style="width:${pc}%"></i></span></div></div>
       <button class="btn" id="sd-${esc(st.id)}" data-act="stDel" data-v="${esc(st.id)}" aria-label="Remove ${esc(st.name)}">Remove</button></div>`}).join('');
   $('ps').innerHTML=psOptions();$('ps').value=S.ps||'';
@@ -2140,7 +2144,7 @@ function renderList(){
           tags+=pill(si.status);
           if(si.stale)tags+=`<span class="tag old">${si.age==null?'check date unknown':'checked '+si.age+' days ago'}</span>`;
           const bits=[si.meta.brand,si.meta.product,si.meta.size||(si.size?si.size.q+' '+si.size.u:'')].filter(Boolean);
-          detail=`<div class="q">${esc(sn)}: ${esc(bits.join(' · ')||'product not recorded')}${si.up!=null&&si.size?' · '+unitPriceText(si.up,si.size,x.k):''} · checked ${esc(fmtDay(si.meta.checked))}${si.meta.avail?' · '+esc(si.meta.avail):''}${si.meta.url&&/^https:\/\//.test(si.meta.url)?` · <a href="${esc(si.meta.url)}" target="_blank" rel="noopener">source</a>`:''}</div>`;
+          detail=`<div class="q">${esc(sn)}: ${esc(bits.join(' · ')||'product not recorded')}${si.up!=null&&si.size?' · '+unitPriceText(si.up,si.size,x.k):''}${si.mk>1?` · ${money(si.pc)} with ${Math.round((si.mk-1)*100)}% added at checkout`:''} · checked ${esc(fmtDay(si.meta.checked))}${si.meta.avail?' · '+esc(si.meta.avail):''}${si.meta.url&&/^https:\/\//.test(si.meta.url)?` · <a href="${esc(si.meta.url)}" target="_blank" rel="noopener">source</a>`:''}</div>`;
           if(si.size&&si.app&&!si.comparable)detail+=`<div class="q flagtxt">Sizes can't be compared (${esc(si.size.q+' '+si.size.u)} vs ${esc(x.it.l)}), so this price is used per package as-is.</div>`;
           else if(si.comparable&&Math.abs(si.size.std-si.app.std)/si.app.std>.05)detail+=`<div class="q">Different size from the usual ${esc(x.it.l)}: ${x.pk} × ${esc(x.pkLabel||'')} covers this week.</div>`;
           if(!looksSame(x.k,si.meta.product))detail+=`<div class="q flagtxt">Check this is the same product as "${esc(x.it.n)}".</div>`;
@@ -3042,6 +3046,7 @@ document.addEventListener('change',e=>{
   else if(a==='meal'){S.days[+t.dataset.i][t.dataset.f]=t.value}
   else if(a==='have'){S.have[t.dataset.k]=t.checked}
   else if(a==='lvl'){S.av[t.dataset.k]=+t.value}
+  else if(a==='stMk'){const st=S.stores.find(x=>x.id===t.dataset.v);if(st){const m=Math.max(0,Math.min(50,+t.value||0));if(m)st.markup=m;else delete st.markup}}
   else if(a==='price'){const v=parseFloat(t.value),k=t.dataset.k,P=PSMODE(S.ps)?(LASTPLAN.by[k]||''):S.ps;
     if(P){S.sp[P]=S.sp[P]||{};S.pm[P]=S.pm[P]||{};
       if(v>0){const old=S.pm[P][k]||{};S.sp[P][k]=Math.round(v*100)/100;phAdd(P,k,{date:today(),paid:v,size:old.size||'',src:'y'});S.pm[P][k]={product:old.product||'',size:old.size||'',brand:old.brand||'',avail:'',checked:today(),url:old.url||'',status:'verified'}}
@@ -6713,6 +6718,9 @@ html.phone #list .row.phave .rname,html.phone #list .row.phave .pprice{color:var
 .toast .tmsg{flex:1;padding-top:2px}
 .toast .tclose{flex:none;width:44px;height:44px;margin:-10px -2px -10px 0;border:0;border-radius:10px;background:transparent;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
 .toast .tclose:hover{background:rgba(255,255,255,.12)}
+/* store: percentage added at checkout */
+.stmk{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:14px;color:var(--text-muted);white-space:nowrap}
+.stmk input{width:72px;min-height:44px}
 /* the practice week button's second line */
 #introPractice small{opacity:1;color:#F2F7F0}
 :root[data-mode=dark] #introPractice small{color:#10200F}
