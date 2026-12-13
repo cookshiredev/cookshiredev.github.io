@@ -3,12 +3,17 @@
   "appVersion": "1.7.1",
   "productionVersion": "1.7.1",
   "branch": "dev",
-  "commit": "5f5fe73",
-  "builtAt": "2026-12-13 19:20 UTC",
+  "commit": "5b306a4",
+  "builtAt": "2026-12-13 19:31 UTC",
   "devUrl": "https://cookshiredev.github.io/",
   "productionUrl": "https://ash-hata.github.io/weekly-grocery-planner/",
   "productionHost": "ash-hata.github.io",
   "changesNotInProduction": [
+    {
+      "commit": "5b306a4",
+      "date": "2026-12-13",
+      "subject": "Receipts: amount in each package, and lunchbox-ready new ingredients"
+    },
     {
       "commit": "5f5fe73",
       "date": "2026-12-13",
