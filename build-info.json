@@ -3,12 +3,17 @@
   "appVersion": "1.7.1",
   "productionVersion": "1.7.1",
   "branch": "dev",
-  "commit": "22b0b2d",
-  "builtAt": "2026-12-12 23:32 UTC",
+  "commit": "5f5fe73",
+  "builtAt": "2026-12-13 19:20 UTC",
   "devUrl": "https://cookshiredev.github.io/",
   "productionUrl": "https://ash-hata.github.io/weekly-grocery-planner/",
   "productionHost": "ash-hata.github.io",
   "changesNotInProduction": [
+    {
+      "commit": "5f5fe73",
+      "date": "2026-12-13",
+      "subject": "Receipts step 5: save prices and items from a receipt, with Undo"
+    },
     {
       "commit": "22b0b2d",
       "date": "2026-12-12",
