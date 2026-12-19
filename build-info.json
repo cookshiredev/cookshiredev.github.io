@@ -3,12 +3,17 @@
   "appVersion": "1.7.1",
   "productionVersion": "1.7.1",
   "branch": "dev",
-  "commit": "5b306a4",
-  "builtAt": "2026-12-13 19:31 UTC",
+  "commit": "7e6ed41",
+  "builtAt": "2026-12-19 17:40 UTC",
   "devUrl": "https://cookshiredev.github.io/",
   "productionUrl": "https://ash-hata.github.io/weekly-grocery-planner/",
   "productionHost": "ash-hata.github.io",
   "changesNotInProduction": [
+    {
+      "commit": "7e6ed41",
+      "date": "2026-12-19",
+      "subject": "Phone: plan feedback message, and a clearer \"Add from a receipt\" button"
+    },
     {
       "commit": "5b306a4",
       "date": "2026-12-13",
